@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+digicat_memory.json
+.pytest_cache/
+.coverage
