@@ -57,3 +57,10 @@ Web sürümündeki kedi, şu an animasyonlu 2B çizimdir. 3B `.blend` modelinin 
 ## Araştırma ve katkı açıklaması
 
 Proje, 12 yaşındaki bir öğrenci tarafından başlatılmış ve bireysel olarak yürütülmektedir. Araştırma fikri, proje kararları ve deneyin yönlendirilmesi öğrenciye aittir. Yazılım geliştirme ve kod inceleme süreçlerinde yapay zekâ araçlarından destek alınmıştır. Harici model ve varlıkların kaynak/lisans bilgileri kullanıldıkları sürümde ayrıca belirtilmelidir.
+
+## Özel teşekkürler
+
+- Grab3D
+- imgto3d
+
+Teşekkür nedenleri proje sonunda açıklanacaktır.
