@@ -267,9 +267,9 @@
       if(cat.target) move(dt);
       // Manual tasks complete when the cat reaches the requested object
       if(!cat.target && manualTask){
-        if(manualTask==="eat"){state.hunger=clamp(state.hunger-1.2);action="EAT";}
-        if(manualTask==="play"){state.curiosity=clamp(state.curiosity-0.8);state.stress=clamp(state.stress-.2);action="PLAY";}
-        if(manualTask==="rest"){state.energy=clamp(state.energy+1);state.stress=clamp(state.stress-.3);action="REST";}
+        if(manualTask==="eat"){state.hunger=clamp(state.hunger-23);action="EAT";}
+        if(manualTask==="play"){state.curiosity=clamp(state.curiosity-16);state.stress=clamp(state.stress-4);state.energy=clamp(state.energy-5);action="PLAY";}
+        if(manualTask==="rest"){state.energy=clamp(state.energy+22);state.stress=clamp(state.stress-10);action="REST";}
         $("taskText").textContent="Görev tamamlandı · "+actionLabel(action);manualTask=null;
       }
       if(simTime-lastReport>.08){
