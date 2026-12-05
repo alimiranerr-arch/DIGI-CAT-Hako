@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="DIGI-CAT: açıklanabilir, basitleştirilmiş sinir ağıyla çalışan etkileşimli dijital kedi araştırma laboratuvarı.">
+  <title>DIGI-CAT | Dijital Kedi Laboratuvarı</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="DIGI-CAT ana sayfa">
+      <span class="brand-mark">DC</span><span><b>DIGI-CAT</b><small>BEHAVIOUR LAB</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Ana menü">
+      <a href="#lab">Laboratuvar</a><a href="#science">Bilimsel yaklaşım</a><a href="#about">Proje hakkında</a>
+    </nav>
+    <span class="version-chip"><i></i> BROWSER LAB · v0.2</span>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> AÇIKLANABİLİR DAVRANIŞ SİMÜLASYONU</div>
+        <h1>Bir kedinin dünyasını<br><em>keşfet.</em></h1>
+        <p class="hero-lead">Evin içinde dolaşan dijital kediyi gözlemle, ona görev ver ve kararlarının arkasındaki basitleştirilmiş sinir ağını canlı olarak incele.</p>
+        <div class="hero-facts">
+          <span><b>4</b> karar grubu</span><span><b>LIF</b> nöron modeli</span><span><b>2D</b> ev simülasyonu</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="hero-cat"><span class="cat-ear left"></span><span class="cat-ear right"></span><span class="cat-face"><i></i><i></i><b></b></span><span class="cat-body"></span><span class="cat-tail"></span></div>
+        <div class="float-tag tag-neuron">✳ LIF NETWORK</div><div class="float-tag tag-state">● LIVE STATE</div>
+      </div>
+    </section>
+
+    <section class="lab-section" id="lab">
+      <div class="section-heading">
+        <div><div class="eyebrow">01 / CANLI DENEY ALANI</div><h2>Ev ve kontrol paneli</h2></div>
+        <div class="live-status"><span class="pulse"></span><span id="runLabel">Simülasyon çalışıyor</span></div>
+      </div>
+
+      <div class="lab-grid">
+        <div class="house-card panel">
+          <div class="panel-head">
+            <div><span class="panel-kicker">ORTAM · ÜSTTEN GÖRÜNÜM</span><h3>Dijital ev</h3></div>
+            <div class="house-legend"><span><i class="dot dot-cat"></i>Kedi</span><span><i class="dot dot-food"></i>Mama</span><span><i class="dot dot-toy"></i>Oyuncak</span><span><i class="dot dot-bed"></i>Yatak</span></div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="homeCanvas" width="1000" height="620" aria-label="Kedinin dolaşabildiği üstten görünüş ev haritası"></canvas>
+            <div class="canvas-hint">Haritada bir yere tıkla veya WASD / ok tuşlarını kullan</div>
+          </div>
+          <div class="house-footer">
+            <span><b id="roomName">Salon</b><small>Bulunduğu oda</small></span>
+            <span><b id="positionText">x: 290 · y: 340</b><small>Simülasyon koordinatı</small></span>
+            <span><b id="taskText">Serbest dolaşma</b><small>Mevcut hedef</small></span>
+          </div>
+        </div>
+
+        <aside class="control-card panel">
+          <div class="panel-head"><div><span class="panel-kicker">ETKİLEŞİM</span><h3>Senin kontrolün</h3></div><span class="control-icon">⌘</span></div>
+          <div class="mode-switch">
+            <button id="autoMode" class="mode-btn active" type="button">Otonom</button>
+            <button id="manualMode" class="mode-btn" type="button">Ben kontrol edeyim</button>
+          </div>
+          <p class="control-help" id="modeHelp">Kedi, modelin seçtiği davranışa göre evde dolaşır. Haritaya tıklayarak hedef de verebilirsin.</p>
+          <div class="action-grid">
+            <button class="action-btn food-action" id="feedBtn" type="button"><span>♧</span><b>Mama ver</b><small>Yemek kabına git</small></button>
+            <button class="action-btn play-action" id="playBtn" type="button"><span>✳</span><b>Oyun başlat</b><small>Oyuncağa yönel</small></button>
+            <button class="action-btn rest-action" id="restBtn" type="button"><span>☾</span><b>Dinlen</b><small>Yatağa git</small></button>
+            <button class="action-btn pet-action" id="petBtn" type="button"><span>♡</span><b>Sev</b><small>Stres seviyesini azalt</small></button>
+          </div>
+          <div class="control-bottom">
+            <button id="pauseBtn" class="secondary-btn" type="button">Ⅱ Duraklat</button>
+            <button id="resetBtn" class="secondary-btn" type="button">↺ Sıfırla</button>
+          </div>
+          <div class="key-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>veya</span><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> <small>Yön tuşları</small></div>
+        </aside>
+      </div>
+
+      <div class="data-grid">
+        <section class="panel state-card">
+          <div class="panel-head"><div><span class="panel-kicker">MODELİN İÇ DURUMU</span><h3>Durum göstergeleri</h3></div><span class="tiny-tag">CANLI VERİ</span></div>
+          <p class="micro-note">Bunlar simülasyondaki sayısal değişkenlerdir; gerçek bir kedinin duygularını ölçmez.</p>
+          <div class="meter-list">
+            <div class="meter-row"><div class="meter-label"><span>♨ Açlık</span><b id="hungerValue">48%</b></div><div class="meter-track"><i id="hungerBar" class="meter-fill hunger-fill" style="width:48%"></i></div></div>
+            <div class="meter-row"><div class="meter-label"><span>⚡ Enerji</span><b id="energyValue">76%</b></div><div class="meter-track"><i id="energyBar" class="meter-fill energy-fill" style="width:76%"></i></div></div>
+            <div class="meter-row"><div class="meter-label"><span>⌕ Merak</span><b id="curiosityValue">62%</b></div><div class="meter-track"><i id="curiosityBar" class="meter-fill curiosity-fill" style="width:62%"></i></div></div>
+            <div class="meter-row"><div class="meter-label"><span>〰 Stres</span><b id="stressValue">18%</b></div><div class="meter-track"><i id="stressBar" class="meter-fill stress-fill" style="width:18%"></i></div></div>
+          </div>
+          <div class="interpretation">
+            <div class="interpretation-icon">◉</div>
+            <div><span class="panel-kicker">MODELİN DURUM YORUMU</span><p id="stateSummary">Enerji seviyesi iyi. Merak değeri yüksek; çevreyi keşfetme eğilimi öne çıkıyor.</p></div>
+          </div>
+        </section>
+
+        <section class="panel decision-card">
+          <div class="panel-head"><div><span class="panel-kicker">AÇIKLANABİLİR KARAR</span><h3>“Ne düşünüyor?” paneli</h3></div><span class="tiny-tag">KARAR GEREKÇESİ</span></div>
+          <div class="decision-main"><span class="decision-symbol" id="decisionSymbol">⌕</span><div><small>MODELİN SEÇTİĞİ EYLEM</small><h4 id="decisionTitle">Keşfet</h4></div></div>
+          <p id="decisionReason">Merak ve enerji girdileri, diğer eylem gruplarına göre daha yüksek etkinlik üretiyor.</p>
+          <div class="input-bars" id="inputBars">
+            <div><span>Açlık girdisi</span><i><b id="inputHunger" style="width:48%"></b></i></div>
+            <div><span>Enerji ihtiyacı</span><i><b id="inputEnergy" style="width:24%"></b></i></div>
+            <div><span>Merak girdisi</span><i><b id="inputCuriosity" style="width:62%"></b></i></div>
+            <div><span>Stres girdisi</span><i><b id="inputStress" style="width:18%"></b></i></div>
+          </div>
+          <div class="reality-note"><b>Önemli:</b> Bu bir gerçek düşünce okuma sistemi değildir. Sayısal girdilerden hesaplanan kararın açıklamasıdır.</div>
+        </section>
+      </div>
+
+      <section class="panel brain-panel">
+        <div class="panel-head brain-head">
+          <div><span class="panel-kicker">SİNİR AĞI GÖRÜNTÜLEYİCİSİ</span><h3>Hangi nöron grubu çalışıyor?</h3><p>Basitleştirilmiş LIF (Leaky Integrate-and-Fire) karar ağının anlık etkinliği</p></div>
+          <div class="brain-key"><span><i class="key-dot on"></i>Spike üretti</span><span><i class="key-dot"></i>Az etkin</span></div>
+        </div>
+        <div class="brain-layout">
+          <div class="brain-visual">
+            <svg class="brain-svg" viewBox="0 0 620 310" role="img" aria-label="Dört karar grubundan oluşan basitleştirilmiş sinir ağı şeması">
+              <defs>
+                <linearGradient id="brainGrad" x1="0" x2="1"><stop offset="0" stop-color="#24344c"/><stop offset="1" stop-color="#334d6c"/></linearGradient>
+              </defs>
+              <path class="brain-outline" d="M111 158 C70 130 85 83 130 75 C139 30 207 26 238 53 C274 13 345 27 355 70 C414 55 454 94 440 134 C476 166 447 214 407 216 C395 266 332 271 302 243 C264 273 207 251 205 223 C151 242 105 211 111 158Z"/>
+              <path class="brain-fold" d="M155 86 C180 103 174 132 151 144 M220 54 C206 91 238 112 259 121 M302 51 C279 79 298 103 324 113 M382 91 C350 112 366 143 399 146 M145 178 C181 163 200 184 195 215 M260 160 C236 189 256 217 286 226 M352 167 C330 194 347 218 376 221"/>
+              <g class="brain-labels"><text x="310" y="18" text-anchor="middle">KARAR POPÜLASYONLARI</text></g>
+              <g class="network-links">
+                <path d="M66 74 L206 100 L505 58"/><path d="M66 145 L204 145 L505 126"/><path d="M66 218 L206 184 L505 196"/><path d="M66 270 L220 208 L505 260"/>
+              </g>
+              <g class="input-nodes">
+                <circle cx="66" cy="74" r="7"/><circle cx="66" cy="145" r="7"/><circle cx="66" cy="218" r="7"/><circle cx="66" cy="270" r="7"/>
+                <text x="8" y="57">GİRDİLER</text><text x="8" y="92">Açlık</text><text x="8" y="162">Enerji</text><text x="8" y="235">Merak</text><text x="8" y="287">Stres</text>
+              </g>
+              <g class="brain-output eat-output"><rect x="505" y="38" width="104" height="39" rx="10"/><text x="557" y="62" text-anchor="middle">EAT</text></g>
+              <g class="brain-output play-output"><rect x="505" y="106" width="104" height="39" rx="10"/><text x="557" y="130" text-anchor="middle">PLAY</text></g>
+              <g class="brain-output rest-output"><rect x="505" y="176" width="104" height="39" rx="10"/><text x="557" y="200" text-anchor="middle">REST</text></g>
+              <g class="brain-output explore-output"><rect x="505" y="240" width="104" height="39" rx="10"/><text x="557" y="264" text-anchor="middle">EXPLORE</text></g>
+              <g class="neuron-cloud" id="brainNeurons"></g>
+            </svg>
+            <div class="brain-explain"><b>Şemayı oku:</b> Soldaki değişkenler ağa girer. Ortadaki bağlantılar, bu prototipte elle belirlenmiş ağırlıkları temsil eder. Sağdaki gruplar eylem seçeneklerini hesaplar.</div>
+          </div>
+          <div class="population-list">
+            <div class="population-row" data-group="eat"><div class="population-top"><b>01 · EAT</b><span id="eatRate">0.0 Hz</span></div><p>Yeme davranışı · açlık ve mama yakınlığı</p><div class="population-track"><i id="eatActivity"></i></div><small id="eatSpikes">Spike: 0</small></div>
+            <div class="population-row" data-group="play"><div class="population-top"><b>02 · PLAY</b><span id="playRate">0.0 Hz</span></div><p>Oyun davranışı · merak, enerji ve oyuncak</p><div class="population-track"><i id="playActivity"></i></div><small id="playSpikes">Spike: 0</small></div>
+            <div class="population-row" data-group="rest"><div class="population-top"><b>03 · REST</b><span id="restRate">0.0 Hz</span></div><p>Dinlenme · enerji ihtiyacı ve stres</p><div class="population-track"><i id="restActivity"></i></div><small id="restSpikes">Spike: 0</small></div>
+            <div class="population-row" data-group="explore"><div class="population-top"><b>04 · EXPLORE</b><span id="exploreRate">0.0 Hz</span></div><p>Keşif · merak ve kullanılabilir enerji</p><div class="population-track"><i id="exploreActivity"></i></div><small id="exploreSpikes">Spike: 0</small></div>
+            <div class="network-footnote">Hz değerleri, bu basitleştirilmiş modelde ölçülen spike sıklığının görsel özetidir; biyolojik kedi nöronlarının gerçek ateşleme hızları değildir.</div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="science-section" id="science">
+      <div class="section-heading">
+        <div><div class="eyebrow">02 / BİLİMSEL ÇERÇEVE</div><h2>Bu deney neyi araştırıyor?</h2></div>
+        <span class="science-tag">ARAŞTIRMA PROTOTİPİ</span>
+      </div>
+      <div class="science-grid">
+        <article class="science-card"><span class="science-number">01</span><h3>Araştırma sorusu</h3><p>Bir canlının bazı davranışlarını taklit etmek için beynini birebir simüle etmek zorunda mıyız?</p></article>
+        <article class="science-card"><span class="science-number">02</span><h3>Yöntem</h3><p>Açlık, enerji, merak ve stres gibi girdiler; basitleştirilmiş LIF nöronlarından oluşan karar gruplarına aktarılır.</p></article>
+        <article class="science-card"><span class="science-number">03</span><h3>Gözlem</h3><p>Her karar grubunun etkinliği, spike sayısı ve seçilen eylem gerekçesi eş zamanlı olarak görüntülenir.</p></article>
+      </div>
+      <div class="science-caution"><span>ⓘ</span><div><b>Bilimsel sınırlar ve dürüstlük</b><p>DIGI-CAT gerçek bir kedi beynini kopyalamaz; bilinç, öznel deneyim veya gerçek duygu iddiasında bulunmaz. Bu sürümde bağlantı ağırlıkları sabittir, öğrenme/plastisite yoktur ve model biyolojik ölçekte kalibre edilmemiştir. Gösterilen “durum” ve “düşünce açıklaması”, yalnızca simülasyon değişkenleri ile karar kurallarının yorumudur.</p></div></div>
+    </section>
+
+    <section class="about-section" id="about">
+      <div class="about-card">
+        <div><div class="eyebrow">03 / PROJE KİMLİĞİ</div><h2>Merakla başlayan<br><em>bilimsel bir yolculuk.</em></h2></div>
+        <div class="about-copy">
+          <p><b>DIGI-CAT</b>, 12 yaşındaki bir öğrenci tarafından başlatılan ve bireysel olarak yürütülen bir bilimsel araştırma projesidir. Araştırma fikri, proje kararları ve deneyin yönlendirilmesi öğrenciye aittir. Yazılım geliştirme ve kod inceleme aşamalarında yapay zekâ araçlarından destek alınmıştır; bu destek proje tanıtımında açıkça belirtilir.</p>
+          <p>Projenin amacı, davranış simülasyonu ile sinirsel modelleme arasındaki farkları anlaşılır ve ölçülebilir bir deney ortamında araştırmaktır.</p>
+          <div class="thanks-line"><span>✦</span> Kral olmadan yapamazdım listesi: <b>Grab3D</b> ve katkı sağlayan tüm kaynaklar.</div>
+          <a class="repo-link" href="https://github.com/alimiranerr-arch/DIGI-CAT-Hako" target="_blank" rel="noreferrer">Kaynak kodunu GitHub'da incele ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><span>© DIGI-CAT · Açıklanabilir davranış simülasyonu</span><span>Bu bir araştırma prototipidir, gerçek hayvan davranışını veya duygularını ölçmez.</span></footer>
+  <script src="./app.js"></script>
+</body>
+</html>
