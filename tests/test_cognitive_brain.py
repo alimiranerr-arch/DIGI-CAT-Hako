@@ -79,6 +79,27 @@ class CognitiveBrainTests(unittest.TestCase):
         self.assertGreater(recalled, .5)
         self.assertLess(recalled, 1.0)
 
+    def test_emotional_memory_recalls_positive_and_negative_outcomes(self):
+        current = {"hunger": .8, "low_energy": .2, "curiosity": .3,
+                   "stress": .2, "food_visible": 1.0, "toy_visible": 0.0}
+        similar = dict(current)
+        similar["hunger"] = .75
+        self.brain.long_term = [
+            {"action": "eat", "value": .9, "emotion": .9, "features": similar},
+            {"action": "eat", "value": -.2, "emotion": -.2, "features": similar},
+        ]
+        recalled = self.brain._recall_emotion(current, "eat")
+        self.assertGreater(recalled, 0.0)
+        self.assertLess(recalled, .9)
+        self.assertEqual(self.brain._recall_emotion(current, "play"), 0.0)
+
+    def test_learning_stores_emotional_strength(self):
+        self.brain.decide(self.obs)
+        self.brain.learn(SimpleNamespace(intent="eat", reward=-.7))
+        memory = self.brain.long_term[-1]
+        self.assertAlmostEqual(memory["emotion"], -.7)
+        self.assertAlmostEqual(memory["emotional_arousal"], .7)
+
     def test_memory_does_not_recall_unrelated_action(self):
         current = {"hunger": .9, "low_energy": .1, "curiosity": .2,
                    "stress": .1, "food_visible": 1.0, "toy_visible": 0.0}
