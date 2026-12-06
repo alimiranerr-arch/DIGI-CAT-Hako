@@ -123,6 +123,43 @@ class CognitiveBrainTests(unittest.TestCase):
             restored = CognitiveBrain(seed=4, state_path=path)
             self.assertAlmostEqual(restored.personality["playful"], .83)
 
+    def test_habit_strengthens_after_positive_outcome_and_weakens_after_negative(self):
+        features = {"hunger": .2, "low_energy": .3, "curiosity": .7,
+                    "stress": .1, "food_visible": 0.0, "toy_visible": 1.0}
+        self.brain._update_habit(features, "play", .8)
+        key = self.brain._habit_key(features, "play")
+        strengthened = self.brain.habits[key]
+        self.assertGreater(strengthened, 0.0)
+        self.brain._update_habit(features, "play", -.5)
+        self.assertLess(self.brain.habits[key], strengthened)
+
+    def test_habit_bias_is_specific_to_action_and_context(self):
+        features = {"hunger": .2, "low_energy": .3, "curiosity": .7,
+                    "stress": .1, "food_visible": 0.0, "toy_visible": 1.0}
+        self.brain._update_habit(features, "play", 1.0)
+        self.assertGreater(self.brain._habit_bias(features, "play"), 0.0)
+        self.assertEqual(self.brain._habit_bias(features, "eat"), 0.0)
+        other = dict(features)
+        other["hunger"] = 1.0
+        self.assertEqual(self.brain._habit_bias(other, "play"), 0.0)
+
+    def test_habits_are_bounded_and_limited(self):
+        for i in range(300):
+            features = {"hunger": i / 300, "low_energy": .2, "curiosity": .3,
+                        "stress": .1, "food_visible": 0.0, "toy_visible": 1.0}
+            self.brain._update_habit(features, "play", 1.0)
+        self.assertLessEqual(len(self.brain.habits), 256)
+        self.assertTrue(all(0.0 <= value <= 1.0 for value in self.brain.habits.values()))
+
+    def test_habits_persist_across_sessions(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "brain.json")
+            brain = CognitiveBrain(seed=4, state_path=path)
+            brain.habits["play|1|1|2|0|0|3"] = .72
+            brain.save_state()
+            restored = CognitiveBrain(seed=4, state_path=path)
+            self.assertAlmostEqual(restored.habits["play|1|1|2|0|0|3"], .72)
+
     def test_memory_does_not_recall_unrelated_action(self):
         current = {"hunger": .9, "low_energy": .1, "curiosity": .2,
                    "stress": .1, "food_visible": 1.0, "toy_visible": 0.0}
