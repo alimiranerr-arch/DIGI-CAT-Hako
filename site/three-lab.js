@@ -116,8 +116,8 @@ function animateRig(rig,t,walking,playful=false){
  rig.arms.forEach((b,i)=>{const side=/left|_l|\.l/.test(b.name)?-1:1;const swing=walking?Math.sin(t*7+i*Math.PI)*.42:Math.sin(t*1.8+i)*.035;b.bone.rotation.x=b.base.x+swing;if(/shoulder|upperarm|arm/.test(b.name))b.bone.rotation.z=b.base.z+(playful?Math.sin(t*5+i)*.12:side*.025);});
  rig.legs.forEach((b,i)=>{const swing=walking?Math.sin(t*7+i*Math.PI)*.48:playful?Math.sin(t*6+i)*.08:0;b.bone.rotation.x=b.base.x+swing;});
 }
-function colorOwnerModel(root){
- const skin=0xd7a47f,hair=0x493329,shirt=0x3988c9,pants=0x344b68,shoes=0x292f39;
+function colorOwnerModel(root,key){
+ const skin=0xd7a47f,hair=0x493329,shirt=key==="b"?0xc56b91:0x3988c9,pants=key==="b"?0x4d426f:0x344b68,shoes=0x292f39;
  root.updateMatrixWorld(true);
  root.traverse(o=>{if(!o.isMesh)return;const box3=new THREE.Box3().setFromObject(o),y=box3.getCenter(new THREE.Vector3()).y,n=((o.name||"")+" "+(Array.isArray(o.material)?o.material.map(m=>m.name).join(" "):o.material?.name||"")).toLowerCase();
  let color=shirt;
@@ -181,10 +181,12 @@ function loadOwner(key){
  loader.load(src,g=>{
    if(requestToken!==ownerLoadToken||ownerRoot!==thisOwner)return;
    // Kullanıcının gönderdiği white_mesh GLB modelini ana sahip karakteri olarak kullan.
-   const model=g.scene;setModelMaterial(model);fitModel(model,2.0);colorOwnerModel(model);
-   model.visible=true;thisOwner.add(model);fallbackOwner.visible=false;
-   $("assetList").children[1].innerHTML='<i class="done"></i>'+(key==="a"?"Erkek":"Kadın")+' · gönderdiğin 3D model aktif ve renklendirildi';
- },undefined,()=>{if(requestToken!==ownerLoadToken)return;$("assetList").children[1].innerHTML='<i class="pending"></i>'+(key==="a"?"Erkek":"Kadın")+' karakter için yedek 3D model gösteriliyor';});
+   const model=g.scene;setModelMaterial(model);fitModel(model,2.0);colorOwnerModel(model,key);
+   const meshCount=[];model.traverse(o=>{if(o.isMesh)meshCount.push(o);});
+   if(!meshCount.length)throw new Error("GLB içinde görünür mesh bulunamadı");
+   model.name="Imported owner model";model.visible=true;thisOwner.add(model);fallbackOwner.visible=false;ownerRig=collectRig(model);
+   $("assetList").children[1].innerHTML='<i class="done"></i>'+(key==="a"?"Erkek":"Kadın")+' · yüklenen 3D model aktif ('+meshCount.length+' parça)';
+ },undefined,()=>{if(requestToken!==ownerLoadToken)return;console.error("DIGI-CAT owner GLB load failed:",arguments[0]);fallbackOwner.visible=true;$("assetList").children[1].innerHTML='<i class="pending"></i>'+(key==="a"?"Erkek":"Kadın")+' model yüklenemedi · yedek karakter gösteriliyor';});
 }
 $("ownerModel").addEventListener("change",e=>loadOwner(e.target.value));
 // Sahip ilk açılışta da sahnede hazır bulunsun.
@@ -314,7 +316,7 @@ function update(dt){
    ownerRoot.rotation.z=ownerWalking?Math.sin(sim*8)*.018:Math.sin(sim*1.4)*.008;
    ownerRoot.rotation.y=Math.PI/2+(ownerWalking?Math.sin(sim*4)*.035:Math.sin(sim*.55)*.055);
    animateRig(ownerRig,sim,ownerWalking,false);
-   if(ownerRoot.children[0]?.userData.fallbackArms){ownerRoot.children[0].userData.fallbackArms.forEach((arm,i)=>{arm.rotation.z=Math.sin(sim*1.7+i*Math.PI)*.035+(ownerWalking?Math.sin(sim*7+i*Math.PI)*.32:0);});}
+   const fallback=ownerRoot.children.find(child=>child.userData.fallbackArms);if(fallback?.visible&&fallback.userData.fallbackArms){fallback.userData.fallbackArms.forEach((arm,i)=>{arm.rotation.z=Math.sin(sim*1.7+i*Math.PI)*.035+(ownerWalking?Math.sin(sim*7+i*Math.PI)*.32:0);});}
   }
  }
  updateHUD();updateCamera(moving);updateBrain();
