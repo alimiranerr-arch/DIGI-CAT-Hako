@@ -42,7 +42,7 @@ export class CognitiveCatBrain {
   this.activity=Object.fromEntries(ACTIONS.map(k=>[k,0]));
   this.rates=Object.fromEntries(ACTIONS.map(k=>[k,0]));
   this.spikeTotals=Object.fromEntries(ACTIONS.map(k=>[k,0]));
-  this.shortTerm=[];this.longTerm=[];this.lastFeatures={};this.lastAction="explore";
+  this.shortTerm=[];this.longTerm=[];this.lastFeatures={};this.lastAction="explore";this.homeostasis={thirst:.18,sleepPressure:.12};
   this.lastSpikes={};this.lastReward=0;this.acc=0;this.sleepReplay=0;
   this.lastDecision=0;this.lastContext="";
   try{
@@ -51,10 +51,10 @@ export class CognitiveCatBrain {
   }catch(_){}
  }
  features(state,near){
-  return {hunger:clamp(state.hunger/100),thirst:clamp((state.thirst??20)/100),
+  return {hunger:clamp(state.hunger/100),thirst:clamp(this.homeostasis.thirst),
    lowEnergy:1-clamp(state.energy/100),curiosity:clamp(state.curiosity/100),
    stress:clamp(state.stress/100),food:clamp(near.food),toy:clamp(near.toy),
-   rest:clamp(near.rest),novelty:clamp(near.novelty??.12),sleepPressure:clamp((state.sleepPressure??18)/100)};
+   rest:clamp(near.rest),novelty:clamp(near.novelty??.12),sleepPressure:clamp(this.homeostasis.sleepPressure)};
  }
  contextKey(f){return ["hunger","lowEnergy","curiosity","stress","food","toy"].map(k=>Math.min(3,Math.floor(f[k]*4))).join("-");}
  propagate(f,stimuli={}){
@@ -76,7 +76,7 @@ export class CognitiveCatBrain {
   for(const k of Object.keys(next))this.regions[k]=clamp(next[k]);
  }
  step(dt,state,near,stimuli={}){
-  this.acc+=dt;const f=this.features(state,near);this.lastFeatures=f;this.propagate(f,stimuli);
+  this.acc+=dt;this.homeostasis.thirst=clamp(this.homeostasis.thirst+.00022*dt);this.homeostasis.sleepPressure=clamp(this.homeostasis.sleepPressure+.00013*dt);if(this.lastAction==="rest")this.homeostasis.sleepPressure=clamp(this.homeostasis.sleepPressure-.00048*dt);const f=this.features(state,near);this.lastFeatures=f;this.propagate(f,stimuli);
   const context=this.contextKey(f),currents={};
   for(const action of ACTIONS){
    const w=this.weights[action];
