@@ -139,9 +139,13 @@ class CognitiveBrainTests(unittest.TestCase):
         self.brain._update_habit(features, "play", 1.0)
         self.assertGreater(self.brain._habit_bias(features, "play"), 0.0)
         self.assertEqual(self.brain._habit_bias(features, "eat"), 0.0)
-        other = dict(features)
-        other["hunger"] = 1.0
-        self.assertEqual(self.brain._habit_bias(other, "play"), 0.0)
+        nearby = dict(features)
+        nearby["hunger"] = .3
+        distant = {key: 1.0 - value for key, value in features.items()}
+        nearby_bias = self.brain._habit_bias(nearby, "play")
+        self.assertGreater(nearby_bias, 0.0)
+        self.assertLess(nearby_bias, self.brain._habit_bias(features, "play"))
+        self.assertEqual(self.brain._habit_bias(distant, "play"), 0.0)
 
     def test_habits_are_bounded_and_limited(self):
         for i in range(300):
