@@ -35,5 +35,6 @@ jobs:
           node --input-type=module --check < brain/original/cat-behavior-validation.js
           node --input-type=module --check < brain/advanced/cognitive-brain.js
           node --input-type=module --check < site/three-lab.js
+          node --input-type=module --check < site/cat-video-sensor-bridge.js
           node --input-type=module --check < site/etap1-systems.js
           node --input-type=module --check < site/cat-atlas-viewer.js
