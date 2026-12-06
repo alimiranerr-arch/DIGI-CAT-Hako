@@ -19,3 +19,10 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 - Talamus, hipotalamus, bazal gangliyonlar, orta beyin, pons ve omurilik soğanı “diğer beyin” toplamının içinde yer alır; kaynak bunların her biri için ayrı sayı vermez. Koku soğancığı bu örnekte ölçülmemiştir. Bilinmeyen sayılar uydurulmaz.
 - Önemli sınır: çalışma yalnızca bir kedi örneğini ölçtüğünden rakamlar her kedi için sabit biyolojik gerçekler değildir.
 - Kaynak: Jardim-Messeder et al. (2017), *Frontiers in Neuroanatomy*, Table 1, DOI 10.3389/fnana.2017.00118.
+
+## Part 1 — Hücre türleri
+
+- `original/cat-cell-atlas.js` temel sinir hücresi ve glia türlerini açıklar.
+- Uyarıcı, baskılayıcı, duyusal ve motor nöronlar; astrositler, oligodendrositler, mikroglia ve ependim hücreleri tanımlıdır.
+- Bu atlas hücre türlerinin biyolojik rollerini belgeler. Her tür için kediye özgü güvenilir toplam hücre sayısı bu projedeki kaynaklarda bulunmadığından sayı uydurulmaz.
+- Orijinal beyin bu atlası `snapshot().cellAtlas` alanıyla dışarı sunar. Şimdilik glia hücreleri referans bilgisidir; tek tek biyolojik hücre simülasyonu değildir.
