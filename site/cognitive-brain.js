@@ -58,6 +58,23 @@ export class CognitiveCatBrain {
    rest:clamp(near.rest),novelty:clamp(near.novelty??.12),sleepPressure:clamp(this.homeostasis.sleepPressure)};
  }
  contextKey(f){return ["hunger","lowEnergy","curiosity","stress","food","toy"].map(k=>Math.min(3,Math.floor(f[k]*4))).join("-");}
+ recallValue(features,action,context){
+  const candidates=[];
+  for(const memory of this.longTerm){
+   if(memory.action!==action)continue;
+   let similarity=0;
+   if(memory.features&&typeof memory.features==="object"){
+    const keys=Object.keys(features).filter(k=>Number.isFinite(memory.features[k]));
+    if(!keys.length)continue;
+    const distance=keys.reduce((sum,k)=>sum+Math.abs(features[k]-memory.features[k]),0)/keys.length;
+    similarity=clamp(1-distance);
+   }else similarity=memory.context===context?1:0;
+   if(similarity>=.35)candidates.push({similarity,value:Number(memory.value)||0});
+  }
+  candidates.sort((a,b)=>b.similarity-a.similarity);
+  const nearest=candidates.slice(0,8),total=nearest.reduce((sum,m)=>sum+m.similarity*m.similarity,0);
+  return total?nearest.reduce((sum,m)=>sum+m.value*m.similarity*m.similarity,0)/total:0;
+ }
  propagate(f,stimuli={}){
   const old=this.regions;
   const next={
@@ -83,8 +100,7 @@ export class CognitiveCatBrain {
   for(const action of ACTIONS){
    const w=this.weights[action];
    const assoc=Object.entries(f).reduce((sum,[key,val])=>sum+(w[key]||0)*val,0);
-   const remembered=this.longTerm.filter(m=>m.context===context&&m.action===action).slice(-8);
-   const recall=remembered.length?remembered.reduce((a,b)=>a+b.value,0)/remembered.length:0;
+   const recall=this.recallValue(f,action,context);
    currents[action]=Math.max(0,.12+assoc+this.values[action]*.18+recall*.16);
   }
   const count=Object.fromEntries(ACTIONS.map(k=>[k,0]));
@@ -111,7 +127,7 @@ export class CognitiveCatBrain {
   this.lastPredictionError=error;
   for(const [key,value] of Object.entries(f))this.weights[action][key]=clamp((this.weights[action][key]||0)+.025*error*value,-1,1.5);
   this.values[action]=clamp(prediction+.08*error,-1,1);
-  this.longTerm.push({context:this.lastContext,action,value:r,at:Date.now()});this.longTerm=this.longTerm.slice(-400);
+  this.longTerm.push({context:this.lastContext,action,value:r,features:{...f},at:Date.now()});this.longTerm=this.longTerm.slice(-400);
   try{localStorage.setItem("digicat-brain-v2",JSON.stringify({version:2,weights:this.weights,values:this.values,longTerm:this.longTerm}));}catch(_){}
  }
  stimulate(kind,intensity=.6){
