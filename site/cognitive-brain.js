@@ -96,7 +96,22 @@ export class CognitiveCatBrain {
   return total?nearest.reduce((sum,m)=>sum+m.emotion*m.similarity*m.similarity,0)/total:0;
  }
  habitKey(features,action){return action+"|"+this.contextKey(features);}
- habitBias(features,action){return .18*(this.habits[this.habitKey(features,action)]||0);}
+ habitBias(features,action){
+  const current=this.contextKey(features).split("-").map(Number),candidates=[];
+  for(const [key,strength] of Object.entries(this.habits)){
+   const split=key.split("|");
+   if(split.length!==2||split[0]!==action)continue;
+   const stored=split[1].split("-").map(Number);
+   if(stored.length!==6||stored.some(v=>!Number.isInteger(v)||v<0||v>3))continue;
+   const distance=current.reduce((sum,v,i)=>sum+Math.abs(v-stored[i]),0)/18;
+   const similarity=Math.max(0,1-distance);
+   if(similarity>=.55&&strength>0)candidates.push({similarity,strength});
+  }
+  candidates.sort((a,b)=>b.similarity-a.similarity);
+  const nearest=candidates.slice(0,12),total=nearest.reduce((sum,m)=>sum+m.similarity*m.similarity,0);
+  const recalled=total?nearest.reduce((sum,m)=>sum+m.strength*m.similarity*m.similarity,0)/total:0;
+  return .18*recalled;
+ }
  updateHabit(features,action,reward){
   const key=this.habitKey(features,action),old=this.habits[key]||0;
   this.habits[key]=clamp(old+this.habitRate*reward);
