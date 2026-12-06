@@ -42,3 +42,12 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 - Bu sinyaller davranış puanlarına küçük bir etki yapar; ihtiyaç/ödül karar sistemi korunur.
 - `snapshot().synapses` bağlantı sayısını, türlerini ve etkinliklerini raporlar.
 - Bu, kedinin gerçek sinapslarının sayısı veya birebir anatomik bağlantı şeması değildir; işlevsel ve küçük bir ağ prototipidir.
+
+## Part 4 — Duyusal sistemler
+
+- `original/cat-sensory-system.js` beş normalize duyusal kanal sunar: görme, işitme, dokunma, koku ve denge/hareket algısı.
+- Sinyaller ani sıçramalar yerine zamana yayılan yumuşak güncellemeyle işlenir.
+- Kanallar görsel korteks, işitsel korteks, somatosensoriyel korteks, koku soğancığı ve beyincik etkinliklerine bağlanır.
+- `stimulate("balance", intensity)` ile denge kanalı da uyarılabilir; mevcut `visual`, `sound`, `touch` ve `smell` uyarıları korunur.
+- `snapshot().sensory` kanal etkinliklerini ve giriş sayacını verir.
+- Bu katman oyun tarafından sağlanan normalize girdileri işler; gerçek kamera, mikrofon veya biyolojik reseptör verisi üretmez.
