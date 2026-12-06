@@ -167,6 +167,7 @@ class CognitiveBrain:
                          f["stress"], f["food_visible"], f["toy_visible"]))
 
     def decide(self, obs: Observation) -> Intent:
+        self.update_homeostasis(.5)
         f = self._encode(obs)
         self.last_features = f
         self._propagate_regions(f)
