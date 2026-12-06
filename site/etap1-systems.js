@@ -27,14 +27,14 @@ import * as THREE from "three";
     <div class="growth-track"><i id="growthFill"></i></div>
     <div class="life-actions">
       <label>Karakter görünümü
-        <select id="lifeGender"><option value="female">Kadın karakter</option><option value="male">Erkek karakter</option></select>
+        <select id="lifeGender"><option value="female">Kadın görünüm tercihi</option><option value="male">Erkek görünüm tercihi</option></select>
       </label>
       <label>İnsan modeli
         <select id="lifeHuman"><option value="a">Model A</option><option value="b">Model B</option></select>
       </label>
-      <label class="life-check"><input id="lifePause" type="checkbox"> Zamanı durdur</label>
+      <label class="life-check"><input id="lifePause" type="checkbox"> Yaş ilerlemesini durdur</label>
     </div>
-    <p class="life-note">Zaman hızlandırılmıştır: 24 gerçek dakika = 1 simülasyon günü. Kedi gelişimi 8 haftalık yavruluktan yaklaşık 18 aylık yetişkinliğe ilerler. Bu, gerçek biyolojik gelişimin görsel/oyunsal yaklaşık modelidir.</p>
+    <p class="life-note">Zaman hızlandırılmıştır: 24 gerçek dakika = 1 simülasyon günü. Kedi gelişimi 8 haftalık yavruluktan yaklaşık 18 aylık yetişkinliğe ilerler. 24 gerçek dakika = 1 simülasyon günü olduğundan yaş hızlandırılmıştır. Erkek/kadın seçimi şimdilik tercihi kaydeder; mevcut insan GLB dosyalarının cinsiyeti ve rig durumu doğrulanmadı.</p>
     <div class="physics-tools"><b>Fizik nesneleri</b><span>Masadaki bardağa tıkla veya kediyi yaklaştır: düşme, çarpışma ve sekme.</span></div>
   `;
   const labGrid = document.querySelector(".lab-grid");
@@ -50,17 +50,17 @@ import * as THREE from "three";
   const glassMat = mat(0x9bd4e0,.08,.02,.72);
   const ceramicMat = mat(0xf0eee5,.18,.02,0);
   const steelMat = mat(0x9caeb4,.26,.72,0);
-  function addProp(name, geometry, material, position, radius, mass, restitution=.28) {
+  function addProp(name, geometry, material, position, radius, mass, restitution=.28, halfHeight=radius) {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = name; mesh.position.copy(position); mesh.castShadow=true; mesh.receiveShadow=true;
     mesh.userData.physicsProp = true; scene.add(mesh);
-    props.push({mesh, name, radius, mass, restitution, velocity:new THREE.Vector3(), angular:new THREE.Vector3(), sleeping:true, sleepTimer:0});
+    props.push({mesh, name, radius, halfHeight, mass, restitution, velocity:new THREE.Vector3(), angular:new THREE.Vector3(), sleeping:true, sleepTimer:0});
     return mesh;
   }
-  const cup = addProp("Cam bardak", new THREE.CylinderGeometry(.18,.14,.34,32,1,true), glassMat, new THREE.Vector3(-4.75,.62,2), .19,.24,.22);
+  const cup = addProp("Cam bardak", new THREE.CylinderGeometry(.18,.14,.34,32,1,true), glassMat, new THREE.Vector3(-4.75,.68,2), .19,.24,.22,.17);
   const cupBase = new THREE.Mesh(new THREE.CircleGeometry(.14,32),glassMat);cupBase.rotation.x=-Math.PI/2;cupBase.position.y=-.17;cup.add(cupBase);
-  const plate = addProp("Seramik tabak", new THREE.CylinderGeometry(.34,.31,.055,40), ceramicMat, new THREE.Vector3(-4.1,.54,2.1), .35,.38,.12);
-  const can = addProp("Metal mama kutusu", new THREE.CylinderGeometry(.13,.13,.28,24), steelMat, new THREE.Vector3(-5.4,.66,2.05), .15,.3,.18);
+  const plate = addProp("Seramik tabak", new THREE.CylinderGeometry(.34,.31,.055,40), ceramicMat, new THREE.Vector3(-4.1,.54,2.1), .35,.38,.12,.03);
+  const can = addProp("Metal mama kutusu", new THREE.CylinderGeometry(.13,.13,.28,24), steelMat, new THREE.Vector3(-5.4,.66,2.05), .15,.3,.18,.14);
   const ball = addProp("Oyuncak top", new THREE.SphereGeometry(.16,24,18), mat(0xd18b62,.4), new THREE.Vector3(-3.1,.3,4.1), .16,.12,.62);
   const gravity = new THREE.Vector3(0,-9.81,0);
   function wake(p, impulse) { p.sleeping=false; p.sleepTimer=0; if(impulse)p.velocity.add(impulse); }
@@ -82,9 +82,9 @@ import * as THREE from "three";
         const limit=axis==="x"?8.55:6.55;
         if(Math.abs(p.mesh.position[axis])>limit){p.mesh.position[axis]=Math.sign(p.mesh.position[axis])*limit;p.velocity[axis]*=-.35;}
       }
-      if(p.velocity.length()<.035 && p.mesh.position.y<=p.radius+.012){p.sleepTimer+=h;if(p.sleepTimer>.8){p.sleeping=true;p.velocity.set(0,0,0);p.angular.set(0,0,0);}}
+      if(p.velocity.length()<.035 && p.mesh.position.y<=p.halfHeight+.012){p.sleepTimer+=h;if(p.sleepTimer>.8){p.sleeping=true;p.velocity.set(0,0,0);p.angular.set(0,0,0);}}
     }
-    // Cat bumping light objects can knock them off surfaces.
+    // Tabletop support: objects rest on the coffee table, then fall when pushed beyond its edge.\n    for(const p of props) {\n      const x=p.mesh.position.x,z=p.mesh.position.z;\n      const onTable=x>-6.05&&x<-3.55&&z>1.32&&z<2.68;\n      if(onTable&&p.mesh.position.y-p.halfHeight<.49&&p.velocity.y<0){p.mesh.position.y=.49+p.halfHeight;p.velocity.y=-p.velocity.y*p.restitution;if(Math.abs(p.velocity.y)<.2)p.velocity.y=0;p.velocity.x*=.9;p.velocity.z*=.9;}\n    }\n    // Approximate pairwise rigid-body impacts between small loose props.\n    for(let i=0;i<props.length;i++) for(let j=i+1;j<props.length;j++){\n      const a=props[i],b=props[j],delta=new THREE.Vector3().subVectors(b.mesh.position,a.mesh.position);\n      const min=a.radius+b.radius,dist=delta.length();\n      if(dist>0&&dist<min){const n=delta.multiplyScalar(1/dist),overlap=min-dist;a.mesh.position.addScaledVector(n,-overlap*.5);b.mesh.position.addScaledVector(n,overlap*.5);const rel=b.velocity.clone().sub(a.velocity).dot(n);if(rel<0){const impulse=-(1+Math.min(a.restitution,b.restitution))*rel/(1/a.mass+1/b.mass);a.velocity.addScaledVector(n,-impulse/a.mass);b.velocity.addScaledVector(n,impulse/b.mass);a.sleeping=b.sleeping=false;}}\n    }\n    // Cat bumping light objects can knock them off surfaces.
     for(const p of props) {
       const d=new THREE.Vector2(p.mesh.position.x-catRoot.position.x,p.mesh.position.z-catRoot.position.z).length();
       if(d<.62 && p.mesh.position.y<1.25 && p.sleeping) wake(p,new THREE.Vector3((p.mesh.position.x-catRoot.position.x)*1.4,.9,(p.mesh.position.z-catRoot.position.z)*1.4));
