@@ -1,0 +1,33 @@
+name: DIGI-CAT Python and browser checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        run: |
+          python -m unittest discover -s tests -v
+          python -m unittest test_digicat -v
+  browser-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check ES module syntax
+        run: |
+          node --input-type=module --check < site/cognitive-brain.js
+          node --input-type=module --check < site/three-lab.js
+          node --input-type=module --check < site/etap1-systems.js
