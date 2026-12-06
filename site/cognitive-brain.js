@@ -44,7 +44,7 @@ export class CognitiveCatBrain {
   this.spikeTotals=Object.fromEntries(ACTIONS.map(k=>[k,0]));
   this.shortTerm=[];this.longTerm=[];this.lastFeatures={};this.featuresByAction=Object.fromEntries(ACTIONS.map(k=>[k,{}]));this.lastAction="explore";this.homeostasis={thirst:.18,sleepPressure:.12};
   this.sensoryInputs={visual:0,sound:0,touch:0,smell:0};
-  this.lastSpikes={};this.lastReward=0;this.acc=0;this.sleepReplay=0;
+  this.lastSpikes={};this.lastReward=0;this.lastPredictionError=0;this.acc=0;this.sleepReplay=0;
   this.lastDecision=0;this.lastContext="";
   try{
    const saved=JSON.parse(localStorage.getItem("digicat-brain-v2")||"null");
@@ -105,8 +105,12 @@ export class CognitiveCatBrain {
  learn(action,reward){
   const r=clamp(reward,-1,1),f=(this.lastAction===action?this.lastFeatures:this.featuresByAction[action])||this.lastFeatures;if(!f||!Object.keys(f).length)return;
   this.lastReward=r;
-  for(const [key,value] of Object.entries(f))this.weights[action][key]=clamp((this.weights[action][key]||0)+.025*r*value,-1,1.5);
-  this.values[action]=clamp(this.values[action]*.92+r*.08,-1,1);
+  // Dopamine-like reward prediction error: reinforce surprises, not rewards
+  // that the brain already predicts reliably.
+  const prediction=this.values[action],error=clamp(r-prediction,-1,1);
+  this.lastPredictionError=error;
+  for(const [key,value] of Object.entries(f))this.weights[action][key]=clamp((this.weights[action][key]||0)+.025*error*value,-1,1.5);
+  this.values[action]=clamp(prediction+.08*error,-1,1);
   this.longTerm.push({context:this.lastContext,action,value:r,at:Date.now()});this.longTerm=this.longTerm.slice(-400);
   try{localStorage.setItem("digicat-brain-v2",JSON.stringify({version:2,weights:this.weights,values:this.values,longTerm:this.longTerm}));}catch(_){}
  }
@@ -122,5 +126,5 @@ export class CognitiveCatBrain {
   try{localStorage.setItem("digicat-brain-v2",JSON.stringify({version:2,weights:this.weights,values:this.values,longTerm:this.longTerm}));}catch(_){}
   return traces.length;
  }
- snapshot(){return {regions:{...this.regions},activity:{...this.activity},rates:{...this.rates},spikes:{...this.spikeTotals},memories:this.longTerm.length,traces:this.shortTerm.length,replayed:this.sleepReplay,action:this.lastAction,reward:this.lastReward};}
+ snapshot(){return {regions:{...this.regions},activity:{...this.activity},rates:{...this.rates},spikes:{...this.spikeTotals},memories:this.longTerm.length,traces:this.shortTerm.length,replayed:this.sleepReplay,action:this.lastAction,reward:this.lastReward,predictionError:this.lastPredictionError};}
 }
