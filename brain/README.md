@@ -118,8 +118,17 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 - `site/three-lab.js` içindeki beyin paneline canlı bilişsel göstergeler ve o anki odak etiketi eklendi. Böylece işlevsel beyin bölgeleriyle birlikte on bilişsel sinyal de izlenebilir.
 - Girdiler sahne konumu, oyuncak/mama yakınlığı, sahip yakınlığı ve mevcut oyun değişkenlerinden türetilen yaklaşık değerlerdir. Bu göstergeler gerçek bilinç, öznel deneyim veya biyolojik zekâ ölçümü değildir.
 
+## Part 31–40 — Dünya algısı, öğrenme ve kişilik
+
+- `original/cat-world-learning-systems.js` on alan ekler: nesne devamlılığı, neden-sonuç ilişkileri, benzer görevlerden genelleme, çevresel dünya modeli, hareket tahmini, sosyal geri bildirim, çoklu duyu birleştirme, belirsizlik yönetimi, alışkanlık gücü ve deneyimle değişen kişilik göstergeleri.
+- Görüş alanından çıkan nesneler kısa süreli güven değeriyle takip edilir; nesne kimlikleri ve öğrenilmiş eylem-sonuç eşleşmeleri `snapshot().worldLearning` içinde raporlanır.
+- Harita girdileri oyun konumundan, hareket tahmini basitleştirilmiş hedef hızı ipucundan, çoklu duyu birleşimi mevcut oyun duyusal kanallarından beslenir.
+- Kişilik profili merak, cesaret, oyunculuk, sosyallik ve temkinlilik göstergelerini içerir. Bu değerler küçük ve yavaş güncellemelerle değişir; gerçek hayvan kişiliği testi değildir.
+- Ana beyin bu çıktıları `snapshot().worldLearning` ve `snapshot().personality` alanlarında sunar. 3D laboratuvar paneli dünya modeli, öğrenme sinyalleri ve kişilik göstergelerini canlı gösterir.
+- Oyun dışı sosyal öğrenme, gerçek insan jestleri veya gerçek nesne algısı sağlanmadığında bunlar yalnızca mevcut sahneden türetilen yaklaşık girdilerle temsil edilir. Sistem bilinç veya biyolojik öğrenme kanıtı değildir.
+
 ## Projenin kapsamı ve doğrulama durumu
 
-- Parçalar 1–30 kaynak kodda tamamlanmış prototip modülleridir. Gerçek kedi beyninin birebir kopyası, biyolojik sinir ağı veya veterinerlik simülatörü değildir.
-- Kaynak modüller JavaScript çalışma ortamında yüklenip çalıştırılarak doğrulandı; mevcut `cognitive-brain.test.js` içindeki 21 testin tamamı geçti (21/21). Ek olarak 1.200 adımlık uzun simülasyon, içgüdü ve bilişsel sinyallerin sonlu kalması, `site/three-lab.js` sözdizimi, beyin çıktılarının prosedürel/rig animasyonlarına bağlanması ve canlı biliş paneli kontrol edildi.
-- Bu ortamda depo klonlanamadığı için yerel `node --test` komutu ve gerçek tarayıcı/WebGL uçtan uca testi çalıştırılamadı. Bu nedenle 21/21 sonucu kaynak kodun test senaryolarının izole JavaScript doğrulamasıdır; gerçek tarayıcı testi yerine geçmez.
+- Parçalar 1–40 kaynak kodda tamamlanmış prototip modülleridir. Gerçek kedi beyninin birebir kopyası, biyolojik sinir ağı veya veterinerlik simülatörü değildir.
+- Kaynak modüller JavaScript çalışma ortamında yüklenip çalıştırılarak doğrulandı; mevcut `cognitive-brain.test.js` içindeki 23 testin tamamı geçti (23/23). Ek olarak 1.200 adımlık uzun simülasyon, içgüdüsel/bilişsel/dünya-öğrenme sinyallerinin sonlu kalması, `site/three-lab.js` sözdizimi, beyin-animasyon bağlantıları ve canlı biliş/dünya modeli/kişilik panelleri kontrol edildi.
+- Bu ortamda depo klonlanamadığı için yerel `node --test` komutu ve gerçek tarayıcı/WebGL uçtan uca testi çalıştırılamadı. Bu nedenle 23/23 sonucu kaynak kodun test senaryolarının izole JavaScript doğrulamasıdır; gerçek tarayıcı testi yerine geçmez.
