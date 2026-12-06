@@ -186,3 +186,14 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 - Bu, kaynak atlas etiketlerinden türetilmiş yaklaşık 3D yüzeydir; manuel segmentasyon, histolojik mikroyapı, gerçek nöron/sinaps veya klinik/cerrahi model değildir. NIfTI'nin affine dönüşümü uygulanır ancak yoğun örnekleme nedeniyle yüzeyler voxel bloklarına benzer.
 - NIfTI qform/sform koordinat açıklaması: https://nifti.nimh.nih.gov/nifti-1/documentation/nifti1fields/nifti1fields_pages/qsform.html/document_view.html
 - Okuyucu sürümü 0.8.1 kullanılır; sürüm notları qform quaternion hesabına yönelik bir düzeltme içerir.
+
+
+## Part 2 — Aşama 1: Çok bölmeli, ateşleyen yapay nöronlar
+
+- `original/cat-biophysical-neurons.js`, 4 davranış popülasyonuna dağıtılmış 96 hesaplamalı nöron içerir. Bu sayı gerçek kedinin biyolojik nöron sayısı değildir; etkileşimli simülasyon için küçük bir örneklemdir.
+- Her nöronda soma, apikal ve bazal dendrit, akson sinyali, uyarıcı/baskılayıcı sinaptik iletkenlik, refrakter dönem ve adaptasyon değişkenleri bulunur.
+- Zar potansiyeli sızıntı, dendrit girdisi ve sinaptik iletkenlik etkileriyle küçük zaman adımlarında güncellenir; eşik aşılınca aksiyon potansiyeli/spike üretilir.
+- Ağda seyrek, deterministik uyarıcı ve baskılayıcı bağlantılar vardır. Basitleştirilmiş eş-zamanlı ön/arka izlere dayalı plastisite, ödül sinyalinden küçük bir modülasyon alır.
+- `CognitiveCatBrain.step(dt,state,near,stimuli)` mevcut API'si korunur; karar popülasyonlarının sürüş sinyalleri yeni nöron ağına verilir. Eski 24 hücrelik grup görünümü geriye dönük uyumluluk için tutulur.
+- `snapshot().neuronalDynamics` nöron sayısını, bağlantı sayısını, grup voltajlarını, spike sayılarını, ortalama ateşleme oranlarını ve ortalama sinaps ağırlığını sunar.
+- Bilimsel sınır: Bu model tam Hodgkin–Huxley iyon kanal modeli, morfolojik olarak rekonstrükte edilmiş tekil kedi nöronları, gerçek hücre sayısında simülasyon veya gerçek kedi connectome'u değildir. Kompakt, çok bölmeli ve iletkenlik tabanlı bir davranışsal ağ yaklaşımıdır.
