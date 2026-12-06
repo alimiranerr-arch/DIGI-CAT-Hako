@@ -112,7 +112,10 @@ export class CognitiveCatBrain {
       const recallBias=recalled?.action===a?recalled.similarity*.10:0;
       scores[a]=association+this.values[a]*.15+networkBias[a]*.12+this.memorySystem.habits[a]*.08+recallBias;
     }
-    const best=ACTIONS.reduce((a,b)=>scores[b]>scores[a]?b:a,"explore");\n    const sortedScores=Object.values(scores).sort((a,b)=>b-a);\n    this.lastConfidence=clamp((sortedScores[0]-(sortedScores[1]??0))/(Math.abs(sortedScores[0])+1),0,1);
+    this.lastScores={...scores};
+    const best=ACTIONS.reduce((a,b)=>scores[b]>scores[a]?b:a,"explore");
+    const sortedScores=Object.values(scores).sort((a,b)=>b-a);
+    this.lastConfidence=clamp((sortedScores[0]-(sortedScores[1]??0))/(Math.abs(sortedScores[0])+1),0,1);
     // Turn action scores into bounded population activity and update simple leaky cells.
     for(const a of ACTIONS){
       const activity=clamp((scores[a]+.25)/2.25);
