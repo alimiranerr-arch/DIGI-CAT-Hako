@@ -26,3 +26,10 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 - Uyarıcı, baskılayıcı, duyusal ve motor nöronlar; astrositler, oligodendrositler, mikroglia ve ependim hücreleri tanımlıdır.
 - Bu atlas hücre türlerinin biyolojik rollerini belgeler. Her tür için kediye özgü güvenilir toplam hücre sayısı bu projedeki kaynaklarda bulunmadığından sayı uydurulmaz.
 - Orijinal beyin bu atlası `snapshot().cellAtlas` alanıyla dışarı sunar. Şimdilik glia hücreleri referans bilgisidir; tek tek biyolojik hücre simülasyonu değildir.
+
+## Part 2 — Beyin bölgeleri
+
+- `original/cat-region-atlas.js` serebral korteksin frontal, parietal, temporal ve oksipital alt bölgeleriyle birlikte talamus, hipotalamus, hipokampus, amigdala, bazal gangliyonlar, beyincik, beyin sapı bölümleri, koku soğancığı ve omuriliği açıklar.
+- Her bölge için genel işlev ve ait olduğu sistem tanımlanmıştır.
+- Orijinal beyin atlası `snapshot().regionAtlas` alanından sunar.
+- Bu bölüm anatomik/işlevsel referanstır. Kediye özgü ayrı hücre sayısı bulunmayan alt bölgelere sayı atanmaz; mevcut toplu nöron sayıları yapay biçimde bölünmez.
