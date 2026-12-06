@@ -9,6 +9,7 @@ import { CatMotorSystem } from "./cat-motor-system.js";
 import { CatSleepSystem } from "./cat-sleep-system.js";
 import { CatHomeostasisSystem } from "./cat-homeostasis-system.js";
 import { CatInstinctSystems } from "./cat-instinct-systems.js";
+import { CatCognitionSystems } from "./cat-cognition-systems.js";
 
 function brain(){
   globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
@@ -226,4 +227,33 @@ test("integrated brain accepts instinct inputs without breaking legacy step API"
   for(const name of ["hunting","whiskers","soundDirection","grooming","socialRecognition","communication","scentMemory","spatialNavigation","territory","threatPain"])
     assert.equal(snap.systems[name],true);
   assert.ok(snap.instincts&&snap.instincts.hunting&&snap.instincts.threatPain);
+});
+
+
+test("ten higher cognition systems update focus and bounded signals",()=>{
+  const system=new CatCognitionSystems();
+  const s=system.update({
+    bodyAwareness:.8,problemSolving:.9,attention:{toy:.2,food:.1,owner:.3,novelty:.7},
+    longTermMemory:.85,curiosity:.9,humanGesture:.6,preference:.8,expectation:.9,
+    socialLearning:.7,impulseControl:.75
+  },.5);
+  assert.equal(s.focus,"novelty");
+  for(const key of ["bodyAwareness","problemSolving","attention","longTermMemory","curiosity","humanGesture","preference","expectation","socialLearning","impulseControl"])
+    assert.ok(s[key]>=0&&s[key]<=1);
+  assert.ok(s.events.includes("problem-solving-engaged"));
+  assert.ok(s.events.includes("unexpected-outcome"));
+});
+
+test("integrated cognition is exposed and receives live decision context",()=>{
+  const b=brain();
+  b.step(.05,{hunger:25,energy:80,curiosity:90,stress:10},{
+    food:.2,toy:.8,ownerRecognized:.7,novelty:.6,problemSolving:.8,
+    humanGesture:.7,socialObservation:.5,expectation:.6
+  });
+  const snap=b.snapshot();
+  assert.equal(snap.systems.cognition,true);
+  for(const name of ["bodyAwareness","problemSolving","attention","longTermMemory","humanGesture","preference","expectation","socialLearning","impulseControl"])
+    assert.equal(snap.systems[name],true);
+  assert.ok(snap.cognition&&snap.cognition.attention>0);
+  assert.equal(snap.cognition.focus,"toy");
 });
