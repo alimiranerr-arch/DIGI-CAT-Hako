@@ -359,3 +359,13 @@ The converter is offline and makes no network requests. It does not download or 
 - Example: `python tools/extract_behavior_sequences.py digicat-pose-features.json --output digicat-behavior-sequences.json`. For frame-index-only inputs, supply the known source frame rate with `--fps 30`.
 - Subject tracks remain separate and gaps larger than the configured maximum are not bridged. Missing targets prevent target-relative approach/reach/withdrawal candidates.
 - These are descriptive 2D geometry candidates, not validated ethogram labels. Target annotations and tracking quality matter. Event order does not reveal motivation, emotion, intention, causation, or neural activity.
+
+
+## Part 11 — Gözlenen olay örüntülerinin hafızası
+
+- `tools/learn_behavior_patterns.py`, davranış dizisi aracının ürettiği olayları her `subject_id` için ayrı bir gözlem hafızasına dönüştürür.
+- Zaman damgalarına göre sıralanan olaylarda art arda gelen geçişleri sayar; varsayılan olarak en az iki kez görülen geçişleri `repeated_observation` olarak kaydeder.
+- Son gözlenen olaydan sonra geçmişte tekrar tekrar hangi olayın geldiğini `next_event_candidates` alanında gösterebilir. Bu bir garanti veya nedensel tahmin değildir; yalnızca geçmiş sıklığıdır.
+- Örnek: `python tools/learn_behavior_patterns.py digicat-behavior-sequences.json --output digicat-observed-pattern-memory.json`. Daha güçlü tekrar eşiği için `--min-support 3` kullanılabilir.
+- Bu araç mevcut tarayıcıdaki `CatMemorySystem` kodunu değiştirmez veya canlı oyuna dış veri enjekte etmez; araştırma veri setleri için ayrı ve denetlenebilir bir çevrimdışı hafıza katmanıdır.
+- Bu, kedinin biyolojik hafızasını kopyalamaz. Kaynak etiketlerin belirsizliğini taşır; duygu, niyet veya sinirsel durum çıkarımı yapmaz.
