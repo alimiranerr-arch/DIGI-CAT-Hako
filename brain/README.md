@@ -13,7 +13,7 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 ## Kedi nöron atlası
 
 - `original/cat-neuron-atlas.js` kaynaklı yaklaşık nöron sayılarını ve ölçek dönüşümünü tutar.
-- Jardim-Messeder ve arkadaşlarının 2017 çalışması bir evcil kedinin iki beyin yarımküresinde, koku soğancığı hariç toplam **1.215.21 milyon** nöron tahmin etmiştir.
+- Jardim-Messeder ve arkadaşlarının 2017 çalışması bir evcil kedinin iki beyin yarımküresinde, koku soğancığı hariç toplam **1.215,21 milyon** nöron tahmin etmiştir.
 - Aynı tabloda korteks+hipokampus 249.83 milyon, hipokampus ayrı olarak 8.05 milyon, beyincik 942.90 milyon ve diğer beyin bölümleri toplu olarak 22.47 milyon verilmiştir. Korteksin hipokampus hariç değeri bu nedenle 241.78 milyon olarak hesaplanır.
 - Bir sanal birim 1 milyon biyolojik nöronu temsil eder. Bunlar tek tek simüle edilen hücreler değildir; sıkıştırılmış popülasyon ölçeğidir.
 - Talamus, hipotalamus, bazal gangliyonlar, orta beyin, pons ve omurilik soğanı “diğer beyin” toplamının içinde yer alır; kaynak bunların her biri için ayrı sayı vermez. Koku soğancığı bu örnekte ölçülmemiştir. Bilinmeyen sayılar uydurulmaz.
@@ -91,3 +91,17 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 - Çıktı `snapshot().homeostasis` alanındadır. Mevcut oyun enerji/açlık durumlarıyla çakışmaması için bu katman ek iç denge göstergeleri tutar.
 
 Üç modül `original/cognitive-brain.js` içinde birlikte çalışır ve ana beyin anlık görüntüsünde `movement`, `sleep` ve `homeostasis` alanlarıyla sunulur.
+
+## Part 10 — Bütünleşik beyin ve ortak çıktı arayüzü
+
+- `original/cognitive-brain.js` tüm atlas, sinaps, duyusal algı, hafıza/öğrenme, ihtiyaç/duygu, hareket, uyku ve homeostaz modüllerinin koordinatörüdür.
+- Mevcut uyumluluk korunur: `step(dt, state, near, stimuli)` yalnızca seçilen eylemi (`eat`, `play`, `rest`, `explore`) döndürür.
+- Yeni `stepDetailed(dt, state, near, stimuli)` arayüzü aynı adımı çalıştırıp eylem, karar puanları, güven göstergesi, hareket komutu ve tam beyin anlık görüntüsünü tek nesnede sunar.
+- `getMotorCommand()` yalnızca en güncel motor çıktısını verir. `snapshot()` sürüm, etkin modül listesi, bölge etkinlikleri, duyular, sinapslar, hafıza, duygular, hareket, uyku ve homeostaz durumunu bir arada sunar.
+- Karar güveni, en yüksek ve ikinci en yüksek eylem puanları arasındaki farktan türetilen normalize bir göstergedir; istatistiksel olasılık veya doğruluk garantisi değildir.
+- Ana oyunun mevcut `step()` çağrısının dönüş biçimi değiştirilmedi. Yeni ayrıntılı arayüz isteğe bağlıdır; mevcut 3D sahne, kedi modeli, sahip modeli, kamera ve animasyon dosyalarına müdahale edilmedi.
+
+## Projenin kapsamı ve doğrulama durumu
+
+- Parçalar 1–10 kaynak kodda tamamlanmış prototip modülleridir. Gerçek kedi beyninin birebir kopyası, biyolojik sinir ağı veya veterinerlik simülatörü değildir.
+- Bu geliştirme turunda test komutları çalıştırılmadı. Son doğrulama, kullanıcı açıkça `test et` dediğinde yapılacaktır.
