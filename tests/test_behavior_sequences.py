@@ -39,6 +39,13 @@ class BehaviorSequenceTests(unittest.TestCase):
         result = module.extract_behavior_sequences({"records": rows})
         self.assertEqual(result["sequences"][0]["event_count"], 0)
 
+
+    def test_paw_reach_requires_targetward_motion_and_extension(self):
+        first = rec("A", 0, .2, paw_x=.3, target_x=.8)
+        second = rec("A", .1, .5, paw_x=.5, target_x=.8)
+        result = module.extract_behavior_sequences({"records": [first, second]})
+        self.assertIn("paw_reach_candidate", result["sequences"][0]["ordered_event_names"])
+
     def test_contact_only_from_explicit_annotation(self):
         rows = [rec("A", 0, .2, contact=False), rec("A", .1, .2, contact=True)]
         result = module.extract_behavior_sequences({"records": rows})
