@@ -60,6 +60,6 @@ export class CatLifeExperienceSystems{
   s.development=clamp((this.history.length/100)*.35+Object.keys(this.routines).length/10*.25+Object.keys(this.interactions).length/10*.2+Object.keys(this.people).length/10*.2);
   return this.snapshot();
  }
- snapshot(){return {...this.state,hour:this.hour,routines:Object.fromEntries(Object.entries(this.routines).map(([k,v])=>[k,{count:v.count,hours:[...v.hours]}])),dreams:this.dreams.map(v=>({...v})),interactionCount:Object.keys(this.interactions).length,people:Object.fromEntries(Object.entries(this.people).map(([k,v])=>[k,{...v}])),recentHistory:this.history.slice(-12).map(v=>({...v})),behaviorChain:[...this.chain]};}
+ snapshot(){return {...this.state,hour:this.hour,routines:Object.fromEntries(Object.entries(this.routines).map(([k,v])=>[k,{count:v.count,hours:[...v.hours]}])),dreams:this.dreams.map(v=>({...v})),interactionCount:Object.keys(this.interactions).length,interactions:Object.fromEntries(Object.entries(this.interactions).map(([k,v])=>[k,{...v}])),people:Object.fromEntries(Object.entries(this.people).map(([k,v])=>[k,{...v}])),recentHistory:this.history.slice(-12).map(v=>({...v})),behaviorChain:[...this.chain]};}
  exportState(){return {hour:this.hour,routines:this.routines,interactions:this.interactions,people:this.people,history:this.history.slice(-100),dreams:this.dreams.slice(-20)};}
 }
