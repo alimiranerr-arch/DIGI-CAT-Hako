@@ -156,7 +156,7 @@ loader.load(catUrl,(gltf)=>{
 catRoot.position.set(-4,0,0);
 
 // A selectable extra GLB can be assigned to the owner viewpoint.
-let ownerRoot=null,ownerMixer=null,ownerActions={},ownerUrl="";
+let ownerRoot=null,ownerMixer=null,ownerActions={},ownerUrl="",ownerLoadToken=0;
 const ownerAnchor=new THREE.Vector3(-1.55,0,1.45);
 function makeFallbackOwner(key){
  const root=new THREE.Group(),female=key==="b";
@@ -170,20 +170,23 @@ function makeFallbackOwner(key){
  root.userData.fallbackArms=arms;
  return root;
 }
-function removeOwner(){if(ownerRoot){scene.remove(ownerRoot);ownerRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();});ownerRoot=null;}ownerMixer=null;ownerActions={};ownerRig=null;}
+function removeOwner(){ownerLoadToken++;if(ownerRoot){scene.remove(ownerRoot);ownerRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.dispose());}});ownerRoot=null;}ownerMixer=null;ownerActions={};ownerRig=null;}
 function loadOwner(key){
  removeOwner();ownerUrl=key;
  if(!key){$("assetList").children[1].innerHTML='<i class="pending"></i>Karakter seçilmedi';return;}
- ownerRoot=new THREE.Group();ownerRoot.name="Owner model anchor";ownerRoot.position.copy(ownerAnchor);ownerRoot.rotation.y=Math.PI/2;ownerRoot.add(makeFallbackOwner(key));scene.add(ownerRoot);
+ const requestToken=ownerLoadToken;
+ const thisOwner=new THREE.Group();thisOwner.name="Owner model anchor";thisOwner.position.copy(ownerAnchor);thisOwner.rotation.y=Math.PI/2;thisOwner.add(makeFallbackOwner(key));scene.add(thisOwner);ownerRoot=thisOwner;
  $("assetList").children[1].innerHTML='<i class="pending"></i>'+(key==="a"?"Erkek":"Kadın")+' karakter hazırlanıyor…';
  const src=key==="a"?body.dataset.ownerA:body.dataset.ownerB;
  loader.load(src,g=>{
-   const model=g.scene;setModelMaterial(model);fitModel(model,2.0);colorOwnerModel(model);ownerRig=collectRig(model);
-   const fallback=ownerRoot.children[0];ownerRoot.remove(fallback);fallback.traverse(o=>{if(o.geometry)o.geometry.dispose();});
-   ownerRoot.add(model);
+   if(requestToken!==ownerLoadToken||ownerRoot!==thisOwner)return;
+   const model=g.scene;setModelMaterial(model);fitModel(model,2.0);colorOwnerModel(model);
+   const rig=collectRig(model),fallback=thisOwner.children[0];
+   thisOwner.remove(fallback);fallback.traverse(o=>{if(o.geometry)o.geometry.dispose();});
+   thisOwner.add(model);ownerRig=rig;
    if(g.animations?.length){ownerMixer=new THREE.AnimationMixer(model);g.animations.forEach(a=>ownerActions[a.name.toLowerCase()]=ownerMixer.clipAction(a));}
    $("assetList").children[1].innerHTML='<i class="done"></i>'+(key==="a"?"Erkek":"Kadın")+' karakter yüklendi · '+(g.animations?.length?g.animations.length+" hazır animasyon":"prosedürel animasyon");
- },undefined,()=>{$("assetList").children[1].innerHTML='<i class="pending"></i>'+(key==="a"?"Erkek":"Kadın")+' karakter için yedek 3D model gösteriliyor';});
+ },undefined,()=>{if(requestToken!==ownerLoadToken)return;$("assetList").children[1].innerHTML='<i class="pending"></i>'+(key==="a"?"Erkek":"Kadın")+' karakter için yedek 3D model gösteriliyor';});
 }
 $("ownerModel").addEventListener("change",e=>loadOwner(e.target.value));
 // Sahip ilk açılışta da sahnede hazır bulunsun.
@@ -205,7 +208,7 @@ renderer.domElement.addEventListener("pointerup",()=>dragging=false);
 renderer.domElement.addEventListener("pointercancel",()=>dragging=false);
 
 // Simulation state + simplified LIF populations
-let state={hunger:48,energy:76,curiosity:62,stress:18},mode="auto",paused=false,action="EXPLORE",targetPos=null,sim=0,last=performance.now();
+let state={hunger:48,energy:76,curiosity:62,stress:18},mode="auto",paused=false,action="EXPLORE",targetPos=null,sim=0,last=performance.now(),autoDecisionClock=0;
 const keys=new Set(),groups=["eat","play","rest","explore"],nCells=24;
 const neurons=Object.fromEntries(groups.map(k=>[k,Array.from({length:nCells},(_,i)=>({v:Math.random()*.4,refrac:0,spikes:0,phase:i*.19}))]));
 const activity={eat:0,play:0,rest:0,explore:0},freq={eat:0,play:0,rest:0,explore:0};
@@ -213,7 +216,7 @@ const cognitiveBrain=new CognitiveCatBrain();
 window.DIGICAT=window.DIGICAT||{};window.DIGICAT.brain=cognitiveBrain;
 let brainStimuli={},lastRewardClock=0;
 let spikes={eat:0,play:0,rest:0,explore:0};
-const goals={eat:new THREE.Vector3(6.5,0,-2.7),play:new THREE.Vector3(-3,0,4),rest:new THREE.Vector3(5.1,0,4.9),explore:new THREE.Vector3(-.3,0,-.3)};
+const goals={eat:new THREE.Vector3(6.5,0,-2.7),play:new THREE.Vector3(-3,0,4),rest:new THREE.Vector3(2.25,0,4.8),explore:new THREE.Vector3(-.3,0,-.3)};
 function drive(k){const near=(p)=>Math.max(0,1-catRoot.position.distanceTo(p)/3);
 return {
 eat:clamp(state.hunger*.8+near(goals.eat)*24)/100,
@@ -264,9 +267,17 @@ function moveKeys(dt){if(!keys.size)return;let f=0,s=0;if(keys.has("w")||keys.ha
 function update(dt){
  sim+=dt;let moving=false;
  const neuralPick=neural(dt);
- if(mode==="manual"){moveKeys(dt);if(targetPos){const d=new THREE.Vector3(targetPos.x-catRoot.position.x,0,targetPos.z-catRoot.position.z);if(d.length()<.12){targetPos=null;}else{d.normalize();moving=moveCat(d.x*dt*2.4,d.z*dt*2.4);catRoot.rotation.y=Math.atan2(d.x,d.z)+Math.PI;if(!moving)targetPos=null;}}}
- else if(targetPos){const d=new THREE.Vector3(targetPos.x-catRoot.position.x,0,targetPos.z-catRoot.position.z);if(d.length()<.15){targetPos=null;}else{d.normalize();moving=moveCat(d.x*dt*1.8,d.z*dt*1.8);catRoot.rotation.y=Math.atan2(d.x,d.z)+Math.PI;if(!moving)targetPos=null;}}
- else if(mode==="auto"&&sim>2.5){action=neuralPick;goal(neuralPick);sim=0;}
+ if(mode==="manual"){
+  autoDecisionClock=0;moveKeys(dt);
+  if(targetPos){const d=new THREE.Vector3(targetPos.x-catRoot.position.x,0,targetPos.z-catRoot.position.z);if(d.length()<.12){targetPos=null;}else{d.normalize();moving=moveCat(d.x*dt*2.4,d.z*dt*2.4);catRoot.rotation.y=Math.atan2(d.x,d.z)+Math.PI;if(!moving)targetPos=null;}}
+ }else{
+  autoDecisionClock+=dt;
+  if(targetPos){
+   const d=new THREE.Vector3(targetPos.x-catRoot.position.x,0,targetPos.z-catRoot.position.z);
+   if(d.length()<.42){targetPos=null;autoDecisionClock=0;}
+   else{d.normalize();moving=moveCat(d.x*dt*2.0,d.z*dt*2.0);catRoot.rotation.y=Math.atan2(d.x,d.z)+Math.PI;if(!moving){targetPos=null;autoDecisionClock=1.8;}}
+  }else if(mode==="auto"&&autoDecisionClock>2.2){action=neuralPick;goal(action);autoDecisionClock=0;}
+ }
  if(!paused){
   if(Math.floor(sim*2)!==Math.floor((sim-dt)*2)){state.hunger=clamp(state.hunger+.34);if(moving)state.energy=clamp(state.energy-.12);}
   if(!moving&&action==="REST"&&catRoot.position.distanceTo(goals.rest)<1.2)state.energy=clamp(state.energy+dt*5);
