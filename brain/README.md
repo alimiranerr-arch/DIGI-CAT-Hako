@@ -274,3 +274,23 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 - Audio, touch, smell, balance, hunger, energy, stress and curiosity remain unknown unless independently measured. The extractor writes null for unmeasured sensory channels and never invents internal states. CRCD action labels may be evaluated separately; they are not inferred from motion magnitude.
 - CRCD contains expert-labelled action clips, segmentation and pose annotations, but the dataset record lists very large video archives and a non-commercial/no-derivatives licence. Obtain access and review the dataset licence/terms before downloading or modifying video. The extractor accepts a local video supplied by the user; it does not automatically download restricted/copyrighted footage.
 - Browser bridge and Python feature tests are software tests only. Real CRCD video analysis and empirical model accuracy remain pending until an authorized clip is locally supplied and processed.
+
+
+## CRCD-POS 18-point pose conversion
+
+`tools/convert_crcd_pose.py` converts authorized annotation exports into DIGI-CAT normalized 2D pose features. It accepts:
+- JSON: a list of records or `{"records":[...]}`. Each record needs `image_width`, `image_height`, and named `keypoints` (points as `[x,y,confidence]` or `{"x":...,"y":...,"confidence":...}`). Optional `keypoint_names` supports ordered lists.
+- CSV: one row per cat/frame, with `record_id,subject_id,image_width,image_height` and `<keypoint>_x`, `<keypoint>_y`, optional `<keypoint>_confidence` columns for the 18 CRCD names.
+
+Example:
+```powershell
+python tools/convert_crcd_pose.py authorized-pose-export.json --output digicat-pose-features.json
+```
+
+The 18 names follow the CRCD paper: left/right back paw, elbow, eye, front paw, hip, knee, shoulder, plus neck, nose, root_of_tail, tip_of_tail. CRCD-POS contains 5,000 frames and annotates visible keypoints only. Many frames include multiple cats, so preserve each subject ID and never merge different cats into one skeleton.
+
+Features include normalized keypoint coordinates, visibility ratio, visible segment lengths, head/body vectors, left-right geometry, and tail vector. They describe 2D pose, not 3D anatomy, emotion, intention, or neural activity. Temporal motion needs multiple ordered frames for the same tracked cat.
+
+**Format caveat:** The public paper and record document the annotation content and point names, but do not establish enough detail to safely assume the ZIP's internal file layout. This converter therefore uses an explicit JSON/CSV interchange format and does not claim to parse the CRCD ZIP directly. Inspect the archive README/schema or convert it to this format first.
+
+The converter is offline and makes no network requests. It does not download or redistribute source files. Check current file access and license terms before processing CRCD annotations.
