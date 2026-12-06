@@ -69,11 +69,11 @@ test("cat neuron atlas keeps sourced counts and scaled virtual populations",()=>
   assert.equal(CAT_NEURON_ATLAS.regions.cerebral_cortex.neurons,241_780_000);
   assert.equal(getVirtualNeuronCount("cerebral_cortex"),242);
   assert.equal(getVirtualNeuronCount("cerebellum"),943);
-  assert.equal(getVirtualNeuronCount("hippocampus"),null);
+  assert.equal(getVirtualNeuronCount("hippocampus"),8);\n  assert.equal(getVirtualNeuronCount("rest_of_brain"),22);
   const b=brain();
   const atlas=b.snapshot().neuronAtlas;
   assert.equal(atlas.species,"Felis catus");
-  assert.equal(b.snapshot().virtualNeuronCounts.cerebellum,943);
+  assert.equal(b.snapshot().virtualNeuronCounts.cerebellum,943);\n  assert.equal(b.snapshot().virtualNeuronCounts.hippocampus,8);\n  assert.equal(b.snapshot().virtualNeuronCounts.rest_of_brain,22);
 });
 
 test("unpublished regional neuron counts are never fabricated as zero",()=>{
