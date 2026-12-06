@@ -11,6 +11,9 @@ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-per
 renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.12;
 $("viewport").appendChild(renderer.domElement);
+const fullscreenBtn=$("fullscreenBtn");
+fullscreenBtn?.addEventListener("click",async()=>{try{if(!document.fullscreenElement){await $("viewport").requestFullscreen();}else{await document.exitFullscreen();}}catch(error){console.warn("Tam ekran açılamadı:",error);}});
+document.addEventListener("fullscreenchange",()=>{if(fullscreenBtn)fullscreenBtn.textContent=document.fullscreenElement?"⤢ Tam ekrandan çık":"⛶ Tam ekran";requestAnimationFrame(resize);});
 const orbit=new OrbitControls(camera,renderer.domElement); orbit.target.set(0,0,0); orbit.enableDamping=true; orbit.dampingFactor=.07; orbit.maxPolarAngle=Math.PI*.48; orbit.minDistance=4; orbit.maxDistance=26;
 const hemi=new THREE.HemisphereLight(0xe3f2ff,0x74614a,2.1); scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffedcf,3.0); sun.position.set(-6,13,7); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); scene.add(sun);
@@ -56,7 +59,8 @@ const toy=group(house,"Toy mouse",[-3,.15,4]);sphere(toy,"toy body",[0,0,0],[.27
 // plants, windows and room labels
 function plant(x,z){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.2,.27,.38,16),mat(0x9e7862));pot.position.set(x,.19,z);house.add(pot);const stem=box(house,"plant stem",[x,.72,z],[.04,.78,.04],M.plant,false);for(let i=0;i<5;i++)sphere(house,"leaf",[x+Math.sin(i*1.4)*.28,.83+i%2*.16,z+Math.cos(i*1.4)*.22],[.2,.1,.09],M.plant);}
 plant(-7.6,4.8);plant(7.9,-6);plant(-.7,-5.6);
-function label(text,x,z,color="#f6f5ed"){const c=document.createElement("canvas");c.width=512;c.height=128;const cx=c.getContext("2d");cx.fillStyle="#122334bb";cx.roundRect(4,4,504,120,20);cx.fill();cx.font="bold 44px Arial";cx.fillStyle=color;cx.textAlign="center";cx.textBaseline="middle";cx.fillText(text,256,65);const t=new THREE.CanvasTexture(c);const m=new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide});const p=new THREE.Mesh(new THREE.PlaneGeometry(2.7,.67),m);p.position.set(x,2.8,z);house.add(p);}
+const roomLabelMeshes=[];
+function label(text,x,z,color="#f6f5ed"){const c=document.createElement("canvas");c.width=512;c.height=128;const cx=c.getContext("2d");cx.fillStyle="#122334bb";cx.roundRect(4,4,504,120,20);cx.fill();cx.font="bold 44px Arial";cx.fillStyle=color;cx.textAlign="center";cx.textBaseline="middle";cx.fillText(text,256,65);const t=new THREE.CanvasTexture(c);const m=new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide});const p=new THREE.Mesh(new THREE.PlaneGeometry(2.7,.67),m);p.position.set(x,2.8,z);house.add(p);roomLabelMeshes.push(p);}
 label("SALON",-5,-6.78);label("MUTFAK",4.8,-6.78);label("YATAK ODASI",5.4,2.5);
 // Room edge lights
 const area=new THREE.PointLight(0xffe4bb,14,12);area.position.set(-5,3,1);house.add(area);
@@ -120,7 +124,7 @@ $("ownerModel").addEventListener("change",e=>loadOwner(e.target.value));
 let cameraMode="free", yaw=0, pitch=-.08, dragging=false, lastX=0,lastY=0;
 function cameraName(m){return ({free:"Serbest kamera",cat:"Kedinin gözünden",owner:"Sahibinin gözünden"})[m];}
 function setCamera(m){
- cameraMode=m;document.querySelectorAll(".cam").forEach(b=>b.classList.toggle("active",b.dataset.camera===m));
+ cameraMode=m;roomLabelMeshes.forEach(label=>label.visible=m==="free");document.querySelectorAll(".cam").forEach(b=>b.classList.toggle("active",b.dataset.camera===m));
  $("cameraTitle").textContent=cameraName(m);
  orbit.enabled=m==="free";
  $("viewHint").textContent=m==="free"?"Sürükle: kamerayı döndür · Tekerlek: yakınlaş/uzaklaş":"Sürükle: baş/kamera yönünü çevir · WASD: hareket";
