@@ -23,6 +23,8 @@ def main() -> None:
     ap.add_argument("--steps", type=int, default=6000, help="headless adım sayısı (dt=1/30 s)")
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--memory", default="digicat_memory.json")
+    ap.add_argument("--brain-state", default="digicat_brain_state.json", help="öğrenilmiş beyin ağırlıkları")
+    ap.add_argument("--reset-brain-state", action="store_true", help="öğrenilmiş beyin ağırlıklarını sıfırla")
     ap.add_argument("--reset-memory", action="store_true", help="mevcut hafıza dosyasını sil")
     ap.add_argument("--brain", choices=("utility", "lif", "cognitive"), default="cognitive",
                     help="karar sistemi: eski kural tabanlı utility veya LIF sinir ağı")
@@ -30,17 +32,23 @@ def main() -> None:
 
     if args.reset_memory and os.path.exists(args.memory):
         os.remove(args.memory)
+    if args.reset_brain_state and os.path.exists(args.brain_state):
+        os.remove(args.brain_state)
 
     cfg = Config(seed=args.seed, memory_path=args.memory)
     memory = MemoryStore(cfg.memory_path, cfg.max_episodes, cfg.autosave_every)
     if memory.load_error:
         print(f"[uyarı] hafıza dosyası okunamadı ({memory.load_error}); boş hafızayla başlandı.")
 
-    brain = CognitiveBrain(seed=args.seed or 17) if args.brain == "cognitive" else (LIFBrain() if args.brain == "lif" else UtilityBrain())
+    brain = CognitiveBrain(seed=args.seed or 17, state_path=args.brain_state) if args.brain == "cognitive" else (LIFBrain() if args.brain == "lif" else UtilityBrain())
+    if isinstance(brain, CognitiveBrain) and brain.load_error:
+        print(f"[uyarı] beyin durumu yüklenemedi ({brain.load_error}); yeni ağırlıklarla başlandı.")
     if args.headless:
         sim = Simulation(cfg, memory=memory, brain=brain)
         sim.run(args.steps)
         sim.close()
+        if isinstance(brain, CognitiveBrain):
+            brain.save_state()
         print(f"Karar sistemi: {args.brain}")
         print(f"Simülasyon süresi: {sim.time:.0f} s | toplam epizot: {memory.total_episodes()}")
         print("Son durum:", {k: round(v, 2) for k, v in sim.cat.state.snapshot().items()})
@@ -55,6 +63,8 @@ def main() -> None:
     else:
         from digicat.ui import run_windowed
         run_windowed(cfg, memory, brain=brain)
+        if isinstance(brain, CognitiveBrain):
+            brain.save_state()
 
 
 if __name__ == "__main__":
