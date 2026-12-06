@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { CognitiveCatBrain } from "./cognitive-brain.js";
 import { CatSynapseNetwork } from "./cat-synapse-network.js";
-import { CatBiophysicalNeuronNetwork, nmdaVoltageBlock, applySynapticPlasticity } from "./cat-biophysical-neurons.js";
+import { CatBiophysicalNeuronNetwork, nmdaVoltageBlock, applySynapticPlasticity, CAT_NEURAL_PATHWAYS } from "./cat-biophysical-neurons.js";
 import { CatSensorySystem } from "./cat-sensory-system.js";
 import { CatMemorySystem } from "./cat-memory-system.js";
 import { CatEmotionNeedsSystem } from "./cat-emotion-needs-system.js";
@@ -584,4 +584,33 @@ test("legacy brain step API remains intact with receptor and plasticity layer",(
   const snap=b.snapshot();
   assert.equal(snap.systems.neuronDynamics,true);
   assert.ok(snap.neuronalDynamics.synapticTransmission.receptors.NMDA>0);
+});
+
+test("directed long-range neural pathways connect functional populations",()=>{
+  const n=new CatBiophysicalNeuronNetwork();
+  const snap=n.snapshot();
+  assert.equal(CAT_NEURAL_PATHWAYS.length,12);
+  assert.equal(snap.pathways.length,12);
+  for(const pathway of snap.pathways){
+    assert.ok(n.synapses.some(s=>s.pathway===pathway.id&&n.neurons[s.source].group===pathway.from&&n.neurons[s.target].group===pathway.to));
+  }
+  for(let i=0;i<320;i++)n.step(.01,{eat:1,play:1,rest:.8,explore:1},.1);
+  assert.ok(n.snapshot().pathways.some(p=>p.events>0));
+  assert.ok(n.snapshot().pathways.every(p=>Number.isFinite(p.meanWeight)&&p.meanWeight>=0));
+});
+
+test("visual auditory touch smell and balance signals route to neural populations",()=>{
+  const n=new CatBiophysicalNeuronNetwork();
+  const quiet=n.step(.02,{});
+  const active=n.step(.02,{sensory:{visual:1,sound:1,touch:1,smell:1,balance:1}});
+  for(const group of ["eat","play","rest","explore"])assert.ok(active.groups[group].drive>=quiet.groups[group].drive);
+  assert.ok(active.groups.eat.drive>0&&active.groups.play.drive>0&&active.groups.explore.drive>0);
+});
+
+test("integrated brain forwards filtered sensory activity into the neuron network",()=>{
+  const b=brain();
+  b.step(.08,{hunger:30,energy:70,curiosity:60,stress:5},{food:.2,toy:.1,novelty:.2},{visual:1,sound:1,touch:.8,smell:.6,balance:.5});
+  const snap=b.snapshot();
+  assert.ok(snap.neuronalDynamics.pathways.length===12);
+  assert.ok(snap.sensory.visual>0||snap.sensory.auditory>0);
 });
