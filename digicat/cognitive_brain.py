@@ -104,7 +104,7 @@ class CognitiveBrain:
         self.consolidations = 0
 
     FEATURES = ("hunger", "thirst", "low_energy", "curiosity", "stress",
-                "food_visible", "toy_visible", "rest_visible", "novelty", "social")
+                "food_visible", "toy_visible", "rest_visible", "novelty", "social", "sleep_pressure")
 
     @staticmethod
     def _initial_weight(action: Intent, feature: str) -> float:
@@ -129,7 +129,7 @@ class CognitiveBrain:
             "toy_visible": float(seen[ObjectKind.TOY]),
             "rest_visible": float(seen[ObjectKind.REST]),
             "novelty": min(1.0, len(obs.percepts) / 5.0),
-            "social": self.state.social_need,
+            "social": self.state.social_need,\n            "sleep_pressure": self.state.sleep_pressure,
         }
         return {k: max(0.0, min(1.0, v)) for k, v in features.items()}
 
