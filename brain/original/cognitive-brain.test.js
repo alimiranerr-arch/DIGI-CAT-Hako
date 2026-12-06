@@ -489,3 +489,45 @@ test("integrated cognitive brain drives biophysical neurons without breaking leg
   assert.equal(b.populations[action].length,24);
   assert.ok(Number.isFinite(snap.neuronalDynamics.meanSynapticWeight));
 });
+
+
+test("HH-inspired sodium and potassium gates stay finite and bounded",()=>{
+  const n=new CatBiophysicalNeuronNetwork();
+  for(let i=0;i<180;i++)n.step(.01,{eat:.9,play:.6,rest:.2,explore:.4},.1);
+  for(const cell of n.neurons){
+    for(const gate of [cell.m,cell.h,cell.n])assert.ok(Number.isFinite(gate)&&gate>=0&&gate<=1);
+    assert.ok(Number.isFinite(cell.sodiumCurrent));
+    assert.ok(Number.isFinite(cell.potassiumCurrent));
+  }
+  assert.ok(n.snapshot().totalSpikes>0);
+});
+
+test("neuron classes and myelinated axons expose distinct conduction delays",()=>{
+  const n=new CatBiophysicalNeuronNetwork();
+  assert.ok(n.neurons.some(c=>c.type==="interneuron"));
+  assert.ok(n.neurons.some(c=>c.type==="pyramidal"));
+  assert.ok(n.neurons.some(c=>c.type==="relay"));
+  assert.ok(n.neurons.some(c=>c.type==="motor"));
+  assert.ok(n.neurons.some(c=>c.myelinated));
+  assert.ok(n.neurons.some(c=>!c.myelinated));
+  assert.ok(n.synapses.some(s=>s.conductionDelay===.0015));
+  assert.ok(n.synapses.some(s=>s.conductionDelay===.006));
+});
+
+test("glutamate and GABA synapses release and clear transmitter",()=>{
+  const n=new CatBiophysicalNeuronNetwork();
+  for(let i=0;i<300;i++)n.step(.01,{eat:1,play:.8,rest:.5,explore:.9},.2);
+  const s=n.snapshot().synapticTransmission;
+  assert.ok(s.glutamate>0&&s.GABA>0);
+  assert.ok(s.totalReleased>0);
+  assert.ok(s.totalReuptaken>0);
+  assert.ok(s.meanVesiclePool>=0&&s.meanVesiclePool<=1);
+});
+
+test("delayed synaptic events remain bounded and synaptic weights stay stable",()=>{
+  const n=new CatBiophysicalNeuronNetwork();
+  for(let i=0;i<500;i++)n.step(.01,{eat:.9,play:.9,rest:.6,explore:.9},1);
+  assert.ok(n.snapshot().synapticTransmission.queuedEvents<5000);
+  for(const syn of n.synapses)assert.ok(Number.isFinite(syn.weight)&&syn.weight>=0&&syn.weight<=.4);
+  assert.ok(Number.isFinite(n.snapshot().meanSynapticWeight));
+});
