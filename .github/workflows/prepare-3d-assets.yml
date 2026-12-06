@@ -78,5 +78,6 @@ jobs:
             echo "No generated model changes to commit."
           else
             git commit -m "Prepare Blender cat model for 3D web lab"
-            git push
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
