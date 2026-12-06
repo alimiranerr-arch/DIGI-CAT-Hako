@@ -86,4 +86,4 @@ Tarayıcı laboratuvarına `site/etap1-systems.js` ile hızlandırılmış yaşa
 
 Bu fizik sistemi henüz üretim kalitesinde genel amaçlı fizik motoru değildir. Gerçekçi çarpışma doğruluğu, karmaşık eklemler, kırılma ve sıvı fiziği sonraki geliştirme işidir. Kedi büyümesi hızlandırılmış bir görsel yaklaşımdır; biyolojik gelişimin birebir kopyası değildir. İnsan cinsiyet tercihi arayüzü eklenmiştir, ancak mevcut iki GLB adayının cinsiyet/rig özellikleri doğrulanmamıştır.
 
-Ayrıntılı durum: [ETAP1_PROGRESS.md](ETAP1_PROGRESS.md). Etap 2, kullanıcı açıkça izin verene kadar beklemede kalır.
+Ayrıntılı durum: [ETAP1_PROGRESS.md](ETAP1_PROGRESS.md) ve [ETAP2_PROGRESS.md](ETAP2_PROGRESS.md).
