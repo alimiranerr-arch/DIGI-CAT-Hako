@@ -3,6 +3,7 @@ import { CAT_CELL_ATLAS } from "./cat-cell-atlas.js";
 import { CAT_REGION_ATLAS } from "./cat-region-atlas.js";
 import { CatSynapseNetwork } from "./cat-synapse-network.js";
 import { CatSensorySystem } from "./cat-sensory-system.js";
+import { CatMemorySystem } from "./cat-memory-system.js";
 // DIGI-CAT Original Brain v1 — deliberately small baseline.
 // A lightweight needs-and-reward model, not a biological brain simulation.
 export const REGION_LABELS = {
@@ -45,12 +46,12 @@ export class CognitiveCatBrain {
         activation:0,spikes:0
       }))]));
     this.lastAction="explore";this.lastReward=0;this.lastPredictionError=0;
-    this.lastFeatures={};this.featuresByAction={};this.memories=[];this.stimuli={visual:0,sound:0,touch:0,smell:0,balance:0};
+    this.lastFeatures={};this.featuresByAction={};this.memorySystem=new CatMemorySystem();this.memories=this.memorySystem.episodes;this.stimuli={visual:0,sound:0,touch:0,smell:0,balance:0};
     this.homeostasis={thirst:0,sleepPressure:0};this.t=0;
     try{const saved=JSON.parse(localStorage.getItem("digicat-original-brain")||"null");
       if(saved?.version===1){for(const a of ACTIONS){this.values[a]=clamp(saved.values?.[a],-1,1);
         for(const k of Object.keys(this.weights[a]))if(Number.isFinite(saved.weights?.[a]?.[k]))this.weights[a][k]=clamp(saved.weights[a][k],-1,2);}
-        this.memories=Array.isArray(saved.memories)?saved.memories.slice(-80):[];}
+        this.memories=Array.isArray(saved.memories)?saved.memories.slice(-80):[];this.memorySystem.episodes=this.memories;\n        if(saved.habits&&typeof saved.habits==="object")for(const a of ACTIONS)this.memorySystem.habits[a]=clamp(saved.habits[a]);}
     }catch(_){}
   }
   step(dt,state,near={},stimuli={}){
@@ -91,7 +92,7 @@ export class CognitiveCatBrain {
     const scores={};
     for(const a of ACTIONS){
       const association=Object.entries(f).reduce((sum,[k,v])=>sum+(this.weights[a][k]||0)*v,0);
-      scores[a]=association+this.values[a]*.15+networkBias[a]*.12;
+      const recallBias=recalled?.action===a?recalled.similarity*.10:0;\n      scores[a]=association+this.values[a]*.15+networkBias[a]*.12+this.memorySystem.habits[a]*.08+recallBias;
     }
     const best=ACTIONS.reduce((a,b)=>scores[b]>scores[a]?b:a,"explore");
     // Turn action scores into bounded population activity and update simple leaky cells.
@@ -107,7 +108,7 @@ export class CognitiveCatBrain {
       this.spikes[a]=fired;
       this.rates[a]=delta>0?fired/(this.populations[a].length*delta):0;
     }
-    this.lastAction=best;this.featuresByAction[best]={...f};this.regions.basal_ganglia=clamp(scores[best]/2);
+    this.lastAction=best;this.featuresByAction[best]={...f};this.memorySystem.record(best,f,this.t);this.memories=this.memorySystem.episodes;this.regions.basal_ganglia=clamp(scores[best]/2);
     this.regions.motor_cortex=this.regions.basal_ganglia;this.regions.brainstem=Math.max(f.stress,f.lowEnergy*.2);
     this.regions.sleep_system=f.sleepPressure;
     const anatomicalSignals={
@@ -141,10 +142,10 @@ export class CognitiveCatBrain {
   stimulate(kind,intensity=.6){
     if(Object.prototype.hasOwnProperty.call(this.stimuli,kind))this.stimuli[kind]=clamp(this.stimuli[kind]+intensity);
   }
-  consolidateSleep(){this.memories=this.memories.slice(-80);return this.memories.length;}
+  consolidateSleep(){const count=this.memorySystem.consolidate();this.memories=this.memorySystem.episodes;return count;}
   snapshot(){return {regions:{...this.regions},neuronAtlas:this.neuronAtlas,cellAtlas:this.cellAtlas,regionAtlas:this.regionAtlas,synapses:this.synapseNetwork.snapshot(),sensory:this.sensorySystem.snapshot(),virtualNeuronCounts:{...this.virtualNeuronCounts},anatomicalPopulationUnits:Object.fromEntries(Object.entries(this.anatomicalPopulations).map(([k,v])=>[k,v.length])),activity:{...this.activity},
     rates:{...this.rates},spikes:{...this.spikes},
-    memories:this.memories.length,traces:this.memories.length,replayed:0,action:this.lastAction,
+    memories:this.memories.length,traces:this.memories.length,replayed:0,memory:this.memorySystem.snapshot(),action:this.lastAction,
     reward:this.lastReward,predictionError:this.lastPredictionError,personality:{},habits:0,
     positiveMemories:0,negativeMemories:0};}
 }
