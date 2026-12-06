@@ -27,7 +27,7 @@ def main() -> None:
     ap.add_argument("--reset-brain-state", action="store_true", help="öğrenilmiş beyin ağırlıklarını sıfırla")
     ap.add_argument("--reset-memory", action="store_true", help="mevcut hafıza dosyasını sil")
     ap.add_argument("--brain", choices=("utility", "lif", "cognitive"), default="cognitive",
-                    help="karar sistemi: eski kural tabanlı utility veya LIF sinir ağı")
+                    help="karar sistemi: cognitive (önerilen), lif veya utility")
     args = ap.parse_args()
 
     if args.reset_memory and os.path.exists(args.memory):
