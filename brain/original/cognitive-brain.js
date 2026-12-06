@@ -51,6 +51,7 @@ export class CognitiveCatBrain {
     this.synapseNetwork=new CatSynapseNetwork();
     this.neuronDynamics=new CatBiophysicalNeuronNetwork();
     this.networkIntegration=new CatNetworkIntegration();
+    this.networkIntegrationState=this.networkIntegration.snapshot();
     this.synapseActivity=this.synapseNetwork.snapshot().activity;
     this.virtualNeuronCounts=Object.fromEntries(Object.keys(CAT_NEURON_ATLAS.regions).map(region=>[region,getVirtualNeuronCount(region)]));
     // A virtual unit represents up to one million biological neurons.
@@ -189,7 +190,7 @@ export class CognitiveCatBrain {
     const sortedScores=Object.values(scores).sort((a,b)=>b-a);
     this.lastConfidence=clamp((sortedScores[0]-(sortedScores[1]??0))/(Math.abs(sortedScores[0])+1),0,1);
     // Convert action drives into conductance-based multi-compartment spiking activity.
-    for(const a of ACTIONS)this.activity[a]=clamp((scores[a]+.25)/2.25+this.networkIntegration.actionBias[a]*.08);
+    for(const a of ACTIONS){const rhythmPhase=this.networkIntegrationState.phase?.[a]??0;const excitability=this.networkIntegrationState.homeostatic?.excitability??1;const boundedGain=clamp(excitability*(1+.015*Math.sin(rhythmPhase)),.7,1.3);this.activity[a]=clamp((scores[a]+.25)/2.25*boundedGain+this.networkIntegrationState.actionBias[a]*.08);}
     const neuronalState=this.neuronDynamics.step(delta,{...this.activity,sensory:{...this.sensoryActivity,sound:this.sensoryActivity.auditory??this.sensoryActivity.sound??0}},this.lastReward);
     for(const a of ACTIONS){
       const dynamicCells=this.neuronDynamics.byGroup[a];
