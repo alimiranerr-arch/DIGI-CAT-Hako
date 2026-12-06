@@ -63,7 +63,7 @@ const kitchenLight=new THREE.PointLight(0xd3f0ff,12,10);kitchenLight.position.se
 const bedLight=new THREE.PointLight(0xe5d2ff,9,9);bedLight.position.set(5,2.6,5);house.add(bedLight);
 
 // Cat primitive fallback: a 3D stand-in, replaced by the uploaded mesh when export arrives.
-const catRoot=group(scene,"DIGI-CAT");const catBody=group(catRoot,"Cat body");
+const catRoot=group(scene,"DIGI-CAT");const catBody=group(catRoot,"Cat body");catBody.scale.setScalar(.55);
 sphere(catBody,"torso",[0,.42,0],[.54,.4,.82],mat(0xcbb69a));
 sphere(catBody,"chest",[0,.42,-.48],[.37,.34,.33],mat(0xe3d0b2));
 sphere(catBody,"head",[0,.95,-.67],[.4,.38,.38],mat(0xd6c19f));
@@ -71,13 +71,13 @@ const earMat=mat(0xc7a0a0);for(const x of [-.26,.26]){const e=new THREE.Mesh(new
 for(const x of [-.15,.15])sphere(catBody,"eye",[x,1.02,-.992],[.045,.066,.025],mat(0x263d39,.3));
 sphere(catBody,"nose",[0,.88,-1.045],[.055,.04,.03],mat(0x9d6d73));
 const tailPivot=group(catBody,"tailPivot",[-.08,.55,.66]);const tailMesh=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.75,4,8),mat(0xc5a986));tailMesh.position.set(0,.23,.38);tailMesh.rotation.x=-.7;tailPivot.add(tailMesh);
-let catModelKind="procedural 3D fallback", catMixer=null, catActions={}, activeAction=null, walkClock=0;
+let catModelKind="procedural 3D fallback", catMixer=null, catActions={}, activeAction=null, walkClock=0, importedCat=null, importedBaseY=0;
 const catUrl=body.dataset.catSrc;
 function fitModel(root,targetSize){const b=new THREE.Box3().setFromObject(root);const size=b.getSize(new THREE.Vector3());const center=b.getCenter(new THREE.Vector3());const max=Math.max(size.x,size.y,size.z)||1;root.scale.setScalar(targetSize/max);root.position.sub(center.multiplyScalar(targetSize/max));return new THREE.Box3().setFromObject(root);}
 function setModelMaterial(root){root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(!o.material){o.material=mat(0xd3c7b8);}}});}
 function setAssetStatus(text,done){const li=[...$("assetList").querySelectorAll("li")];if(li[0]){li[0].innerHTML='<i class="'+(done?"done":"pending")+'"></i>'+text;}}
 loader.load(catUrl,(gltf)=>{
-  const imported=gltf.scene;setModelMaterial(imported);fitModel(imported,1.55);
+  const imported=gltf.scene;setModelMaterial(imported);fitModel(imported,.85);importedCat=imported;importedBaseY=imported.position.y;
   catBody.visible=false;catRoot.add(imported);catModelKind="cat.glb"; 
   if(gltf.animations&&gltf.animations.length){catMixer=new THREE.AnimationMixer(imported);gltf.animations.forEach(a=>catActions[a.name.toLowerCase()]=catMixer.clipAction(a));const idle=Object.keys(catActions).find(k=>k.includes("idle")||k.includes("stand"));if(idle){activeAction=catActions[idle];activeAction.play();}}
   $("modelChip").textContent="Kedi: cat.glb yüklendi";setAssetStatus("Kedi modeli: cat.glb yüklendi",true);
@@ -165,6 +165,7 @@ function update(dt){
   if(!moving&&action==="PLAY"&&catRoot.position.distanceTo(goals.play)<1.2){state.curiosity=clamp(state.curiosity-dt*3);state.energy=clamp(state.energy-dt*1.5);}
   if(catMixer)catMixer.update(dt);if(ownerMixer)ownerMixer.update(dt);
   if(catBody.visible){catBody.position.y=Math.sin(sim*5)*.025*(moving?1.8:1);tailPivot.rotation.x=Math.sin(sim*2.8)*.35;tailPivot.rotation.z=Math.sin(sim*1.5)*.15;}
+  if(importedCat){importedCat.position.y=importedBaseY+Math.sin(sim*5)*.018*(moving?2:1);importedCat.rotation.z=moving?Math.sin(sim*6)*.018:0;}
  }
  updateHUD();updateCamera(moving);updateBrain();
 }
@@ -186,7 +187,7 @@ function updateBrain(){
 function updateCamera(moving){
  if(cameraMode==="free"){orbit.update();return;}
  let pos,dir;
- if(cameraMode==="cat"){pos=catRoot.position.clone().add(new THREE.Vector3(0,.88,0));dir=new THREE.Vector3(0,0,-1).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);dir.y=Math.sin(pitch);dir.normalize();}
+ if(cameraMode==="cat"){pos=catRoot.position.clone().add(new THREE.Vector3(0,.42,0));dir=new THREE.Vector3(0,0,-1).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);dir.y=Math.sin(pitch);dir.normalize();}
  else{const anchor=ownerRoot?ownerRoot.position.clone():ownerAnchor.clone();pos=anchor.clone().add(new THREE.Vector3(0,1.55,0));dir=new THREE.Vector3(0,0,-1).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);dir.y=Math.sin(pitch);dir.normalize();}
  camera.position.copy(pos);camera.lookAt(pos.clone().add(dir.multiplyScalar(3)));
 }
