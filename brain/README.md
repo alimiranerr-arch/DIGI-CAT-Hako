@@ -1,9 +1,11 @@
 # DIGI-CAT Brain
 
-- `original/`: küçük ve sade başlangıç beyni; oyun bunu kullanır.
-- `advanced/`: önceki gelişmiş beyin sürümünün korunmuş kopyası.
-- `original` sürümü ihtiyaç puanları, basit hafıza ve ödül geri bildirimi kullanır.
-- Bu bir araştırma/prototip modelidir; gerçek kedi beyninin kopyası değildir.
+Bu klasör, beyinle ilgili uygulama kaynaklarının merkezidir.
 
-Python simülasyonunun paket bağımlılıkları şimdilik `digicat/` altında kalır; bunları taşımak
-simülasyonun modül yapısını değiştireceği için bu düzenlemede güvenli biçimde ayrıştırılmadı.
+- `original/cognitive-brain.js`: oyunun kullandığı küçük ve sade başlangıç beyni.
+- `advanced/cognitive-brain.js`: önceki gelişmiş tarayıcı beyninin korunmuş sürümü.
+- `advanced/brain.py`, `advanced/cognitive_brain.py`, `advanced/neural_brain.py`: Python araştırma/simülasyon beyin modelleri.
+- `digicat/` içindeki aynı adlı Python dosyaları yalnızca geriye dönük uyumluluk aktarımıdır; gerçek uygulama burada, `brain/advanced/` altındadır.
+- `tests/` içindeki testler proje test düzeniyle uyumlu kalmaları için mevcut konumlarında durur.
+
+Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül geri bildirimiyle ağırlıklarını günceller ve sınırlı hafıza tutar. Bu bir prototiptir; biyolojik bir kedi beyninin birebir kopyası değildir.
