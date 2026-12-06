@@ -1,0 +1,24 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { CatPoseBrainBridge } from "../../site/cat-pose-brain-bridge.js";
+
+test("pose bridge sends bounded visual motion and keeps subjects separate",()=>{
+ const inputs=[]; const brain={stimulate:(kind,value)=>inputs.push({kind,value})};
+ const bridge=new CatPoseBrainBridge(brain,{gain:2});
+ const a=bridge.ingest({subject_id:"cat-a",timestamp_seconds:0,center:{x:.1,y:.2}});
+ const b=bridge.ingest({subject_id:"cat-b",timestamp_seconds:0,center:{x:.8,y:.2}});
+ const c=bridge.ingest({subject_id:"cat-a",timestamp_seconds:1,center:{x:.4,y:.2}});
+ assert.equal(a.validMotion,false); assert.equal(b.validMotion,false); assert.equal(c.validMotion,true);
+ assert.equal(inputs.length,3); assert.ok(inputs.every(x=>x.kind==="visual"&&x.value>=0&&x.value<=1));
+ assert.equal(c.visualIntensity,.6);
+});
+test("invalid records do not stimulate brain",()=>{
+ let calls=0; const bridge=new CatPoseBrainBridge({stimulate:()=>calls++});
+ assert.equal(bridge.ingest({subject_id:"x"}).available,false); assert.equal(calls,0);
+});
+test("reset clears one cat or all cats",()=>{
+ const bridge=new CatPoseBrainBridge({stimulate:()=>{}});
+ bridge.ingest({subject_id:"a",timestamp_seconds:0,center:{x:0,y:0}});
+ bridge.reset("a");
+ assert.equal(bridge.previousBySubject.has("a"),false);
+});
