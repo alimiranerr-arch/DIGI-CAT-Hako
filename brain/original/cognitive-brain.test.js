@@ -414,3 +414,29 @@ test("anatomy reference is immutable source metadata",()=>{
   assert.equal(Object.isFrozen(atlas.whiteMatterAtlas),true);
   assert.equal(Object.isFrozen(atlas.whiteMatterAtlas.tracts),true);
 });
+
+
+test("CATLAS label table preserves all source rows and exact voxel index mapping",()=>{
+  const b=brain();
+  const atlas=b.snapshot().catlasLabels;
+  assert.equal(atlas.totalLabelRows,155);
+  assert.equal(atlas.corticalLabelRows,146);
+  assert.equal(atlas.uniqueCorticalLabelCountInCurrentFile,73);
+  assert.equal(b.getCatlasLabel(1).label,"Hipp");
+  assert.equal(b.getCatlasLabel(1).hemisphere,"B");
+  assert.equal(b.getCatlasLabel(10).label,"17");
+  assert.equal(b.getCatlasLabel(10).hemisphere,"L");
+  assert.equal(b.getCatlasLabel(11).label,"17");
+  assert.equal(b.getCatlasLabel(11).hemisphere,"R");
+  assert.equal(b.getCatlasLabel(0),null);
+  assert.equal(b.getCatlasLabel(156),null);
+});
+
+test("CATLAS region lookup is case-insensitive and keeps bilateral hemispheres separate",()=>{
+  const b=brain();
+  const leftRight=b.findCatlasRegions("a1");
+  assert.equal(leftRight.length,2);
+  assert.deepEqual(leftRight.map(row=>row.hemisphere),["L","R"]);
+  assert.ok(b.findCatlasRegions("hipp").some(row=>row.group==="subcortical_or_cerebellar"));
+  assert.equal(b.snapshot().catlasLabels.notes.some(note=>note.includes("73 unique cortical")),true);
+});
