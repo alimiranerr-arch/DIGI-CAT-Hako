@@ -24,7 +24,7 @@ export class CognitiveCatBrain {
     this.spikes={eat:0,play:0,rest:0,explore:0};
     this.regions=Object.fromEntries(Object.keys(REGION_LABELS).map(k=>[k,0]));
     this.neuronAtlas=CAT_NEURON_ATLAS;
-    this.virtualNeuronCounts={cerebral_cortex:getVirtualNeuronCount("cerebral_cortex"),cerebellum:getVirtualNeuronCount("cerebellum")};
+    this.virtualNeuronCounts=Object.fromEntries(Object.keys(CAT_NEURON_ATLAS.regions).map(region=>[region,getVirtualNeuronCount(region)]));
     this.lastAction="explore";this.lastReward=0;this.lastPredictionError=0;
     this.lastFeatures={};this.featuresByAction={};this.memories=[];this.stimuli={visual:0,sound:0,touch:0,smell:0};
     this.homeostasis={thirst:0,sleepPressure:0};this.t=0;
