@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { CognitiveCatBrain } from "./cognitive-brain.js";
 import { CatSynapseNetwork } from "./cat-synapse-network.js";
+import { CatBiophysicalNeuronNetwork } from "./cat-biophysical-neurons.js";
 import { CatSensorySystem } from "./cat-sensory-system.js";
 import { CatMemorySystem } from "./cat-memory-system.js";
 import { CatEmotionNeedsSystem } from "./cat-emotion-needs-system.js";
@@ -439,4 +440,52 @@ test("CATLAS region lookup is case-insensitive and keeps bilateral hemispheres s
   assert.deepEqual(leftRight.map(row=>row.hemisphere),["L","R"]);
   assert.ok(b.findCatlasRegions("hipp").some(row=>row.group==="subcortical_or_cerebellar"));
   assert.equal(b.snapshot().catlasLabels.notes.some(note=>note.includes("73 unique cortical")),true);
+});
+
+
+test("multi-compartment neuron network exposes soma dendrites axon and 96 modeled cells",()=>{
+  const n=new CatBiophysicalNeuronNetwork();
+  const snap=n.snapshot();
+  assert.equal(snap.totalNeurons,96);
+  assert.ok(snap.totalSynapses>=300);
+  assert.equal(Object.keys(n.byGroup).length,4);
+  const cell=n.neurons[0];
+  for(const key of ["soma","dendriteApical","dendriteBasal","axon","gExc","gInh","refractory","adaptation"])
+    assert.ok(Number.isFinite(cell[key]));
+});
+
+test("conductance-based neurons spike under sustained drive and remain numerically stable",()=>{
+  const n=new CatBiophysicalNeuronNetwork();
+  for(let i=0;i<300;i++)n.step(.01,{eat:.9,play:.65,rest:.2,explore:.4},.2);
+  const snap=n.snapshot();
+  assert.ok(snap.totalSpikes>0);
+  assert.equal(snap.totalNeurons,96);
+  assert.ok(Number.isFinite(snap.meanSynapticWeight));
+  assert.ok(snap.meanSynapticWeight>=0&&snap.meanSynapticWeight<=.4);
+  for(const group of Object.values(snap.groups)){
+    assert.ok(Number.isFinite(group.meanVoltage));
+    assert.ok(Number.isFinite(group.meanRate));
+    assert.ok(group.spikeCount>=0);
+  }
+});
+
+test("inhibitory and excitatory synapses coexist and plasticity is bounded",()=>{
+  const n=new CatBiophysicalNeuronNetwork();
+  assert.ok(n.synapses.some(s=>s.inhibitory));
+  assert.ok(n.synapses.some(s=>!s.inhibitory));
+  const before=n.snapshot().meanSynapticWeight;
+  for(let i=0;i<80;i++)n.step(.01,{eat:.8,play:.2,rest:.1,explore:.1},1);
+  for(const syn of n.synapses)assert.ok(Number.isFinite(syn.weight)&&syn.weight>=0&&syn.weight<=.4);
+  assert.ok(Number.isFinite(before));
+});
+
+test("integrated cognitive brain drives biophysical neurons without breaking legacy API",()=>{
+  const b=brain();
+  const action=b.step(.05,{hunger:70,energy:35,curiosity:75,stress:15},{food:.8,toy:.4,novelty:.7});
+  assert.ok(["eat","play","rest","explore"].includes(action));
+  const snap=b.snapshot();
+  assert.equal(snap.systems.neuronDynamics,true);
+  assert.equal(snap.neuronalDynamics.totalNeurons,96);
+  assert.equal(b.populations[action].length,24);
+  assert.ok(Number.isFinite(snap.neuronalDynamics.meanSynapticWeight));
 });
