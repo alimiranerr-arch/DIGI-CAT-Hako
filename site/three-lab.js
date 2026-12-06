@@ -175,15 +175,15 @@ function loadOwner(key){
  removeOwner();ownerUrl=key;
  if(!key){$("assetList").children[1].innerHTML='<i class="pending"></i>Karakter seçilmedi';return;}
  const requestToken=ownerLoadToken;
- const thisOwner=new THREE.Group();thisOwner.name="Owner model anchor";thisOwner.position.copy(ownerAnchor);thisOwner.rotation.y=Math.PI/2;thisOwner.add(makeFallbackOwner(key));scene.add(thisOwner);ownerRoot=thisOwner;
+ const thisOwner=new THREE.Group();thisOwner.name="Owner model anchor";thisOwner.position.copy(ownerAnchor);thisOwner.rotation.y=Math.PI/2;const fallbackOwner=makeFallbackOwner(key);thisOwner.add(fallbackOwner);scene.add(thisOwner);ownerRoot=thisOwner;
  $("assetList").children[1].innerHTML='<i class="pending"></i>'+(key==="a"?"Erkek":"Kadın")+' karakter hazırlanıyor…';
  const src=key==="a"?body.dataset.ownerA:body.dataset.ownerB;
  loader.load(src,g=>{
    if(requestToken!==ownerLoadToken||ownerRoot!==thisOwner)return;
-   // Yedek insan karakterini daima görünür tut: dış GLB'nin pivot/ölçek hatası karakteri kaybettirmesin.
+   // Kullanıcının gönderdiği white_mesh GLB modelini ana sahip karakteri olarak kullan.
    const model=g.scene;setModelMaterial(model);fitModel(model,2.0);colorOwnerModel(model);
-   model.visible=false;thisOwner.add(model);
-   $("assetList").children[1].innerHTML='<i class="done"></i>'+(key==="a"?"Erkek":"Kadın")+' karakter sahnede · görünür güvenli 3D karakter aktif';
+   model.visible=true;thisOwner.add(model);fallbackOwner.visible=false;
+   $("assetList").children[1].innerHTML='<i class="done"></i>'+(key==="a"?"Erkek":"Kadın")+' · gönderdiğin 3D model aktif ve renklendirildi';
  },undefined,()=>{if(requestToken!==ownerLoadToken)return;$("assetList").children[1].innerHTML='<i class="pending"></i>'+(key==="a"?"Erkek":"Kadın")+' karakter için yedek 3D model gösteriliyor';});
 }
 $("ownerModel").addEventListener("change",e=>loadOwner(e.target.value));
