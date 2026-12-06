@@ -110,7 +110,7 @@ export class CognitiveCatBrain {
   candidates.sort((a,b)=>b.similarity-a.similarity);
   const nearest=candidates.slice(0,12),total=nearest.reduce((sum,m)=>sum+m.similarity*m.similarity,0);
   const recalled=total?nearest.reduce((sum,m)=>sum+m.strength*m.similarity*m.similarity,0)/total:0;
-  return .18*recalled;
+  return .18*recalled*(nearest[0]?.similarity||0);
  }
  updateHabit(features,action,reward){
   const key=this.habitKey(features,action),old=this.habits[key]||0;
