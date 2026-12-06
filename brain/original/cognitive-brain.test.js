@@ -15,6 +15,7 @@ import { CatWorldLearningSystems } from "./cat-world-learning-systems.js";
 import { CatLifeExperienceSystems } from "./cat-life-experience-systems.js";
 import { CatNetworkIntegration } from "./cat-network-integration.js";
 import { runCatBehaviorValidation } from "./cat-behavior-validation.js";
+import { validateCatObservationDataset, evaluateCatObservationDataset, CAT_OBSERVATION_DATASET_SCHEMA } from "./cat-empirical-validation.js";
 
 function brain(){
   globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
@@ -689,4 +690,45 @@ test("integrated brain remains bounded through prolonged changing sensory and ne
   for(const value of Object.values(snap.networkIntegration.phase))assert.ok(Number.isFinite(value)&&value>=0&&value<2*Math.PI);
   for(const value of Object.values(snap.networkIntegration.coherence))assert.ok(Number.isFinite(value)&&value>=0&&value<=1);
   assert.ok(snap.networkIntegration.homeostatic.excitability>=.75&&snap.networkIntegration.homeostatic.excitability<=1.25);
+});
+
+
+test("empirical observation dataset rejects missing provenance and invalid labels",()=>{
+  const invalid=validateCatObservationDataset({species:"Felis catus",records:[{id:"x",observedAction:"sleep"}]});
+  assert.equal(invalid.valid,false);
+  assert.ok(invalid.errors.some(x=>x.includes("sourceTitle")));
+  assert.ok(invalid.errors.some(x=>x.includes("observedAction")));
+});
+
+test("empirical validation computes confusion matrix and agreement metrics from supplied annotations",()=>{
+  const dataset={
+    species:"Felis catus",sourceTitle:"Test fixture only — not animal observations",
+    sourceUrl:"https://example.org/test-fixture",license:"CC0 test fixture",
+    observationMethod:"hand-authored unit-test fixture",observer:"automated test",
+    records:[
+      {id:"a",observedAction:"eat",state:{hunger:100,energy:80,curiosity:20,stress:5},near:{food:1,toy:0,rest:.1,novelty:.05},stimuli:{visual:.7,smell:.9}},
+      {id:"b",observedAction:"play",state:{hunger:5,energy:95,curiosity:100,stress:5},near:{food:0,toy:1,rest:0,novelty:.8},stimuli:{visual:.9,touch:.3}},
+      {id:"c",observedAction:"rest",state:{hunger:5,energy:5,curiosity:10,stress:10},near:{food:0,toy:0,rest:1,novelty:0},stimuli:{visual:.05,sound:.02}},
+      {id:"d",observedAction:"explore",state:{hunger:5,energy:95,curiosity:100,stress:0},near:{food:0,toy:0,rest:0,novelty:1,safe:1,mapConfidence:.7},stimuli:{visual:.8,smell:.5}}
+    ]
+  };
+  assert.equal(validateCatObservationDataset(dataset).valid,true);
+  const result=evaluateCatObservationDataset(CognitiveCatBrain,dataset);
+  assert.equal(result.metrics.n,4);
+  assert.equal(result.metrics.accuracy,1);
+  assert.equal(result.metrics.macroF1,1);
+  assert.equal(result.metrics.cohenKappa,1);
+  assert.equal(result.metrics.confusionMatrix.eat.eat,1);
+  assert.equal(CAT_OBSERVATION_DATASET_SCHEMA.schemaVersion,"1.0");
+  assert.ok(result.scope.includes("supplied annotated sample"));
+});
+
+test("empirical validation refuses out-of-range sensory values and empty records",()=>{
+  const base={species:"Felis catus",sourceTitle:"fixture",sourceUrl:"https://example.org",license:"CC0",observationMethod:"test",observer:"test",records:[]};
+  assert.equal(validateCatObservationDataset(base).valid,false);
+  base.records=[{id:"a",observedAction:"play",state:{hunger:101},near:{},stimuli:{visual:2}}];
+  const validation=validateCatObservationDataset(base);
+  assert.equal(validation.valid,false);
+  assert.ok(validation.errors.some(x=>x.includes("hunger")));
+  assert.ok(validation.errors.some(x=>x.includes("visual")));
 });
