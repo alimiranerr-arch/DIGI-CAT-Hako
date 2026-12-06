@@ -77,15 +77,25 @@ const catUrl=body.dataset.catSrc;
 function fitModel(root,targetSize){const b=new THREE.Box3().setFromObject(root);const size=b.getSize(new THREE.Vector3());const center=b.getCenter(new THREE.Vector3());const max=Math.max(size.x,size.y,size.z)||1;const scale=targetSize/max;root.scale.setScalar(scale);root.position.sub(center.multiplyScalar(scale));root.position.y+=(size.y*scale)/2;return new THREE.Box3().setFromObject(root);}
 function setModelMaterial(root){root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(!o.material){o.material=mat(0xd3c7b8);}}});}
 function setAssetStatus(text,done){const li=[...$("assetList").querySelectorAll("li")];if(li[0]){li[0].innerHTML='<i class="'+(done?"done":"pending")+'"></i>'+text;}}
+// Show the procedural cat and the 3D room immediately; the large GLB swaps in when ready.
+$("loading").style.display="none";
+$("modelChip").textContent="3D sahne hazır · ayrıntılı kedi modeli yükleniyor";
+setAssetStatus("Kedi modeli indiriliyor…",false);
 loader.load(catUrl,(gltf)=>{
   const imported=gltf.scene;setModelMaterial(imported);fitModel(imported,.85);importedCat=imported;importedBaseY=imported.position.y;
-  catBody.visible=false;catRoot.add(imported);catModelKind="cat.glb"; 
+  catBody.visible=false;catRoot.add(imported);catModelKind="cat.glb";
   if(gltf.animations&&gltf.animations.length){catMixer=new THREE.AnimationMixer(imported);gltf.animations.forEach(a=>catActions[a.name.toLowerCase()]=catMixer.clipAction(a));const idle=Object.keys(catActions).find(k=>k.includes("idle")||k.includes("stand"));if(idle){activeAction=catActions[idle];activeAction.play();}}
-  $("modelChip").textContent="Kedi: cat.glb yüklendi";setAssetStatus("Kedi modeli: cat.glb yüklendi",true);
+  $("modelChip").textContent="Kedi: ayrıntılı cat.glb yüklendi";setAssetStatus("Kedi modeli: cat.glb yüklendi",true);
   if(gltf.animations?.length){$("assetList").children[2].innerHTML='<i class="done"></i>'+gltf.animations.length+' animasyon klibi bulundu';}
   else {$("assetList").children[2].innerHTML='<i class="pending"></i>Hazır animasyon bulunamadı · rig kontrolü gerekli';}
+},(event)=>{
+  if(event.lengthComputable){const pct=Math.round(event.loaded/event.total*100);$("modelChip").textContent="Ayrıntılı kedi modeli yükleniyor · "+pct+"%";setAssetStatus("Kedi modeli indiriliyor · "+pct+"%",false);}
+},(e)=>{
+  console.error("DIGI-CAT cat.glb load failed:",e);
+  $("modelChip").textContent="Geçici 3D kedi aktif · cat.glb yüklenemedi";
+  setAssetStatus("cat.glb yüklenemedi · geçici 3D kedi gösteriliyor",false);
   $("loading").style.display="none";
-},undefined,(e)=>{$("modelChip").textContent="Geçici 3D kedi gösteriliyor";$("loading").textContent="cat.blend dışa aktarımı tamamlanınca gerçek model burada görünecek.";setAssetStatus("Arşivden çıkarılmış cat.glb henüz yayımlanmadı",false);});
+});
 catRoot.position.set(-4,0,0);
 
 // A selectable extra GLB can be assigned to the owner viewpoint.
