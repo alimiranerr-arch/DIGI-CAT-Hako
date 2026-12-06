@@ -188,7 +188,7 @@ export class CognitiveCatBrain {
     this.lastConfidence=clamp((sortedScores[0]-(sortedScores[1]??0))/(Math.abs(sortedScores[0])+1),0,1);
     // Convert action drives into conductance-based multi-compartment spiking activity.
     for(const a of ACTIONS)this.activity[a]=clamp((scores[a]+.25)/2.25);
-    const neuronalState=this.neuronDynamics.step(delta,this.activity,this.lastReward);
+    const neuronalState=this.neuronDynamics.step(delta,{...this.activity,sensory:{...this.sensoryActivity,sound:this.sensoryActivity.auditory??this.sensoryActivity.sound??0}},this.lastReward);
     for(const a of ACTIONS){
       const dynamicCells=this.neuronDynamics.byGroup[a];
       for(let i=0;i<this.populations[a].length;i++){
