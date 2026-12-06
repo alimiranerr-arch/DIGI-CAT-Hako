@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { CatPoseBrainBridge } from "../../site/cat-pose-brain-bridge.js";
+import { CatPoseBrainBridge } from "./cat-pose-brain-bridge.js";
 
 test("pose bridge sends bounded visual motion and keeps subjects separate",()=>{
  const inputs=[]; const brain={stimulate:(kind,value)=>inputs.push({kind,value})};
