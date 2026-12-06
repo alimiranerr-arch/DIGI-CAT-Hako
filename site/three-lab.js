@@ -139,7 +139,7 @@ $("loading").style.display="none";
 $("modelChip").textContent="3D sahne hazır · ayrıntılı kedi modeli yükleniyor";
 setAssetStatus("Kedi modeli indiriliyor…",false);
 loader.load(catUrl,(gltf)=>{
-  const imported=gltf.scene;setModelMaterial(imported);fitModel(imported,1.85);importedCat=imported;importedBaseY=imported.position.y;catRig=collectRig(imported);
+  const imported=gltf.scene;setModelMaterial(imported);fitModel(imported,2.25);importedCat=imported;importedBaseY=imported.position.y;catRig=collectRig(imported);
   catBody.visible=false;catRoot.add(imported);catModelKind="cat.glb";
   if(gltf.animations&&gltf.animations.length){catMixer=new THREE.AnimationMixer(imported);gltf.animations.forEach(a=>catActions[a.name.toLowerCase()]=catMixer.clipAction(a));const idle=Object.keys(catActions).find(k=>k.includes("idle")||k.includes("stand"));if(idle){activeAction=catActions[idle];activeAction.play();}}
   $("modelChip").textContent="Kedi: ayrıntılı cat.glb yüklendi";setAssetStatus("Kedi modeli: cat.glb yüklendi",true);
@@ -181,9 +181,25 @@ function loadOwner(key){
  loader.load(src,g=>{
    if(requestToken!==ownerLoadToken||ownerRoot!==thisOwner)return;
    // Kullanıcının gönderdiği white_mesh GLB modelini ana sahip karakteri olarak kullan.
-   const model=g.scene;setModelMaterial(model);fitModel(model,2.0);colorOwnerModel(model,key);
-   const meshCount=[];model.traverse(o=>{if(o.isMesh)meshCount.push(o);});
-   if(!meshCount.length){console.error("Owner GLB içinde görünür mesh bulunamadı");$("assetList").children[1].innerHTML='<i class="pending"></i>Modelde görünür 3D parça yok · yedek karakter gösteriliyor';return;}
+   const model=g.scene;setModelMaterial(model);
+   // Modeli dünya koordinatlarına göre değil, kendi yerel sınır kutusuna göre normalize et.
+   model.updateMatrixWorld(true);
+   const rawBounds=new THREE.Box3().setFromObject(model);
+   const rawSize=rawBounds.getSize(new THREE.Vector3());
+   const rawCenter=rawBounds.getCenter(new THREE.Vector3());
+   const rawMax=Math.max(rawSize.x,rawSize.y,rawSize.z);
+   const meshCount=[];model.traverse(o=>{if(o.isMesh&&o.geometry)meshCount.push(o);});
+   if(!meshCount.length||!Number.isFinite(rawMax)||rawMax<0.001){
+    console.error("Owner GLB boş veya geçersiz sınır kutusu",rawSize);
+    $("assetList").children[1].innerHTML='<i class="pending"></i>Yüklenen model boş/geçersiz · yedek karakter gösteriliyor';
+    return;
+   }
+   const ownerScale=2.25/rawMax;
+   model.scale.setScalar(ownerScale);
+   model.position.sub(rawCenter.multiplyScalar(ownerScale));
+   model.position.y+=rawSize.y*ownerScale/2;
+   model.updateMatrixWorld(true);
+   colorOwnerModel(model,key);
    model.name="Imported owner model";model.visible=true;thisOwner.add(model);fallbackOwner.visible=false;ownerRig=collectRig(model);
    $("assetList").children[1].innerHTML='<i class="done"></i>'+(key==="a"?"Erkek":"Kadın")+' · yüklenen 3D model aktif ('+meshCount.length+' parça)';
  },undefined,(error)=>{if(requestToken!==ownerLoadToken)return;console.error("DIGI-CAT owner GLB load failed:",error);fallbackOwner.visible=true;$("assetList").children[1].innerHTML='<i class="pending"></i>'+(key==="a"?"Erkek":"Kadın")+' model yüklenemedi · yedek karakter gösteriliyor';});
