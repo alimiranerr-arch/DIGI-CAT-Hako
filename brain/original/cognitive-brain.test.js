@@ -15,7 +15,7 @@ import { CatWorldLearningSystems } from "./cat-world-learning-systems.js";
 import { CatLifeExperienceSystems } from "./cat-life-experience-systems.js";
 import { CatNetworkIntegration } from "./cat-network-integration.js";
 import { runCatBehaviorValidation } from "./cat-behavior-validation.js";
-import { validateCatObservationDataset, evaluateCatObservationDataset, CAT_OBSERVATION_DATASET_SCHEMA } from "./cat-empirical-validation.js";
+import { validateCatObservationDataset, evaluateCatObservationDataset, CAT_OBSERVATION_DATASET_SCHEMA, adaptCrCdActionAnnotation } from "./cat-empirical-validation.js";
 
 function brain(){
   globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
@@ -731,4 +731,25 @@ test("empirical validation refuses out-of-range sensory values and empty records
   assert.equal(validation.valid,false);
   assert.ok(validation.errors.some(x=>x.includes("hunger")));
   assert.ok(validation.errors.some(x=>x.includes("visual")));
+});
+
+
+test("Cat Royale action adapter maps only defensible labels and requires measured model inputs",()=>{
+  const annotation={video_filename:"clip-001.mkv",objects:{
+    "1":{cat_identity:"Clover",action:"Eating",action_start_frame:10,action_end_frame:100},
+    "2":{cat_identity:"Ghostbuster",action:"Staring",action_start_frame:0,action_end_frame:90},
+    "3":{cat_identity:"Pumpkin",action:"Resting (sitting)",action_start_frame:5,action_end_frame:80}
+  }};
+  const adapted=adaptCrCdActionAnnotation(annotation,{
+    "clip-001.mkv#1":{state:{hunger:80,energy:60},near:{food:1},stimuli:{visual:.3}},
+    "clip-001.mkv#3":{state:{energy:20},near:{rest:1},stimuli:{visual:.1}}
+  });
+  assert.equal(adapted.records.length,2);
+  assert.equal(adapted.records[0].observedAction,"eat");
+  assert.equal(adapted.records[1].observedAction,"rest");
+  assert.equal(adapted.excluded.length,1);
+  assert.ok(adapted.excluded.some(x=>x.action==="Staring"));
+  const missingFeatures=adaptCrCdActionAnnotation(annotation,{});
+  assert.equal(missingFeatures.records.length,0);
+  assert.ok(missingFeatures.excluded.every(x=>x.reason.includes("features")));
 });
