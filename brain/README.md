@@ -338,3 +338,13 @@ The converter is offline and makes no network requests. It does not download or 
 - Example: `python tools/analyze_paw_cycles.py digicat-pose-features.json --output digicat-paw-rhythm.json`. If records contain frame indices instead of timestamps, provide the source frame rate with `--fps 30`.
 - Tracks are never combined across subject IDs; large time gaps are excluded. Occluded or low-confidence paws are not guessed.
 - Camera movement, viewpoint, occlusion, tracking swaps, and 2D projection can create misleading periodic patterns. This heuristic is not trained or empirically validated and cannot infer emotion, intention, pain, health, or neural activity.
+
+
+## Multi-paw coordination analysis
+
+- `tools/analyze_paw_coordination.py` compares simultaneous 2D speed-magnitude signals for six pairs among the four annotated paws, keeping each tracked subject separate.
+- It reports paired sample counts and Pearson correlation, with conservative labels for positive coupling, opposing speed variation, weak/unclear coupling, or insufficient/constant data.
+- Example: `python tools/analyze_paw_coordination.py digicat-pose-features.json --output digicat-paw-coordination.json`. Use `--fps 30` only when the input contains frame indices instead of timestamps.
+- Large time gaps are not bridged. Only matching timestamps are compared; missing or occluded paw points are skipped.
+- Correlation of speed magnitudes is not a validated gait or neural-coordination measure. It does not reveal movement direction, prove alternating steps, or identify walking/running. Camera motion, perspective, tracking errors, and irregular sampling can distort results.
+- This is an explainable analysis tool, not a trained or empirically validated prediction system; it makes no inference about emotion, intention, pain, health, or neural activity.
