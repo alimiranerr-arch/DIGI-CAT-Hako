@@ -96,8 +96,10 @@ function loadOwner(key){
  if(!key){$("assetList").children[1].innerHTML='<i class="pending"></i>Ek model dosyası henüz role atanmadı';return;}
  const src=key==="a"?body.dataset.ownerA:body.dataset.ownerB;
  loader.load(src,g=>{
-   ownerRoot=g.scene;setModelMaterial(ownerRoot);fitModel(ownerRoot,1.8);ownerRoot.position.set(ownerAnchor.x,0,ownerAnchor.z);ownerRoot.rotation.y=Math.PI/2;scene.add(ownerRoot);
-   if(g.animations?.length){ownerMixer=new THREE.AnimationMixer(ownerRoot);g.animations.forEach(a=>ownerActions[a.name.toLowerCase()]=ownerMixer.clipAction(a));}
+   const model=g.scene;setModelMaterial(model);fitModel(model,1.8);
+   ownerRoot=new THREE.Group();ownerRoot.name="Owner model anchor";ownerRoot.add(model);
+   ownerRoot.position.set(ownerAnchor.x,0,ownerAnchor.z);ownerRoot.rotation.y=Math.PI/2;scene.add(ownerRoot);
+   if(g.animations?.length){ownerMixer=new THREE.AnimationMixer(model);g.animations.forEach(a=>ownerActions[a.name.toLowerCase()]=ownerMixer.clipAction(a));}
    $("assetList").children[1].innerHTML='<i class="done"></i>Sahip için GLB yüklendi: '+(key==="a"?"white_mesh.glb":"white_mesh (1).glb");
  },undefined,()=>{$("assetList").children[1].innerHTML='<i class="pending"></i>Ek model bu adreste yüklenemedi';});
 }
@@ -138,7 +140,7 @@ function neural(dt){
 }
 function labelAction(k){return ({EAT:"Yemek",PLAY:"Oyun",REST:"Dinlenme",EXPLORE:"Keşif"})[k]||k;}
 function goal(k){targetPos=goals[k.toLowerCase()]?.clone()||goals.explore.clone();$("target").textContent=labelAction(k);}
-function command(k){if(k==="pet"){state.stress=clamp(state.stress-12);state.curiosity=clamp(state.curiosity+2);$("target").textContent="Sevildi · stres azaldı";return;}goal(k.toUpperCase());}
+function command(k){if(k==="pet"){state.stress=clamp(state.stress-12);state.curiosity=clamp(state.curiosity+2);$("target").textContent="Sevildi · stres azaldı";return;}action=k.toUpperCase();goal(action);}
 $("feed").addEventListener("click",()=>command("eat"));$("play").addEventListener("click",()=>command("play"));$("rest").addEventListener("click",()=>command("rest"));$("pet").addEventListener("click",()=>command("pet"));
 $("auto").addEventListener("click",()=>{mode="auto";$("auto").classList.add("selected");$("manual").classList.remove("selected");$("modeHelp").textContent="Kedi, sinir ağı modelinin hesapladığı eyleme göre evde dolaşır.";});
 $("manual").addEventListener("click",()=>{mode="manual";targetPos=null;$("manual").classList.add("selected");$("auto").classList.remove("selected");$("modeHelp").textContent="WASD/ok tuşları veya 3D zemine tıklayarak yönlendir. Eylem düğmeleri de kullanılabilir.";});
@@ -152,9 +154,10 @@ renderer.domElement.addEventListener("pointerup",e=>{if(cameraMode!=="free"||dra
 function moveKeys(dt){if(!keys.size)return;let f=0,s=0;if(keys.has("w")||keys.has("arrowup"))f-=1;if(keys.has("s")||keys.has("arrowdown"))f+=1;if(keys.has("a")||keys.has("arrowleft"))s-=1;if(keys.has("d")||keys.has("arrowright"))s+=1;const v=new THREE.Vector3(s,0,f);if(v.lengthSq()){v.normalize().multiplyScalar(dt*3.3);if(cameraMode==="cat"||cameraMode==="owner"){const rot=new THREE.Matrix4().makeRotationY(yaw);v.applyMatrix4(rot);}catRoot.position.add(v);catRoot.position.x=clamp(catRoot.position.x,-8,8);catRoot.position.z=clamp(catRoot.position.z,-6,6);catRoot.rotation.y=Math.atan2(v.x,v.z)+Math.PI;}}
 function update(dt){
  sim+=dt;let moving=false;
+ const neuralPick=neural(dt);
  if(mode==="manual"){moveKeys(dt);if(targetPos){const d=new THREE.Vector3(targetPos.x-catRoot.position.x,0,targetPos.z-catRoot.position.z);if(d.length()<.12){targetPos=null;}else{d.normalize();catRoot.position.addScaledVector(d,dt*2.4);catRoot.rotation.y=Math.atan2(d.x,d.z)+Math.PI;moving=true;}}}
  else if(targetPos){const d=new THREE.Vector3(targetPos.x-catRoot.position.x,0,targetPos.z-catRoot.position.z);if(d.length()<.15){targetPos=null;}else{d.normalize();catRoot.position.addScaledVector(d,dt*1.8);catRoot.rotation.y=Math.atan2(d.x,d.z)+Math.PI;moving=true;}}
- else if(sim>2.5){const pick=neural(dt);action=pick;goal(pick);sim=0;}
+ else if(mode==="auto"&&sim>2.5){action=neuralPick;goal(neuralPick);sim=0;}
  if(!paused){
   if(Math.floor(sim*2)!==Math.floor((sim-dt)*2)){state.hunger=clamp(state.hunger+.34);if(moving)state.energy=clamp(state.energy-.12);}
   if(!moving&&action==="REST"&&catRoot.position.distanceTo(goals.rest)<1.2)state.energy=clamp(state.energy+dt*5);
