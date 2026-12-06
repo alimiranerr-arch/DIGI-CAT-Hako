@@ -153,3 +153,15 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 - Klinik MRI referansı 12 normal kediden alınan 1.5T MRI ve 14 seçilmiş anatomik kesit sunar (Mogicato et al., 2012; DOI: 10.1111/j.1439-0264.2011.01106.x).
 - Referans kaydı kaynak örneklem büyüklüklerini, görüntüleme yöntemlerini, DOI/PMID bilgilerini ve veri sınırlarını saklar. Bilinmeyen koordinatlar ve bireysel bağlantılar bilinmiyor olarak kalır.
 - Bu ilk aşama gerçek atlas dosyalarının voxel/mesh verisini henüz yüklemez; bilimsel kaynak kaydı ve mevcut beyin snapshot entegrasyonunu tamamlar.
+
+
+## Part 1 — Aşama 2: CATLAS gerçek etiket tablosu
+
+- `original/catlas-label-atlas.js`, araştırmacıların herkese açık `CerebralSystemsLab/CATLAS` deposundaki `CATLAS.txt` satırlarını kaynak sırasıyla aktarır. Her satırın 1 tabanlı sıra numarası, `CATLAS.nii` hacmindeki karşılık gelen tamsayı voxel etiketidir.
+- Mevcut kaynak dosyada 155 etiket satırı bulunur: ilk 9 satır seçilmiş subkortikal/beyincik etiketleridir; sonraki 146 satır sol/sağ hemisferlere ait 73 benzersiz kortikal etiket adına karşılık gelir.
+- Bilimsel makalenin özeti 71 kortikal alan bildirirken, güncel depodaki etiket dosyası 73 benzersiz kortikal ad içerir. Bu kaynak sürümü farkı çözümlenmiş gibi gösterilmez; iki sayı da açıkça raporlanır. Etiketler aynen korunur.
+- `CognitiveCatBrain.snapshot().catlasLabels` etiket tablosunu sunar. `getCatlasLabel(voxelValue)` voxel etiketini, `findCatlasRegions(query)` adla eşleşen sol/sağ kayıtları döndürür.
+- Kaynak NIfTI hacmi: https://github.com/CerebralSystemsLab/CATLAS/blob/main/CATLAS.nii
+- Kaynak etiket listesi: https://github.com/CerebralSystemsLab/CATLAS/blob/main/CATLAS.txt
+- Bu aşamada NIfTI ikili hacim dosyası DIGI-CAT deposuna kopyalanmadı ve tarayıcıda 3D yüzey/voxel olarak çizilmiyor. Gerçek koordinat ve yüzey üretimi için NIfTI başlığı, voxel matrisi, affine dönüşümü ve etiket hacminin ayrıca okunması gerekir.
+- Kaynak: Stolzberg et al. (2017), *Journal of Comparative Neurology*, DOI: 10.1002/cne.24271. BrainGlobe dağıtımı `csl_cat_500um` atlasını 500 µm çözünürlükte sunar; anotasyonlar korteksle sınırlıdır.
