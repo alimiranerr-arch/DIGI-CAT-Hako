@@ -1,0 +1,81 @@
+// DIGI-CAT Original Brain v1 — deliberately small baseline.
+// A lightweight needs-and-reward model, not a biological brain simulation.
+export const REGION_LABELS = {
+  visual_cortex:"Görsel algı", auditory_cortex:"Ses algısı",
+  somatosensory_cortex:"Dokunma algısı", olfactory_bulb:"Koku algısı",
+  hippocampus:"Basit hafıza", amygdala:"Duygusal önem",
+  hypothalamus:"İhtiyaçlar", prefrontal_cortex:"Karar hazırlığı",
+  basal_ganglia:"Davranış seçimi", motor_cortex:"Hareket kararı",
+  brainstem:"Temel tepkiler", sleep_system:"Dinlenme"
+};
+const ACTIONS=["eat","play","rest","explore"];
+const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(max,Number(v)||0));
+
+export class CognitiveCatBrain {
+  constructor(){
+    this.weights={eat:{hunger:1.25,food:.9},play:{curiosity:.65,energy:.45,toy:1.1},
+      rest:{lowEnergy:1.2,stress:.35,rest:.8},explore:{curiosity:.7,novelty:.55}};
+    this.values={eat:0,play:0,rest:0,explore:0};
+    this.regions=Object.fromEntries(Object.keys(REGION_LABELS).map(k=>[k,0]));
+    this.lastAction="explore";this.lastReward=0;this.lastPredictionError=0;
+    this.lastFeatures={};this.memories=[];this.stimuli={visual:0,sound:0,touch:0,smell:0};
+    this.homeostasis={thirst:0,sleepPressure:0};this.t=0;
+    try{const saved=JSON.parse(localStorage.getItem("digicat-original-brain")||"null");
+      if(saved?.version===1){for(const a of ACTIONS){this.values[a]=clamp(saved.values?.[a],-1,1);
+        for(const k of Object.keys(this.weights[a]))if(Number.isFinite(saved.weights?.[a]?.[k]))this.weights[a][k]=clamp(saved.weights[a][k],-1,2);}
+        this.memories=Array.isArray(saved.memories)?saved.memories.slice(-80):[];}
+    }catch(_){}
+  }
+  step(dt,state,near={},stimuli={}){
+    const delta=clamp(dt,0,.1);this.t+=delta;
+    this.homeostasis.thirst=clamp(this.homeostasis.thirst+.00022*delta);
+    this.homeostasis.sleepPressure=clamp(this.homeostasis.sleepPressure+.00013*delta);
+    if(this.lastAction==="rest")this.homeostasis.sleepPressure=clamp(this.homeostasis.sleepPressure-.00048*delta);
+    const f={hunger:clamp((state.hunger||0)/100),lowEnergy:1-clamp((state.energy||0)/100),
+      curiosity:clamp((state.curiosity||0)/100),stress:clamp((state.stress||0)/100),
+      food:clamp(near.food),toy:clamp(near.toy),rest:clamp(near.rest),
+      novelty:clamp(near.novelty??.12),thirst:this.homeostasis.thirst,
+      sleepPressure:this.homeostasis.sleepPressure};
+    this.lastFeatures=f;
+    const visual=Math.max(f.food,f.toy,f.rest,f.novelty,stimuli.visual||0,this.stimuli.visual);
+    this.regions.visual_cortex=visual;
+    this.regions.auditory_cortex=Math.max(this.regions.auditory_cortex*.8,stimuli.sound||0,this.stimuli.sound);
+    this.regions.somatosensory_cortex=Math.max(this.regions.somatosensory_cortex*.8,stimuli.touch||0,this.stimuli.touch);
+    this.regions.olfactory_bulb=Math.max(f.food*.7,stimuli.smell||0,this.stimuli.smell);
+    this.regions.hypothalamus=Math.max(f.hunger,f.lowEnergy,f.thirst,f.sleepPressure);
+    this.regions.amygdala=f.stress;
+    this.regions.hippocampus=this.memories.length?Math.min(1,this.memories.length/20):0;
+    this.regions.prefrontal_cortex=f.curiosity;
+    this.stimuli={visual:this.stimuli.visual*.6,sound:this.stimuli.sound*.6,touch:this.stimuli.touch*.6,smell:this.stimuli.smell*.6};
+    const scores={};
+    for(const a of ACTIONS){
+      const association=Object.entries(f).reduce((sum,[k,v])=>sum+(this.weights[a][k]||0)*v,0);
+      scores[a]=association+this.values[a]*.15;
+    }
+    const best=ACTIONS.reduce((a,b)=>scores[b]>scores[a]?b:a,"explore");
+    this.lastAction=best;this.regions.basal_ganglia=clamp(scores[best]/2);
+    this.regions.motor_cortex=this.regions.basal_ganglia;this.regions.brainstem=Math.max(f.stress,f.lowEnergy*.2);
+    this.regions.sleep_system=f.sleepPressure;
+    this.memories.push({action:best,features:{...f},at:this.t});this.memories=this.memories.slice(-80);
+    return best;
+  }
+  learn(action,reward){
+    if(!ACTIONS.includes(action))return;
+    const r=clamp(reward,-1,1),error=clamp(r-this.values[action],-1,1);
+    this.lastReward=r;this.lastPredictionError=error;
+    for(const [key,value] of Object.entries(this.lastFeatures))
+      if(Object.prototype.hasOwnProperty.call(this.weights[action],key))
+        this.weights[action][key]=clamp(this.weights[action][key]+.02*error*value,-1,2);
+    this.values[action]=clamp(this.values[action]+.08*error,-1,1);
+    try{localStorage.setItem("digicat-original-brain",JSON.stringify({version:1,weights:this.weights,values:this.values,memories:this.memories.slice(-80)}));}catch(_){}
+  }
+  stimulate(kind,intensity=.6){
+    if(Object.prototype.hasOwnProperty.call(this.stimuli,kind))this.stimuli[kind]=clamp(this.stimuli[kind]+intensity);
+  }
+  consolidateSleep(){this.memories=this.memories.slice(-80);return this.memories.length;}
+  snapshot(){return {regions:{...this.regions},activity:{eat:0,play:0,rest:0,explore:0},
+    rates:{eat:0,play:0,rest:0,explore:0},spikes:{eat:0,play:0,rest:0,explore:0},
+    memories:this.memories.length,traces:this.memories.length,replayed:0,action:this.lastAction,
+    reward:this.lastReward,predictionError:this.lastPredictionError,personality:{},habits:0,
+    positiveMemories:0,negativeMemories:0};}
+}
