@@ -16,6 +16,7 @@ import { CatLifeExperienceSystems } from "./cat-life-experience-systems.js";
 import { CatNetworkIntegration } from "./cat-network-integration.js";
 import { runCatBehaviorValidation } from "./cat-behavior-validation.js";
 import { validateCatObservationDataset, evaluateCatObservationDataset, CAT_OBSERVATION_DATASET_SCHEMA, adaptCrCdActionAnnotation } from "./cat-empirical-validation.js";
+import { CatVideoSensorBridge } from "../../site/cat-video-sensor-bridge.js";
 
 function brain(){
   globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
@@ -753,4 +754,25 @@ test("Cat Royale action adapter maps only defensible labels and requires measure
   assert.equal(missingFeatures.records.length,0);
   assert.ok(missingFeatures.excluded.some(x=>x.reason.includes("features")));
   assert.ok(missingFeatures.excluded.some(x=>x.reason.includes("mapping")));
+});
+
+
+test("browser video bridge feeds only measured visual motion into brain sensory input",()=>{
+  let level=0,received=[];
+  const brain={stimulate:(kind,value)=>received.push({kind,value})};
+  const pixels=()=>{const data=new Uint8ClampedArray(8*8*4);for(let i=0;i<64;i++){data[i*4]=level;data[i*4+1]=level;data[i*4+2]=level;data[i*4+3]=255;}return {data};};
+  const context={drawImage:()=>{},getImageData:()=>pixels()};
+  const canvas={width:0,height:0,getContext:()=>context};
+  const bridge=new CatVideoSensorBridge(brain,{canvas,maxWidth:64});
+  const video={videoWidth:8,videoHeight:8,readyState:2};
+  const first=bridge.sample(video);
+  level=120;
+  const second=bridge.sample(video);
+  assert.equal(first.visual,0);
+  assert.ok(second.visual>0);
+  assert.equal(received.length,2);
+  assert.ok(received.every(x=>x.kind==="visual"&&x.value>=0&&x.value<=1));
+  bridge.reset();
+  assert.equal(bridge.samples,0);
+  assert.equal(bridge.sample({videoWidth:0,videoHeight:0,readyState:0}).available,false);
 });
