@@ -60,7 +60,7 @@ Proje, 12 yaşındaki bir öğrenci tarafından başlatılmış ve bireysel olar
 
 ## Özel teşekkürler
 
-- Grab3D
-- imgto3d
+- **Grab3D:** DIGI-CAT için 3D model kaynağı.
+- **ImgTo3D:** Görselleri ücretsiz kullanım imkânıyla Blender'da kullanılabilen 3D modellere dönüştürmemize yardımcı olduğu için.
 
-Teşekkür nedenleri proje sonunda açıklanacaktır.
+Not: ImgTo3D'nin çıktısı GLB gibi Blender'da açılabilen 3D model formatıdır; .blend dosyası değildir. Model Blender'da açılıp düzenlendikten sonra ayrıca .blend olarak kaydedilebilir.
