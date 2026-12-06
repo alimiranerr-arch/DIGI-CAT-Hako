@@ -1,0 +1,258 @@
+"""DIGI-CAT Etap 2: açıklanabilir, işlevsel dijital kedi beyni prototipi.
+
+Bu model gerçek kedi connectome'unun birebir kopyası değildir. Bilinen
+işlevsel sistemlerden esinlenen, LIF nüfusları, homeostatik dürtüler,
+ilişkisel hafıza, ödül-modülasyonlu plastisite ve uyku pekiştirmesi içeren
+araştırma amaçlı bir hesaplamalı modeldir.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+import math
+import random
+from typing import Any
+
+from .intent import Intent
+from .perception import Observation
+from .world import ObjectKind
+
+REGIONS = (
+    "visual_cortex", "auditory_cortex", "somatosensory_cortex",
+    "olfactory_bulb", "hippocampus", "amygdala", "hypothalamus",
+    "prefrontal_cortex", "basal_ganglia", "motor_cortex", "brainstem",
+    "sleep_system",
+)
+
+# Directed, normalized functional links. These are a transparent prototype
+# graph, not measured feline anatomical connection strengths.
+CONNECTOME = {
+    "visual_cortex": {"hippocampus": .42, "amygdala": .18, "prefrontal_cortex": .24},
+    "auditory_cortex": {"amygdala": .30, "hippocampus": .35, "prefrontal_cortex": .22},
+    "somatosensory_cortex": {"motor_cortex": .45, "hippocampus": .20, "amygdala": .16},
+    "olfactory_bulb": {"hippocampus": .40, "hypothalamus": .28, "amygdala": .22},
+    "hippocampus": {"prefrontal_cortex": .36, "amygdala": .20},
+    "amygdala": {"hypothalamus": .34, "brainstem": .25, "prefrontal_cortex": .20},
+    "hypothalamus": {"brainstem": .34, "basal_ganglia": .30, "sleep_system": .20},
+    "prefrontal_cortex": {"basal_ganglia": .42, "motor_cortex": .22},
+    "basal_ganglia": {"motor_cortex": .50, "brainstem": .20},
+    "motor_cortex": {"somatosensory_cortex": .18},
+    "brainstem": {"sleep_system": .15},
+    "sleep_system": {"hippocampus": .25, "prefrontal_cortex": .12},
+}
+
+@dataclass
+class LIFCell:
+    voltage: float = 0.0
+    threshold: float = 1.0
+    tau: float = .035
+    refractory: float = 0.0
+
+    def step(self, current: float, dt: float) -> bool:
+        self.refractory = max(0.0, self.refractory - dt)
+        if self.refractory > 0:
+            return False
+        self.voltage += (-self.voltage + max(0.0, current)) * dt / self.tau
+        if self.voltage >= self.threshold:
+            self.voltage = 0.0
+            self.refractory = .025
+            return True
+        return False
+
+@dataclass
+class BrainState:
+    hunger: float = .28
+    thirst: float = .18
+    energy: float = .82
+    curiosity: float = .55
+    stress: float = .10
+    comfort: float = .72
+    social_need: float = .35
+    sleep_pressure: float = .12
+
+    def clamp(self) -> None:
+        for key in self.__dataclass_fields__:
+            setattr(self, key, max(0.0, min(1.0, getattr(self, key))))
+
+    def as_dict(self) -> dict[str, float]:
+        return {k: float(getattr(self, k)) for k in self.__dataclass_fields__}
+
+class CognitiveBrain:
+    """Çok bölgeli, LIF + homeostaz + hafıza + pekiştirmeli öğrenme modeli."""
+
+    ACTIONS = (Intent.EAT, Intent.PLAY, Intent.REST, Intent.EXPLORE)
+    DT = .01
+
+    def __init__(self, seed: int = 17, neurons_per_action: int = 16) -> None:
+        self.rng = random.Random(seed)
+        self.state = BrainState()
+        self.regions = {name: 0.0 for name in REGIONS}
+        self.connections = {src: dict(dst) for src, dst in CONNECTOME.items()}
+        self.populations = {
+            action: [LIFCell(threshold=.88 + i * .012) for i in range(neurons_per_action)]
+            for action in self.ACTIONS
+        }
+        self.weights = {a.value: {f: self._initial_weight(a, f) for f in self.FEATURES}
+                        for a in self.ACTIONS}
+        self.values = {a.value: 0.0 for a in self.ACTIONS}
+        self.short_term: list[dict[str, Any]] = []
+        self.long_term: list[dict[str, Any]] = []
+        self.last_features: dict[str, float] = {}
+        self.last_spikes: dict[str, int] = {}
+        self.last_action: Intent | None = None
+        self.last_reward = 0.0
+        self.learning_rate = .035
+        self.consolidations = 0
+
+    FEATURES = ("hunger", "thirst", "low_energy", "curiosity", "stress",
+                "food_visible", "toy_visible", "rest_visible", "novelty", "social")
+
+    @staticmethod
+    def _initial_weight(action: Intent, feature: str) -> float:
+        table = {
+            Intent.EAT: {"hunger": .90, "thirst": .55, "food_visible": .85},
+            Intent.PLAY: {"curiosity": .65, "toy_visible": .80, "low_energy": -.30, "stress": -.22},
+            Intent.REST: {"low_energy": .90, "stress": .35, "rest_visible": .55, "sleep_pressure": .5},
+            Intent.EXPLORE: {"curiosity": .70, "novelty": .55, "low_energy": -.20},
+        }
+        return table.get(action, {}).get(feature, .04)
+
+    def _encode(self, obs: Observation) -> dict[str, float]:
+        s = obs.state
+        seen = {k: obs.nearest(k) is not None for k in ObjectKind}
+        features = {
+            "hunger": self.state.hunger if "hunger" not in s else float(s["hunger"]),
+            "thirst": self.state.thirst,
+            "low_energy": 1.0 - float(s.get("energy", self.state.energy)),
+            "curiosity": float(s.get("curiosity", self.state.curiosity)),
+            "stress": float(s.get("stress", self.state.stress)),
+            "food_visible": float(seen[ObjectKind.FOOD]),
+            "toy_visible": float(seen[ObjectKind.TOY]),
+            "rest_visible": float(seen[ObjectKind.REST]),
+            "novelty": min(1.0, len(obs.percepts) / 5.0),
+            "social": self.state.social_need,
+        }
+        return {k: max(0.0, min(1.0, v)) for k, v in features.items()}
+
+    def _propagate_regions(self, f: dict[str, float]) -> None:
+        sensory = {
+            "visual_cortex": max(f["food_visible"], f["toy_visible"], f["rest_visible"], f["novelty"]),
+            "auditory_cortex": self.regions["auditory_cortex"] * .82,
+            "somatosensory_cortex": self.regions["somatosensory_cortex"] * .82,
+            "olfactory_bulb": f["food_visible"] * .75,
+            "hippocampus": self.regions["hippocampus"] * .88,
+            "amygdala": max(f["stress"], f["novelty"] * .35),
+            "hypothalamus": max(f["hunger"], f["thirst"], f["low_energy"]),
+            "prefrontal_cortex": f["curiosity"] * .45,
+            "basal_ganglia": .1,
+            "motor_cortex": .05,
+            "brainstem": max(f["stress"] * .25, f["low_energy"] * .3),
+            "sleep_system": max(self.state.sleep_pressure, f["low_energy"] * .55),
+        }
+        next_values = dict(sensory)
+        for src, links in self.connections.items():
+            for dst, weight in links.items():
+                next_values[dst] = next_values.get(dst, 0.0) + self.regions[src] * weight * .18
+        self.regions = {k: max(0.0, min(1.0, v)) for k, v in next_values.items()}
+
+    def _context_key(self, f: dict[str, float]) -> str:
+        # Coarse bins allow generalization rather than memorizing exact floats.
+        return "|".join(str(min(3, int(v * 4))) for v in
+                        (f["hunger"], f["low_energy"], f["curiosity"],
+                         f["stress"], f["food_visible"], f["toy_visible"]))
+
+    def decide(self, obs: Observation) -> Intent:
+        f = self._encode(obs)
+        self.last_features = f
+        self._propagate_regions(f)
+        currents: dict[Intent, float] = {}
+        for action in self.ACTIONS:
+            learned = self.values[action.value]
+            associative = sum(self.weights[action.value][k] * v for k, v in f.items())
+            context = self._context_key(f)
+            remembered = max((m["value"] for m in self.long_term
+                              if m["context"] == context and m["action"] == action.value), default=0.0)
+            currents[action] = max(0.0, .12 + associative + .18 * learned + .22 * remembered)
+        spikes = {a: 0 for a in self.ACTIONS}
+        for _ in range(50):
+            for action, cells in self.populations.items():
+                for cell in cells:
+                    if cell.step(currents[action], self.DT):
+                        spikes[action] += 1
+        self.last_spikes = {a.value: n for a, n in spikes.items()}
+        # Basal ganglia competition: spike activity with utility tie-break.
+        chosen = max(self.ACTIONS, key=lambda a: (spikes[a], currents[a]))
+        self.last_action = chosen
+        self.regions["basal_ganglia"] = min(1.0, spikes[chosen] / max(1, len(self.populations[chosen]) * 5))
+        self.regions["motor_cortex"] = min(1.0, currents[chosen] / 2.5)
+        self.short_term.append({"context": self._context_key(f), "features": f,
+                                "action": chosen.value, "time": len(self.short_term)})
+        self.short_term = self.short_term[-128:]
+        return chosen
+
+    def learn(self, experience: Any) -> None:
+        """Ödül-modülasyonlu iz-plastisitesi: iyi sonuç veren bağları güçlendir."""
+        action = str(experience.intent)
+        if action not in self.weights:
+            return
+        reward = max(-1.0, min(1.0, float(experience.reward)))
+        self.last_reward = reward
+        features = self.last_features or {}
+        for name, value in features.items():
+            old = self.weights[action].get(name, 0.0)
+            delta = self.learning_rate * reward * value
+            self.weights[action][name] = max(-1.0, min(1.5, old + delta))
+        self.values[action] = max(-1.0, min(1.0, .92 * self.values[action] + .08 * reward))
+        record = {"context": self._context_key(features) if features else "",
+                  "action": action, "value": reward, "features": dict(features)}
+        self.long_term.append(record)
+        self.long_term = self.long_term[-512:]
+
+    def stimulate(self, channel: str, intensity: float = .5) -> None:
+        """Deney düzeneğinde ses/dokunma/koku gibi duyusal uyaran ekler."""
+        v = max(0.0, min(1.0, intensity))
+        target = {"visual": "visual_cortex", "sound": "auditory_cortex",
+                  "touch": "somatosensory_cortex", "smell": "olfactory_bulb"}.get(channel)
+        if target:
+            self.regions[target] = min(1.0, self.regions[target] + v)
+
+    def update_homeostasis(self, dt: float, active: bool = True, sleeping: bool = False) -> None:
+        if not active:
+            return
+        self.state.hunger = min(1.0, self.state.hunger + .0018 * dt)
+        self.state.thirst = min(1.0, self.state.thirst + .0024 * dt)
+        self.state.energy = max(0.0, self.state.energy - (.0008 if not sleeping else -.004) * dt)
+        self.state.curiosity = min(1.0, self.state.curiosity + .001 * dt)
+        self.state.sleep_pressure = min(1.0, self.state.sleep_pressure + .0012 * dt)
+        if sleeping:
+            self.state.stress = max(0.0, self.state.stress - .006 * dt)
+            self.state.sleep_pressure = max(0.0, self.state.sleep_pressure - .01 * dt)
+        self.state.clamp()
+
+    def consolidate_sleep(self, replay_count: int = 24) -> int:
+        """Kısa süreli izleri tekrar oynatıp daha kalıcı anı ağına aktar."""
+        if not self.short_term:
+            return 0
+        selected = self.short_term[-max(1, replay_count):]
+        for item in selected:
+            self.long_term.append({**item, "value": self.values.get(item["action"], 0.0),
+                                   "consolidated": True})
+        self.long_term = self.long_term[-512:]
+        self.consolidations += 1
+        # Slow synaptic homeostasis: gently prevent unbounded potentiation.
+        for action_weights in self.weights.values():
+            for key, value in action_weights.items():
+                action_weights[key] = value * .999
+        return len(selected)
+
+    def snapshot(self) -> dict[str, Any]:
+        return {
+            "regions": dict(self.regions),
+            "spikes": dict(self.last_spikes),
+            "weights": {a: dict(w) for a, w in self.weights.items()},
+            "state": self.state.as_dict(),
+            "memories": len(self.long_term),
+            "short_term_traces": len(self.short_term),
+            "consolidations": self.consolidations,
+            "last_action": self.last_action.value if self.last_action else None,
+            "last_reward": self.last_reward,
+        }
