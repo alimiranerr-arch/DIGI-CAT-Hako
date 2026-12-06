@@ -62,13 +62,14 @@ export class CatBiophysicalNeuronNetwork {
         cell.dendriteApical+=(REST+drive*24-cell.dendriteApical)*(h/.018);
         cell.dendriteBasal+=(REST+drive*15-cell.dendriteBasal)*(h/.012);
         cell.gExc=Math.max(0,cell.gExc*Math.exp(-h/.006)+incoming[cell.id]+drive*.018);
+        cell.axon*=Math.exp(-h/.0015);
         cell.gInh=Math.max(0,cell.gInh*Math.exp(-h/.010)+incomingInh[cell.id]);
         cell.adaptation*=Math.exp(-h/.15);
         cell.refractory=Math.max(0,cell.refractory-h);
         const dendriticCurrent=(cell.dendriteApical-REST)*.18+(cell.dendriteBasal-REST)*.12;
         const synapticCurrent=cell.gExc*(0-cell.soma)+cell.gInh*(-75-cell.soma);
         const leak=-(cell.soma-REST);
-        const injected=drive*13+dendriticCurrent*.12+synapticCurrent*.08-cell.adaptation;
+        const injected=drive*22+dendriticCurrent*.3+synapticCurrent*.12-cell.adaptation;
         cell.spikesThisSubstep=false;
         if(cell.refractory<=0) {
           cell.soma+=h*(leak+injected)/.020;
@@ -81,7 +82,6 @@ export class CatBiophysicalNeuronNetwork {
           }
         } else {
           cell.soma=-68;
-          cell.axon*=Math.exp(-h/.0015);
         }
         cell.preTrace*=Math.exp(-h/.020);
         cell.postTrace*=Math.exp(-h/.020);
