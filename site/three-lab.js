@@ -89,18 +89,56 @@ sphere(catBody,"head",[0,.95,-.67],[.4,.38,.38],mat(0xd6c19f));
 const earMat=mat(0xc7a0a0);for(const x of [-.26,.26]){const e=new THREE.Mesh(new THREE.ConeGeometry(.17,.37,4),mat(0xd4bd9d));e.position.set(x,1.24,-.72);e.rotation.z=x<0?.25:-.25;catBody.add(e);sphere(catBody,"inner ear",[x,1.22,-.59],[.075,.12,.04],earMat);}
 for(const x of [-.15,.15])sphere(catBody,"eye",[x,1.02,-.992],[.045,.066,.025],mat(0x263d39,.3));
 sphere(catBody,"nose",[0,.88,-1.045],[.055,.04,.03],mat(0x9d6d73));
+// Dört ayrı bacak ve eklem: fallback kedi artık yalnızca gövde sallamıyor.
+const catLegs=[];
+for(const x of [-.3,.3])for(const z of [-.43,.48]){
+ const leg=group(catBody,"catLeg",[x,.34,z]);
+ const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.28,4,8),mat(0xcbb69a));upper.position.y=-.12;leg.add(upper);
+ const paw=sphere(leg,"cat paw",[0,-.29,-.035],[.13,.09,.17],mat(0xe3d0b2));
+ catLegs.push({pivot:leg,x,z});
+}
+const catHead=catBody.getObjectByName("head");
+const catEyes=catBody.children.filter(o=>o.name==="eye");
 const tailPivot=group(catBody,"tailPivot",[-.08,.55,.66]);const tailMesh=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.75,4,8),mat(0xc5a986));tailMesh.position.set(0,.23,.38);tailMesh.rotation.x=-.7;tailPivot.add(tailMesh);
-let catModelKind="procedural 3D fallback", catMixer=null, catActions={}, activeAction=null, walkClock=0, importedCat=null, importedBaseY=0;
+let catModelKind="procedural 3D fallback", catMixer=null, catActions={}, activeAction=null, walkClock=0, importedCat=null, importedBaseY=0,catRig=null,ownerRig=null;
 const catUrl=body.dataset.catSrc;
 function fitModel(root,targetSize){const b=new THREE.Box3().setFromObject(root);const size=b.getSize(new THREE.Vector3());const center=b.getCenter(new THREE.Vector3());const max=Math.max(size.x,size.y,size.z)||1;const scale=targetSize/max;root.scale.setScalar(scale);root.position.sub(center.multiplyScalar(scale));root.position.y+=(size.y*scale)/2;return new THREE.Box3().setFromObject(root);}
 function setModelMaterial(root){root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(!o.material){o.material=mat(0xd3c7b8);}}});}
+function collectRig(root){
+ const rig={bones:[],head:null,arms:[],legs:[]};
+ root.traverse(o=>{if(!o.isBone)return;const n=o.name.toLowerCase();rig.bones.push({bone:o,name:n,base:o.rotation.clone()});if(/head|neck/.test(n))rig.head=rig.head||o;if(/arm|shoulder|upperarm|forearm|elbow|hand/.test(n))rig.arms.push({bone:o,name:n,base:o.rotation.clone()});if(/leg|thigh|hip|knee|calf|foot|ankle/.test(n))rig.legs.push({bone:o,name:n,base:o.rotation.clone()});});
+ return rig;
+}
+function animateRig(rig,t,walking,playful=false){
+ if(!rig)return;
+ if(rig.head){rig.head.rotation.x+=Math.sin(t*1.25)*.035;rig.head.rotation.y+=Math.sin(t*.7)*.045;}
+ rig.arms.forEach((b,i)=>{const side=/left|_l|\.l/.test(b.name)?-1:1;const swing=walking?Math.sin(t*7+i*Math.PI)*.42:Math.sin(t*1.8+i)*.035;b.bone.rotation.x=b.base.x+swing;if(/shoulder|upperarm|arm/.test(b.name))b.bone.rotation.z=b.base.z+(playful?Math.sin(t*5+i)*.12:side*.025);});
+ rig.legs.forEach((b,i)=>{const swing=walking?Math.sin(t*7+i*Math.PI)*.48:playful?Math.sin(t*6+i)*.08:0;b.bone.rotation.x=b.base.x+swing;});
+}
+function colorOwnerModel(root){
+ const skin=0xd7a47f,hair=0x493329,shirt=0x3988c9,pants=0x344b68,shoes=0x292f39;
+ root.updateMatrixWorld(true);
+ root.traverse(o=>{if(!o.isMesh)return;const box3=new THREE.Box3().setFromObject(o),y=box3.getCenter(new THREE.Vector3()).y,n=((o.name||"")+" "+(Array.isArray(o.material)?o.material.map(m=>m.name).join(" "):o.material?.name||"")).toLowerCase();
+ let color=shirt;
+ if(/hair|hat|cap/.test(n))color=hair;
+ else if(/skin|face|body|hand|arm|neck/.test(n))color=skin;
+ else if(/pant|trouser|jean|leg/.test(n))color=pants;
+ else if(/shoe|boot/.test(n))color=shoes;
+ else if(y>1.48)color=hair;
+ else if(y>1.18)color=skin;
+ else if(y<.22)color=shoes;
+ else if(y<.58)color=pants;
+ const list=Array.isArray(o.material)?o.material:[o.material];
+ o.material=list.map(m=>{const clone=m.clone();if(clone.color)clone.color.setHex(color);clone.needsUpdate=true;return clone;});
+ });
+}
 function setAssetStatus(text,done){const li=[...$("assetList").querySelectorAll("li")];if(li[0]){li[0].innerHTML='<i class="'+(done?"done":"pending")+'"></i>'+text;}}
 // Show the procedural cat and the 3D room immediately; the large GLB swaps in when ready.
 $("loading").style.display="none";
 $("modelChip").textContent="3D sahne hazır · ayrıntılı kedi modeli yükleniyor";
 setAssetStatus("Kedi modeli indiriliyor…",false);
 loader.load(catUrl,(gltf)=>{
-  const imported=gltf.scene;setModelMaterial(imported);fitModel(imported,1.2);importedCat=imported;importedBaseY=imported.position.y;
+  const imported=gltf.scene;setModelMaterial(imported);fitModel(imported,1.2);importedCat=imported;importedBaseY=imported.position.y;catRig=collectRig(imported);
   catBody.visible=false;catRoot.add(imported);catModelKind="cat.glb";
   if(gltf.animations&&gltf.animations.length){catMixer=new THREE.AnimationMixer(imported);gltf.animations.forEach(a=>catActions[a.name.toLowerCase()]=catMixer.clipAction(a));const idle=Object.keys(catActions).find(k=>k.includes("idle")||k.includes("stand"));if(idle){activeAction=catActions[idle];activeAction.play();}}
   $("modelChip").textContent="Kedi: ayrıntılı cat.glb yüklendi";setAssetStatus("Kedi modeli: cat.glb yüklendi",true);
@@ -119,13 +157,13 @@ catRoot.position.set(-4,0,0);
 // A selectable extra GLB can be assigned to the owner viewpoint.
 let ownerRoot=null,ownerMixer=null,ownerActions={},ownerUrl="";
 const ownerAnchor=new THREE.Vector3(-7.1,0,1.6);
-function removeOwner(){if(ownerRoot){scene.remove(ownerRoot);ownerRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();});ownerRoot=null;}ownerMixer=null;ownerActions={};}
+function removeOwner(){if(ownerRoot){scene.remove(ownerRoot);ownerRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();});ownerRoot=null;}ownerMixer=null;ownerActions={};ownerRig=null;}
 function loadOwner(key){
  removeOwner();ownerUrl=key;
  if(!key){$("assetList").children[1].innerHTML='<i class="pending"></i>Karakter seçilmedi';return;}
  const src=key==="a"?body.dataset.ownerA:body.dataset.ownerB;
  loader.load(src,g=>{
-   const model=g.scene;setModelMaterial(model);fitModel(model,1.8);
+   const model=g.scene;setModelMaterial(model);fitModel(model,1.8);colorOwnerModel(model);ownerRig=collectRig(model);
    ownerRoot=new THREE.Group();ownerRoot.name="Owner model anchor";ownerRoot.add(model);
    ownerRoot.position.set(ownerAnchor.x,0,ownerAnchor.z);ownerRoot.rotation.y=Math.PI/2;scene.add(ownerRoot);
    if(g.animations?.length){ownerMixer=new THREE.AnimationMixer(model);g.animations.forEach(a=>ownerActions[a.name.toLowerCase()]=ownerMixer.clipAction(a));}
@@ -229,9 +267,13 @@ function update(dt){
    catBody.position.y=Math.sin(sim*(catSleeping?1.7:catPlaying?9:5))*(catSleeping?.008:catPlaying?.045:moving?.035:.018);
    catBody.rotation.z=catSleeping?-.09:catEating?-.12:moving?Math.sin(sim*11)*.035:Math.sin(sim*1.8)*.012;
    catBody.scale.y=.78*(catSleeping?1.04:1+Math.sin(sim*2.4)*.012);
+   catLegs.forEach((leg,i)=>{leg.pivot.rotation.x=catSleeping?-.48:moving?Math.sin(sim*9+i*Math.PI)*.62:catPlaying?Math.sin(sim*7+i)*.28:Math.sin(sim*1.8+i)*.025;});
+   const blink=Math.pow(Math.max(0,Math.cos(sim*.83+1.1)),42);
+   catEyes.forEach(eye=>eye.scale.y=.066*(1-.92*blink));
    tailPivot.rotation.x=catSleeping?-.12:Math.sin(sim*(catPlaying?5:2.8))*(catPlaying?.7:.35);
    tailPivot.rotation.z=Math.sin(sim*(catPlaying?4:1.5))*(catPlaying?.35:.15);
   }
+  animateRig(catRig,sim,moving,catPlaying);
   if(importedCat){
    importedCat.position.y=importedBaseY+Math.sin(sim*(catSleeping?1.7:catPlaying?9:5))*(catSleeping?.006:catPlaying?.035:moving?.025:.012);
    importedCat.rotation.z=catSleeping?-.075:catEating?-.1:moving?Math.sin(sim*11)*.025:Math.sin(sim*1.8)*.01;
@@ -241,8 +283,10 @@ function update(dt){
   }
   if(ownerRoot){
    const ownerWalking=moving||keys.size>0;
-   ownerRoot.position.y=ownerWalking?Math.abs(Math.sin(sim*8))*.045:Math.sin(sim*2)*.008;
+   ownerRoot.position.y=ownerWalking?Math.abs(Math.sin(sim*8))*.045:Math.sin(sim*2)*.012;
    ownerRoot.rotation.z=ownerWalking?Math.sin(sim*8)*.018:Math.sin(sim*1.4)*.008;
+   ownerRoot.rotation.y=Math.PI/2+(ownerWalking?Math.sin(sim*4)*.035:Math.sin(sim*.55)*.055);
+   animateRig(ownerRig,sim,ownerWalking,false);
   }
  }
  updateHUD();updateCamera(moving);updateBrain();
