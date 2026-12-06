@@ -78,6 +78,20 @@
     </section>
   </div>
 </section>
+
+<section class="card cat-atlas-card" id="catAtlas">
+  <div class="card-head"><div><span>06 / GERÇEK KEDİ MRI ATLASI</span><h3>CATLAS · 3D voxel görünümü</h3></div><small class="live-tag">SOURCE MRI</small></div>
+  <p class="sub">Araştırmacıların açık CATLAS etiket hacmi. Renkli noktalar gerçek etiketli voxel örnekleridir; anatomik yüzey ağı veya hücre düzeyinde görüntü değildir.</p>
+  <div class="atlas-toolbar">
+    <button class="atlas-load" id="loadCatAtlas" type="button">Gerçek CATLAS MRI verisini yükle</button>
+    <label for="catAtlasRegion">Bölge/etiket seç</label><select id="catAtlasRegion"><option value="all">Önce atlası yükle</option></select>
+  </div>
+  <div id="catAtlasViewport" class="atlas-viewport"><div class="atlas-placeholder">Gerçek MRI atlası henüz yüklenmedi.<br>Yükleme düğmesine bas.</div></div>
+  <p id="catAtlasStatus" class="atlas-status" role="status">Hazır · Dosya yalnızca düğmeye basınca indirilir.</p>
+  <p id="catAtlasDetails" class="atlas-details">3D görünüm yüklendikten sonra fareyle döndürülebilir ve yakınlaştırılabilir.</p>
+  <p class="atlas-caveat">Bilimsel not: Bu aşamadaki görünüm voxel eksenlerinde merkezlenmiş örneklenmiş bir etiket bulutudur. NIfTI qform/sform affine yönelimi ve yüzey çıkarımı henüz uygulanmamıştır; bu nedenle kesin anatomik yön/konum iddiası taşımaz.</p>
+</section>
+
 <section class="science" id="science">
   <div class="section-title"><div><span>06 / ARAŞTIRMA ÇERÇEVESİ</span><h2>Bilimsel sınırlar</h2></div></div>
   <div class="science-grid"><article><b>ARAŞTIRMA SORUSU</b><p>Bir canlının bazı davranışlarını taklit etmek için beynini birebir simüle etmek zorunda mıyız?</p></article><article><b>YÖNTEM</b><p>Açlık, enerji, merak ve stres girdileri basitleştirilmiş LIF nöron gruplarına aktarılır; seçilen davranış 3D evde gösterilir.</p></article><article><b>ŞEFFAFLIK</b><p>DIGI-CAT gerçek kedi beynini kopyalamaz; bilinç veya gerçek duygu iddiasında bulunmaz. İç durum göstergeleri simülasyon değişkenleridir.</p></article></div>
@@ -86,8 +100,9 @@
 </main>
 <footer><span>© DIGI-CAT · 3D Behaviour Lab</span><span>Simülasyon verileri gerçek hayvan duygularını ölçmez.</span></footer>
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","nifti-reader-js":"https://cdn.jsdelivr.net/npm/nifti-reader-js@0.8.0/+esm"}}
 </script>
 <script type="module" src="./three-lab.js"></script>
 <script type="module" src="./etap1-systems.js"></script>
+<script type="module" src="./cat-atlas-viewer.js"></script>
 </body></html>
