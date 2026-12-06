@@ -64,7 +64,8 @@ export class CognitiveCatBrain {
     this.homeostasis.thirst=clamp(this.homeostasis.thirst+.00022*delta);
     this.homeostasis.sleepPressure=clamp(this.homeostasis.sleepPressure+.00013*delta);
     if(this.lastAction==="rest")this.homeostasis.sleepPressure=clamp(this.homeostasis.sleepPressure-.00048*delta);
-    this.homeostasisState=this.homeostasisSystem.update({thirst:this.homeostasis.thirst,fatigue:this.homeostasis.sleepPressure,stress:clamp((state.stress||0)/100),fear:this.emotionState.fear,activity:Math.max(...Object.values(this.activity)),resting:this.lastAction==="rest",drinking:near.drinking===true,eating:near.eating===true},delta);\n    this.emotionState=this.emotionNeeds.update({
+    this.homeostasisState=this.homeostasisSystem.update({thirst:this.homeostasis.thirst,fatigue:this.homeostasis.sleepPressure,stress:clamp((state.stress||0)/100),fear:this.emotionState.fear,activity:Math.max(...Object.values(this.activity)),resting:this.lastAction==="rest",drinking:near.drinking===true,eating:near.eating===true},delta);
+    this.emotionState=this.emotionNeeds.update({
       hunger:clamp((state.hunger||0)/100),energy:clamp((state.energy||0)/100),
       novelty:clamp(near.novelty??.12),threat:clamp(near.threat),
       safe:clamp(near.safe??.65),thirst:this.homeostasis.thirst,
@@ -126,7 +127,10 @@ export class CognitiveCatBrain {
       this.rates[a]=delta>0?fired/(this.populations[a].length*delta):0;
     }
     this.lastAction=best;this.featuresByAction[best]={...f};this.memorySystem.record(best,f,this.t);this.memories=this.memorySystem.episodes;this.regions.basal_ganglia=clamp(scores[best]/2);
-    this.sleepState=this.sleepSystem.update(best,this.emotionState.energy,delta);\n    if(this.sleepState.consolidate){this.memorySystem.consolidate();this.memories=this.memorySystem.episodes;}\n    this.motorState=this.motorSystem.update(best,{energy:this.emotionState.energy,fear:this.emotionState.fear,stress:this.emotionState.stress,balance:near.balance??1,obstacle:near.obstacle??0,targetX:near.targetX??0,targetZ:near.targetZ??0},delta);\n    this.regions.motor_cortex=this.motorState.speed;this.regions.brainstem=Math.max(f.stress,f.lowEnergy*.2);
+    const sleepUpdate=this.sleepSystem.update(best,this.emotionState.energy,delta);this.sleepState=this.sleepSystem.snapshot();
+    if(sleepUpdate.consolidate){this.memorySystem.consolidate();this.memories=this.memorySystem.episodes;}
+    this.motorState=this.motorSystem.update(best,{energy:this.emotionState.energy,fear:this.emotionState.fear,stress:this.emotionState.stress,balance:near.balance??1,obstacle:near.obstacle??0,targetX:near.targetX??0,targetZ:near.targetZ??0},delta);
+    this.regions.motor_cortex=this.motorState.speed;this.regions.brainstem=Math.max(f.stress,f.lowEnergy*.2);
     this.regions.sleep_system=this.sleepState.pressure;
     const anatomicalSignals={
       cerebral_cortex:Math.max(this.regions.visual_cortex,this.regions.auditory_cortex,this.regions.somatosensory_cortex,this.regions.prefrontal_cortex,this.regions.motor_cortex),
