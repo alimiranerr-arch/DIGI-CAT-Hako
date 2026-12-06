@@ -117,20 +117,32 @@ function animateRig(rig,t,walking,playful=false){
  rig.legs.forEach((b,i)=>{const swing=walking?Math.sin(t*7+i*Math.PI)*.48:playful?Math.sin(t*6+i)*.08:0;b.bone.rotation.x=b.base.x+swing;});
 }
 function colorOwnerModel(root,key){
- const skin=0xd7a47f,hair=0x493329,shirt=key==="b"?0xc56b91:0x3988c9,pants=key==="b"?0x4d426f:0x344b68,shoes=0x292f39;
- root.updateMatrixWorld(true);
- root.traverse(o=>{if(!o.isMesh)return;const box3=new THREE.Box3().setFromObject(o),y=box3.getCenter(new THREE.Vector3()).y,n=((o.name||"")+" "+(Array.isArray(o.material)?o.material.map(m=>m.name).join(" "):o.material?.name||"")).toLowerCase();
- let color=shirt;
- if(/hair|hat|cap/.test(n))color=hair;
- else if(/skin|face|body|hand|arm|neck/.test(n))color=skin;
- else if(/pant|trouser|jean|leg/.test(n))color=pants;
- else if(/shoe|boot/.test(n))color=shoes;
- else if(y>1.48)color=hair;
- else if(y>1.18)color=skin;
- else if(y<.22)color=shoes;
- else if(y<.58)color=pants;
- const list=Array.isArray(o.material)?o.material:[o.material];
- o.material=list.map(m=>{const clone=m.clone();if(clone.color)clone.color.setHex(color);clone.needsUpdate=true;return clone;});
+ // Grab3D/PLY kaynağı tek mesh ve materyalsiz: mesh'i Yüksekliğe göre vertex-color katmanlarına boya.
+ // Böylece tek materyali tek renge boyamak yerine ayakkabı, pantolon, üst, ten ve saç ayrılır.
+ const palette=key==="b"
+  ? {shoes:0x292f39,pants:0x51436f,shirt:0xc56b91,skin:0xd7a47f,hair:0x38251f}
+  : {shoes:0x292f39,pants:0x344b68,shirt:0x3988c9,skin:0xd7a47f,hair:0x493329};
+ root.traverse(o=>{
+  if(!o.isMesh||!o.geometry)return;
+  o.geometry=o.geometry.clone();
+  const geometry=o.geometry,position=geometry.attributes.position;
+  if(!position)return;
+  let minY=Infinity,maxY=-Infinity;
+  for(let i=0;i<position.count;i++){const y=position.getY(i);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
+  const height=Math.max(.0001,maxY-minY),colors=new Float32Array(position.count*3),c=new THREE.Color();
+  for(let i=0;i<position.count;i++){
+   const t=(position.getY(i)-minY)/height;
+   // Modelin dikey ekseninde bölgesel renkler; tek parça PLY için yaklaşık görsel renklendirme.
+   const hex=t<.095?palette.shoes:t<.39?palette.pants:t<.69?palette.shirt:t<.86?palette.skin:palette.hair;
+   c.setHex(hex);colors[i*3]=c.r;colors[i*3+1]=c.g;colors[i*3+2]=c.b;
+  }
+  geometry.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
+  const materials=Array.isArray(o.material)?o.material:[o.material];
+  o.material=materials.map(m=>{
+   const clone=m?m.clone():new THREE.MeshStandardMaterial();
+   clone.color.setHex(0xffffff);clone.vertexColors=true;clone.needsUpdate=true;return clone;
+  });
+  o.castShadow=true;o.receiveShadow=true;
  });
 }
 function setAssetStatus(text,done){const li=[...$("assetList").querySelectorAll("li")];if(li[0]){li[0].innerHTML='<i class="'+(done?"done":"pending")+'"></i>'+text;}}
