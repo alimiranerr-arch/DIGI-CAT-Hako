@@ -68,3 +68,12 @@ Proje, 12 yaşındaki bir öğrenci tarafından başlatılmış ve bireysel olar
 - **ImgTo3D:** Görselleri ücretsiz kullanım imkânıyla Blender'da kullanılabilen 3D modellere dönüştürmemize yardımcı olduğu için.
 
 Not: ImgTo3D'nin çıktısı GLB gibi Blender'da açılabilen 3D model formatıdır; .blend dosyası değildir. Model Blender'da açılıp düzenlendikten sonra ayrıca .blend olarak kaydedilebilir.
+
+
+## Etap 1 — yaşam ve fizik prototipi
+
+Tarayıcı laboratuvarına `site/etap1-systems.js` ile hızlandırılmış yaşam takvimi, yavru kediden yetişkine görsel ölçek gelişimi ve etkileşimli ev eşyaları için ilk fizik prototipi eklendi. Bardak, tabak, mama kutusu ve oyuncak top; yerçekimi, yüzey teması, sekme ve basitleştirilmiş çarpışmalarla hareket eder. Nesneye tıklayarak hareket başlatılabilir.
+
+Bu fizik sistemi henüz üretim kalitesinde genel amaçlı fizik motoru değildir. Gerçekçi çarpışma doğruluğu, karmaşık eklemler, kırılma ve sıvı fiziği sonraki geliştirme işidir. Kedi büyümesi hızlandırılmış bir görsel yaklaşımdır; biyolojik gelişimin birebir kopyası değildir. İnsan cinsiyet tercihi arayüzü eklenmiştir, ancak mevcut iki GLB adayının cinsiyet/rig özellikleri doğrulanmamıştır.
+
+Ayrıntılı durum: [ETAP1_PROGRESS.md](ETAP1_PROGRESS.md). Etap 2, kullanıcı açıkça izin verene kadar beklemede kalır.
