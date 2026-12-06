@@ -104,15 +104,15 @@ const ownerAnchor=new THREE.Vector3(-7.1,0,1.6);
 function removeOwner(){if(ownerRoot){scene.remove(ownerRoot);ownerRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();});ownerRoot=null;}ownerMixer=null;ownerActions={};}
 function loadOwner(key){
  removeOwner();ownerUrl=key;
- if(!key){$("assetList").children[1].innerHTML='<i class="pending"></i>Ek model dosyası henüz role atanmadı';return;}
+ if(!key){$("assetList").children[1].innerHTML='<i class="pending"></i>Karakter seçilmedi';return;}
  const src=key==="a"?body.dataset.ownerA:body.dataset.ownerB;
  loader.load(src,g=>{
    const model=g.scene;setModelMaterial(model);fitModel(model,1.8);
    ownerRoot=new THREE.Group();ownerRoot.name="Owner model anchor";ownerRoot.add(model);
    ownerRoot.position.set(ownerAnchor.x,0,ownerAnchor.z);ownerRoot.rotation.y=Math.PI/2;scene.add(ownerRoot);
    if(g.animations?.length){ownerMixer=new THREE.AnimationMixer(model);g.animations.forEach(a=>ownerActions[a.name.toLowerCase()]=ownerMixer.clipAction(a));}
-   $("assetList").children[1].innerHTML='<i class="done"></i>Sahip adayı yüklendi: '+(key==="a"?"white_mesh.glb":"white_mesh (1).glb")+' · animasyon iskeleti yok';
- },undefined,()=>{$("assetList").children[1].innerHTML='<i class="pending"></i>Ek model bu adreste yüklenemedi';});
+   $("assetList").children[1].innerHTML='<i class="done"></i>'+(key==="a"?"Erkek":"Kadın")+' karakter yüklendi · '+(g.animations?.length?g.animations.length+" hazır animasyon":"prosedürel bekleme/yürüme hareketi");
+ },undefined,()=>{$("assetList").children[1].innerHTML='<i class="pending"></i>Seçilen karakter modeli yüklenemedi';});
 }
 $("ownerModel").addEventListener("change",e=>loadOwner(e.target.value));
 
@@ -188,8 +188,29 @@ function update(dt){
   if(!moving&&action==="PLAY"&&catRoot.position.distanceTo(goals.play)<1.2){state.curiosity=clamp(state.curiosity-dt*3);state.energy=clamp(state.energy-dt*1.5);}
    if(!moving&&sim-lastRewardClock>2){if(action==="EAT"&&catRoot.position.distanceTo(goals.eat)<1.2)cognitiveBrain.learn("eat",.18);if(action==="PLAY"&&catRoot.position.distanceTo(goals.play)<1.2)cognitiveBrain.learn("play",.12);if(action==="REST"&&catRoot.position.distanceTo(goals.rest)<1.2){cognitiveBrain.learn("rest",.16);if(state.energy>72)cognitiveBrain.consolidateSleep();}lastRewardClock=sim;}
   if(catMixer)catMixer.update(dt);if(ownerMixer)ownerMixer.update(dt);
-  if(catBody.visible){catBody.position.y=Math.sin(sim*5)*.025*(moving?1.8:1);tailPivot.rotation.x=Math.sin(sim*2.8)*.35;tailPivot.rotation.z=Math.sin(sim*1.5)*.15;}
-  if(importedCat){importedCat.position.y=importedBaseY+Math.sin(sim*5)*.018*(moving?2:1);importedCat.rotation.z=moving?Math.sin(sim*6)*.018:0;}
+  // Procedural animation layer for GLB files without a skeleton.
+  const catSleeping=action==="REST"&&!moving&&catRoot.position.distanceTo(goals.rest)<1.3;
+  const catEating=action==="EAT"&&!moving&&catRoot.position.distanceTo(goals.eat)<1.3;
+  const catPlaying=action==="PLAY";
+  if(catBody.visible){
+   catBody.position.y=Math.sin(sim*(catSleeping?1.7:catPlaying?9:5))*(catSleeping?.008:catPlaying?.045:moving?.035:.018);
+   catBody.rotation.z=catSleeping?-.09:catEating?-.12:moving?Math.sin(sim*11)*.035:Math.sin(sim*1.8)*.012;
+   catBody.scale.y=.55*(catSleeping?1.04:1+Math.sin(sim*2.4)*.012);
+   tailPivot.rotation.x=catSleeping?-.12:Math.sin(sim*(catPlaying?5:2.8))*(catPlaying?.7:.35);
+   tailPivot.rotation.z=Math.sin(sim*(catPlaying?4:1.5))*(catPlaying?.35:.15);
+  }
+  if(importedCat){
+   importedCat.position.y=importedBaseY+Math.sin(sim*(catSleeping?1.7:catPlaying?9:5))*(catSleeping?.006:catPlaying?.035:moving?.025:.012);
+   importedCat.rotation.z=catSleeping?-.075:catEating?-.1:moving?Math.sin(sim*11)*.025:Math.sin(sim*1.8)*.01;
+   importedCat.rotation.x=catEating?Math.sin(sim*5)*.025:catPlaying?Math.sin(sim*8)*.035:0;
+   const breathe=1+Math.sin(sim*2.4)*.006;
+   importedCat.scale.y=importedCat.scale.x*breathe;
+  }
+  if(ownerRoot){
+   const ownerWalking=moving||keys.size>0;
+   ownerRoot.position.y=ownerWalking?Math.abs(Math.sin(sim*8))*.045:Math.sin(sim*2)*.008;
+   ownerRoot.rotation.z=ownerWalking?Math.sin(sim*8)*.018:Math.sin(sim*1.4)*.008;
+  }
  }
  updateHUD();updateCamera(moving);updateBrain();
 }
