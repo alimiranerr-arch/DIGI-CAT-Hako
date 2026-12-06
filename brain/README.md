@@ -318,3 +318,13 @@ The converter is offline and makes no network requests. It does not download or 
 - Örnek: `python tools/audit_pose_tracks.py digicat-pose-features.json --output digicat-track-audit.json`
 - Büyük sıçrama gerçek hızlı hareket, kamera hareketi, sahne kesmesi veya kimlik karışması olabilir. Bu nedenle uyarı tek başına kimlik değişimini kanıtlamaz.
 - Temiz rapor da kedinin kimliğinin kesin doğru takip edildiğini kanıtlamaz; doğrulanmış bir takipçi ve insan kontrolü gerekir.
+
+
+## Explainable pose-motion candidates
+
+- `tools/classify_pose_motion.py` converts temporal image-center speed into three transparent candidates: `stationary_like`, `locomotion_like`, and `rapid_image_motion`; missing/invalid motion becomes `insufficient_data`.
+- Example: `python tools/classify_pose_motion.py digicat-temporal-pose.json --output digicat-motion-candidates.json`
+- Default thresholds are configurable with `--stationary-below` and `--rapid-above`; they are provisional image-space thresholds, not calibrated biological cutoffs.
+- These candidates are not trained predictions. Camera motion, zoom, perspective, tracking mistakes, and scene cuts can change speed.
+- The current model cannot reliably label walking, running, sitting, lying, grooming, eating, or play. In particular, stationary-like does not prove rest/sleep and rapid image motion does not prove running/jumping.
+- Never interpret these labels as emotion, intent, health, or neural activity.
