@@ -10,7 +10,7 @@ test("pose bridge sends bounded visual motion and keeps subjects separate",()=>{
  const c=bridge.ingest({subject_id:"cat-a",timestamp_seconds:1,center:{x:.4,y:.2}});
  assert.equal(a.validMotion,false); assert.equal(b.validMotion,false); assert.equal(c.validMotion,true);
  assert.equal(inputs.length,3); assert.ok(inputs.every(x=>x.kind==="visual"&&x.value>=0&&x.value<=1));
- assert.equal(c.visualIntensity,.6);
+ assert.ok(Math.abs(c.visualIntensity-.6)<1e-9);
 });
 test("invalid records do not stimulate brain",()=>{
  let calls=0; const bridge=new CatPoseBrainBridge({stimulate:()=>calls++});
