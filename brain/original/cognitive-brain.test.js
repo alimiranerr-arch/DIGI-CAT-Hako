@@ -13,6 +13,7 @@ import { CatInstinctSystems } from "./cat-instinct-systems.js";
 import { CatCognitionSystems } from "./cat-cognition-systems.js";
 import { CatWorldLearningSystems } from "./cat-world-learning-systems.js";
 import { CatLifeExperienceSystems } from "./cat-life-experience-systems.js";
+import { CatNetworkIntegration } from "./cat-network-integration.js";
 
 function brain(){
   globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
@@ -613,4 +614,38 @@ test("integrated brain forwards filtered sensory activity into the neuron networ
   const snap=b.snapshot();
   assert.ok(snap.neuronalDynamics.pathways.length===12);
   assert.ok(snap.sensory.channels.visual>0||snap.sensory.channels.auditory>0);
+});
+
+
+test("network integration tracks EEG-like bands and regional phase coherence",()=>{
+  const n=new CatBiophysicalNeuronNetwork(),integration=new CatNetworkIntegration();
+  let state;
+  for(let i=0;i<400;i++){
+    const neural=n.step(.01,{eat:.3,play:.8,rest:.4,explore:.9,sensory:{visual:.8,sound:.4,touch:.3}},.1);
+    state=integration.step({dt:.01,neuronal:neural,sensory:{visual:.8,auditory:.4,touch:.3,smell:.2,balance:.5},action:"explore",actionDrive:{explore:.8,play:.6},sleep:{pressure:.2},motor:{speed:.4},novelty:.7});
+  }
+  assert.deepEqual(Object.keys(state.bandPower).sort(),["alpha","beta","delta","gamma","theta"]);
+  for(const value of Object.values(state.bandPower))assert.ok(Number.isFinite(value)&&value>=0&&value<=1);
+  for(const value of Object.values(state.coherence))assert.ok(Number.isFinite(value)&&value>=0&&value<=1);
+  assert.ok(state.last.dominantBand);
+});
+
+test("attention prediction homeostasis and sensorimotor loop stay bounded",()=>{
+  const integration=new CatNetworkIntegration();
+  const state=integration.step({dt:.02,neuronal:{groups:{eat:{meanRate:4},play:{meanRate:5},rest:{meanRate:3},explore:{meanRate:6}},spikesThisStep:8,totalNeurons:96},sensory:{visual:.9,auditory:.2,touch:.4,smell:.1,balance:.3},action:"play",actionDrive:{play:.8},sleep:{pressure:.3},motor:{speed:.7},stress:.2,reward:.5,novelty:.6});
+  assert.equal(state.attention.focus,"visual");
+  assert.ok(state.attention.strength>=0&&state.attention.strength<=1);
+  assert.ok(state.prediction.error>=0&&state.prediction.error<=1);
+  assert.ok(state.homeostatic.excitability>=.75&&state.homeostatic.excitability<=1.25);
+  assert.ok(state.sensorimotor.closedLoop>=0&&state.sensorimotor.closedLoop<=1);
+});
+
+test("full cognitive brain exposes integrated network state without changing legacy API",()=>{
+  const b=brain();
+  for(let i=0;i<80;i++)b.step(.025,{hunger:55,energy:65,curiosity:70,stress:12},{food:.3,toy:.7,novelty:.8,balance:.6},{visual:.9,sound:.4,touch:.5,smell:.2,balance:.7});
+  const snap=b.snapshot();
+  assert.ok(["eat","play","rest","explore"].includes(snap.action));
+  assert.ok(snap.networkIntegration.bandPower.gamma>=0);
+  assert.ok(snap.networkIntegration.attention.focus);
+  assert.ok(snap.networkIntegration.sensorimotor.closedLoop>=0);
 });
