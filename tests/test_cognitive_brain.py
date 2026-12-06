@@ -100,6 +100,29 @@ class CognitiveBrainTests(unittest.TestCase):
         self.assertAlmostEqual(memory["emotion"], -.7)
         self.assertAlmostEqual(memory["emotional_arousal"], .7)
 
+    def test_personality_adapts_to_rewarded_behavior_and_stays_bounded(self):
+        before = self.brain.personality["playful"]
+        self.brain.decide(self.obs)
+        self.brain._adapt_personality("play", .8)
+        self.assertGreater(self.brain.personality["playful"], before)
+        self.brain._adapt_personality("play", -1.0)
+        self.assertTrue(all(0.0 <= value <= 1.0
+                            for value in self.brain.personality.values()))
+
+    def test_personality_changes_action_bias(self):
+        neutral = self.brain._personality_bias("play")
+        self.brain.personality["playful"] = 1.0
+        self.assertGreater(self.brain._personality_bias("play"), neutral)
+
+    def test_personality_persists_across_sessions(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "brain.json")
+            brain = CognitiveBrain(seed=4, state_path=path)
+            brain.personality["playful"] = .83
+            brain.save_state()
+            restored = CognitiveBrain(seed=4, state_path=path)
+            self.assertAlmostEqual(restored.personality["playful"], .83)
+
     def test_memory_does_not_recall_unrelated_action(self):
         current = {"hunger": .9, "low_energy": .1, "curiosity": .2,
                    "stress": .1, "food_visible": 1.0, "toy_visible": 0.0}
