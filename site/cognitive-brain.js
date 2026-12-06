@@ -42,7 +42,8 @@ export class CognitiveCatBrain {
   this.activity=Object.fromEntries(ACTIONS.map(k=>[k,0]));
   this.rates=Object.fromEntries(ACTIONS.map(k=>[k,0]));
   this.spikeTotals=Object.fromEntries(ACTIONS.map(k=>[k,0]));
-  this.shortTerm=[];this.longTerm=[];this.lastFeatures={};this.lastAction="explore";this.homeostasis={thirst:.18,sleepPressure:.12};
+  this.shortTerm=[];this.longTerm=[];this.lastFeatures={};this.featuresByAction=Object.fromEntries(ACTIONS.map(k=>[k,{}]));this.lastAction="explore";this.homeostasis={thirst:.18,sleepPressure:.12};
+  this.sensoryInputs={visual:0,sound:0,touch:0,smell:0};
   this.lastSpikes={};this.lastReward=0;this.acc=0;this.sleepReplay=0;
   this.lastDecision=0;this.lastContext="";
   try{
@@ -60,10 +61,10 @@ export class CognitiveCatBrain {
  propagate(f,stimuli={}){
   const old=this.regions;
   const next={
-   visual_cortex:Math.max(f.food,f.toy,f.rest,f.novelty,stimuli.visual||0),
-   auditory_cortex:Math.max(old.auditory_cortex*.78,stimuli.sound||0),
-   somatosensory_cortex:Math.max(old.somatosensory_cortex*.78,stimuli.touch||0),
-   olfactory_bulb:Math.max(f.food*.72,stimuli.smell||0),
+   visual_cortex:Math.max(f.food,f.toy,f.rest,f.novelty,stimuli.visual||0,this.sensoryInputs.visual),
+   auditory_cortex:Math.max(old.auditory_cortex*.78,stimuli.sound||0,this.sensoryInputs.sound),
+   somatosensory_cortex:Math.max(old.somatosensory_cortex*.78,stimuli.touch||0,this.sensoryInputs.touch),
+   olfactory_bulb:Math.max(f.food*.72,stimuli.smell||0,this.sensoryInputs.smell),
    hippocampus:old.hippocampus*.84,
    amygdala:Math.max(f.stress,f.novelty*.34,stimuli.threat||0),
    hypothalamus:Math.max(f.hunger,f.thirst,f.lowEnergy,f.sleepPressure),
@@ -74,6 +75,7 @@ export class CognitiveCatBrain {
   };
   for(const [src,links] of Object.entries(LINKS))for(const [dst,w] of Object.entries(links))next[dst]=(next[dst]||0)+old[src]*w*.18;
   for(const k of Object.keys(next))this.regions[k]=clamp(next[k]);
+  for(const k of Object.keys(this.sensoryInputs))this.sensoryInputs[k]*=.72;
  }
  step(dt,state,near,stimuli={}){
   this.acc+=dt;this.homeostasis.thirst=clamp(this.homeostasis.thirst+.00022*dt);this.homeostasis.sleepPressure=clamp(this.homeostasis.sleepPressure+.00013*dt);if(this.lastAction==="rest")this.homeostasis.sleepPressure=clamp(this.homeostasis.sleepPressure-.00048*dt);const f=this.features(state,near);this.lastFeatures=f;this.propagate(f,stimuli);
@@ -94,14 +96,14 @@ export class CognitiveCatBrain {
    this.spikeTotals[action]+=count[action];this.lastSpikes[action]=count[action];
   }
   const best=ACTIONS.slice().sort((a,b)=>count[b]-count[a]||currents[b]-currents[a])[0];
-  this.lastAction=best;this.lastContext=context;
+  this.lastAction=best;this.lastContext=context;this.featuresByAction[best]={...f};
   this.regions.basal_ganglia=clamp(count[best]/12);
   this.regions.motor_cortex=clamp(currents[best]/2.5);
   if(steps){this.shortTerm.push({context,action:best,features:{...f},at:Date.now()});this.shortTerm=this.shortTerm.slice(-160);}
   return best;
  }
  learn(action,reward){
-  const r=clamp(reward,-1,1),f=this.lastFeatures;if(!f)return;
+  const r=clamp(reward,-1,1),f=(this.lastAction===action?this.lastFeatures:this.featuresByAction[action])||this.lastFeatures;if(!f||!Object.keys(f).length)return;
   this.lastReward=r;
   for(const [key,value] of Object.entries(f))this.weights[action][key]=clamp((this.weights[action][key]||0)+.025*r*value,-1,1.5);
   this.values[action]=clamp(this.values[action]*.92+r*.08,-1,1);
@@ -110,7 +112,7 @@ export class CognitiveCatBrain {
  }
  stimulate(kind,intensity=.6){
   const key={sound:"auditory_cortex",touch:"somatosensory_cortex",smell:"olfactory_bulb",visual:"visual_cortex"}[kind];
-  if(key)this.regions[key]=clamp(this.regions[key]+intensity);
+  if(key){const channel={visual:"visual",auditory_cortex:"sound",somatosensory_cortex:"touch",olfactory_bulb:"smell"}[kind];if(channel)this.sensoryInputs[channel]=clamp(this.sensoryInputs[channel]+intensity);this.regions[key]=clamp(this.regions[key]+intensity);}
  }
  consolidateSleep(){
   const traces=this.shortTerm.slice(-32);
