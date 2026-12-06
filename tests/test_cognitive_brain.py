@@ -1,0 +1,53 @@
+import unittest
+from types import SimpleNamespace
+
+from digicat.cognitive_brain import CognitiveBrain, REGIONS
+from digicat.intent import Intent
+from digicat.perception import Observation, Percept
+from digicat.world import ObjectKind
+
+
+class CognitiveBrainTests(unittest.TestCase):
+    def setUp(self):
+        self.brain = CognitiveBrain(seed=3)
+        self.obs = Observation(
+            position=(0.0, 0.0),
+            state={"hunger": .9, "energy": .8, "curiosity": .2, "stress": .1},
+            percepts=(Percept(1, ObjectKind.FOOD, 2, 0, 2),),
+        )
+
+    def test_all_functional_regions_present(self):
+        self.assertGreaterEqual(len(REGIONS), 10)
+        self.assertTrue(all(v == 0 for v in self.brain.regions.values()))
+
+    def test_decision_returns_valid_intent_and_activates_regions(self):
+        action = self.brain.decide(self.obs)
+        self.assertIn(action, CognitiveBrain.ACTIONS)
+        self.assertGreater(self.brain.regions["visual_cortex"], 0)
+        self.assertGreater(self.brain.regions["hypothalamus"], 0)
+        self.assertTrue(self.brain.last_spikes)
+
+    def test_learning_changes_association_weights(self):
+        self.brain.decide(self.obs)
+        before = self.brain.weights[Intent.EAT.value]["hunger"]
+        self.brain.learn(SimpleNamespace(intent="eat", reward=1.0))
+        self.assertGreater(self.brain.weights["eat"]["hunger"], before)
+
+    def test_sleep_consolidates_recent_traces(self):
+        self.brain.decide(self.obs)
+        self.brain.decide(self.obs)
+        count = self.brain.consolidate_sleep()
+        self.assertGreater(count, 0)
+        self.assertEqual(self.brain.consolidations, 1)
+
+    def test_stimulus_reaches_sensory_region(self):
+        self.brain.stimulate("sound", .7)
+        self.assertGreaterEqual(self.brain.regions["auditory_cortex"], .7)
+
+    def test_homeostasis_is_bounded(self):
+        self.brain.update_homeostasis(100000)
+        self.assertTrue(all(0 <= v <= 1 for v in self.brain.state.as_dict().values()))
+
+
+if __name__ == "__main__":
+    unittest.main()
