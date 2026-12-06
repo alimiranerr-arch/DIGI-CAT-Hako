@@ -328,3 +328,13 @@ The converter is offline and makes no network requests. It does not download or 
 - These candidates are not trained predictions. Camera motion, zoom, perspective, tracking mistakes, and scene cuts can change speed.
 - The current model cannot reliably label walking, running, sitting, lying, grooming, eating, or play. In particular, stationary-like does not prove rest/sleep and rapid image motion does not prove running/jumping.
 - Never interpret these labels as emotion, intent, health, or neural activity.
+
+
+## Paw motion rhythm analysis
+
+- `tools/analyze_paw_cycles.py` examines the four annotated paw tracks separately for each tracked subject.
+- It calculates normalized 2D paw speed from consecutive timestamped pose points, finds repeated local speed peaks, and reports peak intervals and their variability.
+- Output labels are deliberately limited to `repetitive_paw_motion_candidate`, `non_periodic_or_unclear`, and `insufficient_data`. These are motion-pattern clues, not verified steps or walking/running labels.
+- Example: `python tools/analyze_paw_cycles.py digicat-pose-features.json --output digicat-paw-rhythm.json`. If records contain frame indices instead of timestamps, provide the source frame rate with `--fps 30`.
+- Tracks are never combined across subject IDs; large time gaps are excluded. Occluded or low-confidence paws are not guessed.
+- Camera movement, viewpoint, occlusion, tracking swaps, and 2D projection can create misleading periodic patterns. This heuristic is not trained or empirically validated and cannot infer emotion, intention, pain, health, or neural activity.
