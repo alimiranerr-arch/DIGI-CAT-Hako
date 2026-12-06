@@ -72,11 +72,15 @@ class Simulation:
         p = self._pending
         if not p:
             return
-        self.memory.add(Experience(
+        experience = Experience(
             time=p["time"], intent=p["intent"].value, x=p["x"], y=p["y"],
             duration=self.time - p["time"], state_before=p["before"],
             state_after=self.cat.state.snapshot(),
-            reward=self.cat.state.wellbeing() - p["wb"]))
+            reward=self.cat.state.wellbeing() - p["wb"])
+        self.memory.add(experience)
+        learn = getattr(self.brain, "learn", None)
+        if callable(learn):
+            learn(experience)
         self._pending = None
 
     # -- eylem ---------------------------------------------------------
