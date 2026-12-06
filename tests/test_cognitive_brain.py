@@ -58,6 +58,21 @@ class CognitiveBrainTests(unittest.TestCase):
             self.assertAlmostEqual(restored.weights["eat"]["hunger"], learned)
             self.assertGreater(len(restored.long_term), 0)
 
+    def test_sensory_stimulus_persists_into_decision_cycle(self):
+        self.brain.stimulate("sound", .7)
+        self.brain.decide(self.obs)
+        self.assertGreaterEqual(self.brain.regions["auditory_cortex"], .69)
+        self.brain.decide(self.obs)
+        self.assertGreater(self.brain.regions["auditory_cortex"], .45)
+
+    def test_sensory_buffer_decays_after_stimulus(self):
+        self.brain.stimulate("touch", .8)
+        self.brain.decide(self.obs)
+        first = self.brain.regions["somatosensory_cortex"]
+        self.brain.decide(self.obs)
+        self.brain.decide(self.obs)
+        self.assertLess(self.brain.regions["somatosensory_cortex"], first)
+
     def test_homeostasis_is_bounded(self):
         self.brain.update_homeostasis(100000)
         self.assertTrue(all(0 <= v <= 1 for v in self.brain.state.as_dict().values()))
