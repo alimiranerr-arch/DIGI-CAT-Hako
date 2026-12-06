@@ -60,3 +60,11 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 - `consolidateSleep()` kayıtları sınırlar ve alışkanlıkları hafifçe dengeler. Öğrenilen ağırlıklar, anılar ve alışkanlıklar mevcut tarayıcı depolama kaydına yazılır.
 - `snapshot().memory` olay sayısını, alışkanlık düzeylerini, son hatırlamayı ve olumlu/olumsuz anı sayılarını sunar.
 - Bu, sınırlı ve açıklanabilir bir yazılım hafızasıdır; kedinin gerçek hipokampusunun veya biyolojik öğrenmesinin birebir modeli değildir.
+
+## Part 6 — Duygular ve ihtiyaçlar
+
+- `original/cat-emotion-needs-system.js` korku, stres, merak, güvenlik, rahatlık ve engellenme düzeyleri için yumuşak geçişli bir durum modeli ekler.
+- Açlık, susuzluk, enerji, oyun ihtiyacı ve sosyal ihtiyaç da aynı durum çıktısında izlenir; açlık/enerji mevcut oyun durumundan, susuzluk ise mevcut iç homeostaz sayaçlarından beslenir.
+- Tehdit, güvenli çevre, yenilik ve engellenmiş hedef gibi çevre ipuçları `near` girdisinden alınabilir. Sağlanmayan ipuçları güvenli varsayılanlarla çalışır.
+- Bu sinyaller karar özelliklerine eklenir; `snapshot().emotions` güncel durumu dışarı verir.
+- Bunlar oyunun davranışını yönlendiren sayısal vekil değişkenlerdir. Kedinin öznel duygular yaşadığını veya biyolojik hormon/duygu süreçlerinin birebir modellendiğini göstermez.
