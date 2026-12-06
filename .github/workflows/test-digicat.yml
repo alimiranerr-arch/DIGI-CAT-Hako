@@ -30,6 +30,7 @@ jobs:
         run: |
           node --experimental-default-type=module --test brain/original/cognitive-brain.test.js
           node --input-type=module --check < brain/original/cognitive-brain.js
+          node --input-type=module --check < brain/original/cat-biophysical-neurons.js
           node --input-type=module --check < brain/advanced/cognitive-brain.js
           node --input-type=module --check < site/three-lab.js
           node --input-type=module --check < site/etap1-systems.js
