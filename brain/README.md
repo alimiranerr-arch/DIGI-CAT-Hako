@@ -197,3 +197,13 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 - `CognitiveCatBrain.step(dt,state,near,stimuli)` mevcut API'si korunur; karar popülasyonlarının sürüş sinyalleri yeni nöron ağına verilir. Eski 24 hücrelik grup görünümü geriye dönük uyumluluk için tutulur.
 - `snapshot().neuronalDynamics` nöron sayısını, bağlantı sayısını, grup voltajlarını, spike sayılarını, ortalama ateşleme oranlarını ve ortalama sinaps ağırlığını sunar.
 - Bilimsel sınır: Bu model tam Hodgkin–Huxley iyon kanal modeli, morfolojik olarak rekonstrükte edilmiş tekil kedi nöronları, gerçek hücre sayısında simülasyon veya gerçek kedi connectome'u değildir. Kompakt, çok bölmeli ve iletkenlik tabanlı bir davranışsal ağ yaklaşımıdır.
+
+
+## Part 2 — Aşama 2: İyon kanalları, akson iletimi ve nörotransmitter döngüsü
+
+- `original/cat-biophysical-neurons.js` hücrelere voltaja bağlı sodyum aktivasyonu (`m`), sodyum inaktivasyonu (`h`) ve potasyum aktivasyonu (`n`) kapı değişkenleri ekler. Bunlar Hodgkin–Huxley yaklaşımından esinlenen indirgenmiş kapı dinamikleridir.
+- Hücre popülasyonunda piramidal-benzeri uyarıcı, hızlı baskılayıcı interneuron-benzeri, duyusal relay-benzeri ve projeksiyon/motor-benzeri hesaplamalı hücre tipleri ayrılır. Bu etiketler gerçek histolojik hücre rekonstrüksiyonu anlamına gelmez.
+- Akson bağlantılarında miyelinli ve miyelinsiz iletim için farklı gecikmeler kullanılır; sinaptik olaylar gecikme kuyruğunda taşınır.
+- Uyarıcı bağlantılarda glutamat/AMPA-benzeri, baskılayıcı bağlantılarda GABA/GABA-A-benzeri iletim tanımlanır. Vezikül havuzu, olasılıksal olmayan sabit salım vekili, sinaptik aralıkta nörotransmitter birikimi, temizlenme/geri alım ve havuz yenilenmesi izlenir.
+- `snapshot().neuronalDynamics` artık hücre tipi adetlerini, Na/K kapılarını, miyelinli akson sayısını, kuyruktaki sinaptik olayları, salınan/temizlenen nörotransmitter miktarlarını ve vezikül havuzunu raporlar.
+- Bilimsel sınır: Bu model tam Hodgkin–Huxley denklemlerinin kalibre edilmiş çözümü, gerçek kediden ölçülmüş kanal kinetikleri, gerçek nörotransmitter konsantrasyonları veya akson çapı/segment uzunluğu anatomisi değildir. Sayısal parametreler kararlı ve hızlı bir davranış simülasyonu için temsili seçilmiştir.
