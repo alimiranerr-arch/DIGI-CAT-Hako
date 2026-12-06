@@ -51,6 +51,20 @@ box(house,"countertop",[4.7,1.14,-5.4],[6.48,.09,.88],M.lightWood);
 for(let x=2.1;x<=7.3;x+=1.3)box(house,"cabinet door",[x,.52,-4.96],[1.18,.8,.06],M.wood);
 box(house,"fridge",[7.9,1.3,-3.3],[1.2,2.6,1.3],M.metal);
 const bowl=group(house,"Food bowl",[6.7,.07,-2.7]);const bowlMesh=new THREE.Mesh(new THREE.CylinderGeometry(.38,.48,.18,32,1,true),M.metal);bowlMesh.position.y=.13;bowl.add(bowlMesh);const kibble=sphere(bowl,"food",[0,.16,0],[.28,.05,.28],M.food);
+// Ev detaylari: pencere dogramalari, cam, mutfak evyesi ve ocak.
+const windowGlass=new THREE.MeshPhysicalMaterial({color:0x9bd5e8,transparent:true,opacity:.28,roughness:.12,metalness:.08});
+function addWindow(x,y,z,w,h,rotation=0){const frame=group(house,"Window frame",[x,y,z]);frame.rotation.y=rotation;box(frame,"window glass",[0,0,0],[w,h,.045],windowGlass,false);for(const xx of [-w/2,w/2])box(frame,"window vertical trim",[xx,0,.045],[.09,h+.12,.12],M.cream);for(const yy of [-h/2,h/2])box(frame,"window horizontal trim",[0,yy,.045],[w+.12,.09,.12],M.cream);box(frame,"window crossbar",[0,0,.08],[.045,h,.06],M.cream,false);}
+addWindow(-3.8,2.15,-6.82,2.5,1.35);addWindow(8.82,2.15,.1,2.4,1.35,Math.PI/2);
+// Sink and faucet on the kitchen counter
+box(house,"kitchen sink basin",[3.25,1.205,-5.38],[1.05,.045,.48],M.metal,false);
+box(house,"sink inner",[3.25,1.23,-5.38],[.78,.025,.32],mat(0x344e57,.25,.25),false);
+const tap= new THREE.Mesh(new THREE.TorusGeometry(.18,.035,8,20,Math.PI),M.metal);tap.position.set(3.25,1.48,-5.72);tap.rotation.z=Math.PI;house.add(tap);
+box(house,"stove top",[5.65,1.22,-5.38],[1.15,.07,.7],mat(0x303b40,.28,.35));
+for(const x of [5.32,5.92])for(const z of [-5.58,-5.18]){const burner=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.035,24),M.dark);burner.position.set(x,1.27,z);house.add(burner);}
+for(const x of [2.2,3.5,4.8,6.1,7.4]){const handle=box(house,"cabinet handle",[x,.55,-4.91],[.34,.045,.045],M.metal);}
+// Baseboards and ceiling trim make room edges read more like a finished interior.
+for(const z of [-6.84,6.84])box(house,"baseboard",[0,.13,z],[17.7,.22,.08],M.cream,false);
+for(const x of [-8.84,8.84])box(house,"baseboard",[x,.13,0],[.08,.22,13.7],M.cream,false);
 // Bedroom
 const bed=group(house,"Cat bed",[5.1,.0,4.9]);box(bed,"bed base",[0,.22,0],[3.5,.45,2.5],M.wood);box(bed,"mattress",[0,.53,0],[3.35,.24,2.35],M.linen);box(bed,"pillow",[0,.72,-.83],[1.1,.18,.62],M.cream);
 for(const x of [-1.4,1.4])box(bed,"bed leg",[x,.11,0],[.15,.22,.15],M.wood);
