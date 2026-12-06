@@ -98,6 +98,11 @@ class CognitiveBrain:
         self.short_term: list[dict[str, Any]] = []
         self.long_term: list[dict[str, Any]] = []
         self.last_features: dict[str, float] = {}
+        # Keep the feature trace belonging to the action episode that is
+        # currently running. Simulation closes an old episode immediately
+        # after asking for the next action, so retain the old trace by action.
+        self.active_trace: tuple[str, dict[str, float]] | None = None
+        self.pending_traces: dict[str, dict[str, float]] = {}
         self.last_spikes: dict[str, int] = {}
         self.last_action: Intent | None = None
         self.last_reward = 0.0
@@ -198,6 +203,12 @@ class CognitiveBrain:
         self.last_spikes = {a.value: n for a, n in spikes.items()}
         # Basal ganglia competition: spike activity with utility tie-break.
         chosen = max(self.ACTIONS, key=lambda a: (spikes[a], currents[a]))
+        # Preserve the previous action's sensory context before replacing it.
+        # The simulation may close that previous episode just after this call.
+        if self.active_trace is not None:
+            old_action, old_features = self.active_trace
+            self.pending_traces[old_action] = dict(old_features)
+        self.active_trace = (chosen.value, dict(f))
         self.last_action = chosen
         self.regions["basal_ganglia"] = min(1.0, spikes[chosen] / max(1, len(self.populations[chosen]) * 5))
         self.regions["motor_cortex"] = min(1.0, currents[chosen] / 2.5)
@@ -213,7 +224,9 @@ class CognitiveBrain:
             return
         reward = max(-1.0, min(1.0, float(experience.reward)))
         self.last_reward = reward
-        features = self.last_features or {}
+        # Prefer the trace captured when this action episode was active.
+        # Falling back to last_features keeps the standalone learn() API useful.
+        features = self.pending_traces.pop(action, None) or self.last_features or {}
         for name, value in features.items():
             old = self.weights[action].get(name, 0.0)
             delta = self.learning_rate * reward * value
