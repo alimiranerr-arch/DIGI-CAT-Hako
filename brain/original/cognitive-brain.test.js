@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { CognitiveCatBrain } from "./cognitive-brain.js";
 import { CatSynapseNetwork } from "./cat-synapse-network.js";
-import { CatBiophysicalNeuronNetwork } from "./cat-biophysical-neurons.js";
+import { CatBiophysicalNeuronNetwork, nmdaVoltageBlock, applySynapticPlasticity } from "./cat-biophysical-neurons.js";
 import { CatSensorySystem } from "./cat-sensory-system.js";
 import { CatMemorySystem } from "./cat-memory-system.js";
 import { CatEmotionNeedsSystem } from "./cat-emotion-needs-system.js";
@@ -530,4 +530,58 @@ test("delayed synaptic events remain bounded and synaptic weights stay stable",(
   assert.ok(n.snapshot().synapticTransmission.queuedEvents<5000);
   for(const syn of n.synapses)assert.ok(Number.isFinite(syn.weight)&&syn.weight>=0&&syn.weight<=.4);
   assert.ok(Number.isFinite(n.snapshot().meanSynapticWeight));
+});
+
+
+test("AMPA NMDA and GABA receptor proxies expose distinct kinetics",()=>{
+  const n=new CatBiophysicalNeuronNetwork();
+  for(let i=0;i<240;i++)n.step(.01,{eat:1,play:.9,rest:.7,explore:.8},0);
+  assert.ok(n.synapses.some(s=>s.receptor==="AMPA_NMDA"));
+  assert.ok(n.synapses.some(s=>s.receptor==="GABA_A"));
+  assert.ok(n.synapses.every(s=>Object.values(s.receptorState).every(Number.isFinite)));
+  assert.ok(nmdaVoltageBlock(-30)>nmdaVoltageBlock(-80));
+  assert.ok(nmdaVoltageBlock(-30)<=1&&nmdaVoltageBlock(-80)>0);
+});
+
+test("STDP supports both potentiation and depression by spike order",()=>{
+  const make=()=>({weight:.2,preTrace:0,postTrace:0,calciumTrace:0,eligibility:0});
+  const ltp=make();
+  applySynapticPlasticity(ltp,{preSpike:true,dt:.01});
+  applySynapticPlasticity(ltp,{postSpike:true,dt:.01});
+  assert.ok(ltp.weight>.2);
+  const ltd=make();
+  applySynapticPlasticity(ltd,{postSpike:true,dt:.01});
+  applySynapticPlasticity(ltd,{preSpike:true,dt:.01});
+  assert.ok(ltd.weight<.2);
+});
+
+test("reward-gated plasticity and receptor traces remain bounded and finite",()=>{
+  const n=new CatBiophysicalNeuronNetwork();
+  for(let i=0;i<600;i++)n.step(.01,{eat:.95,play:.8,rest:.6,explore:.9},i%2?1:-.4);
+  for(const syn of n.synapses){
+    assert.ok(Number.isFinite(syn.weight)&&syn.weight>=0&&syn.weight<=.4);
+    for(const value of [...Object.values(syn.receptorState),syn.preTrace,syn.postTrace,syn.calciumTrace,syn.eligibility,syn.vesiclePool])
+      assert.ok(Number.isFinite(value)&&value>=0);
+  }
+  const tx=n.snapshot().synapticTransmission;
+  assert.ok(tx.meanCalciumTrace>=0&&tx.meanEligibility>=0);
+});
+
+test("short-term vesicle depletion recovers after stimulation stops",()=>{
+  const n=new CatBiophysicalNeuronNetwork();
+  for(let i=0;i<160;i++)n.step(.01,{eat:1,play:1,rest:1,explore:1},0);
+  const depleted=Math.min(...n.synapses.map(s=>s.vesiclePool));
+  for(let i=0;i<500;i++)n.step(.01,{eat:0,play:0,rest:0,explore:0},0);
+  const recovered=n.synapses.reduce((sum,s)=>sum+s.vesiclePool,0)/n.synapses.length;
+  assert.ok(recovered>depleted);
+  assert.ok(recovered<=1);
+});
+
+test("legacy brain step API remains intact with receptor and plasticity layer",()=>{
+  const b=brain();
+  const action=b.step(.05,{hunger:65,energy:40,curiosity:70,stress:10},{food:.7,toy:.3,novelty:.5});
+  assert.ok(["eat","play","rest","explore"].includes(action));
+  const snap=b.snapshot();
+  assert.equal(snap.systems.neuronDynamics,true);
+  assert.ok(snap.neuronalDynamics.synapticTransmission.receptors.NMDA>0);
 });
