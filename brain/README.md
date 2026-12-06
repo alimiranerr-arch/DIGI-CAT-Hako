@@ -165,3 +165,14 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 - Kaynak etiket listesi: https://github.com/CerebralSystemsLab/CATLAS/blob/main/CATLAS.txt
 - Bu aşamada NIfTI ikili hacim dosyası DIGI-CAT deposuna kopyalanmadı ve tarayıcıda 3D yüzey/voxel olarak çizilmiyor. Gerçek koordinat ve yüzey üretimi için NIfTI başlığı, voxel matrisi, affine dönüşümü ve etiket hacminin ayrıca okunması gerekir.
 - Kaynak: Stolzberg et al. (2017), *Journal of Comparative Neurology*, DOI: 10.1002/cne.24271. BrainGlobe dağıtımı `csl_cat_500um` atlasını 500 µm çözünürlükte sunar; anotasyonlar korteksle sınırlıdır.
+
+
+## Part 1 — Aşama 3: Tarayıcıda CATLAS NIfTI 3D voxel görünümü
+
+- `site/cat-atlas-viewer.js`, NIfTI-1/2 dosyalarını okuyabilen MIT lisanslı `nifti-reader-js` paketini import map üzerinden yükler.
+- Kullanıcı düğmeye bastığında özgün `CerebralSystemsLab/CATLAS` deposundaki `CATLAS.nii` dosyası tarayıcıya indirilir; başlık ve voxel verisi okunur, etiketli voxel örnekleri Three.js `Points` geometrisi olarak çizilir.
+- Büyük hacimlerde nokta sayısı sınırlanır; örnekleme adımı hacim boyutuna göre artırılır. Etiket seçimi diğer bölgeleri soluklaştırır.
+- Kaynak veri: https://github.com/CerebralSystemsLab/CATLAS/blob/main/CATLAS.nii
+- Okuyucu: https://github.com/rii-mango/NIFTI-Reader-JS (MIT; NIfTI-1/2, .nii ve .nii.gz)
+- Önemli sınır: bu ilk görselleştirme voxel eksenlerini merkezleyip `pixDims` ile ölçekler. qform/sform affine dönüşümü, anatomik RAS/LPS yönelimi, gerçek yüzey çıkarımı ve atlasın 3D mesh segmentasyonu henüz uygulanmamıştır. Bu yüzden görünüm anatomik yönelim doğrulanmış cerrahi/klinik model değildir.
+- NIfTI dosyası bu commit'te Git deposuna kopyalanmaz; kullanıcı isterse tarayıcı üzerinden özgün kaynaktan indirir.
