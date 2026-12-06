@@ -16,6 +16,11 @@ export class CognitiveCatBrain {
     this.weights={eat:{hunger:1.25,food:.9},play:{curiosity:.65,lowEnergy:-.45,toy:1.1},
       rest:{lowEnergy:1.2,stress:.35,rest:.8},explore:{curiosity:.7,novelty:.55}};
     this.values={eat:0,play:0,rest:0,explore:0};
+    // Compatibility layer for the 3D lab: compact, deterministic neuron groups.
+    this.populations=Object.fromEntries(ACTIONS.map(a=>[a,Array.from({length:24},(_,i)=>({v:0,refrac:0,spikes:0,phase:i*.19}))]));
+    this.activity={eat:0,play:0,rest:0,explore:0};
+    this.rates={eat:0,play:0,rest:0,explore:0};
+    this.spikes={eat:0,play:0,rest:0,explore:0};
     this.regions=Object.fromEntries(Object.keys(REGION_LABELS).map(k=>[k,0]));
     this.lastAction="explore";this.lastReward=0;this.lastPredictionError=0;
     this.lastFeatures={};this.featuresByAction={};this.memories=[];this.stimuli={visual:0,sound:0,touch:0,smell:0};
@@ -53,6 +58,19 @@ export class CognitiveCatBrain {
       scores[a]=association+this.values[a]*.15;
     }
     const best=ACTIONS.reduce((a,b)=>scores[b]>scores[a]?b:a,"explore");
+    // Turn action scores into bounded population activity and update simple leaky cells.
+    for(const a of ACTIONS){
+      const activity=clamp((scores[a]+.25)/2.25);
+      this.activity[a]=activity;
+      let fired=0;
+      for(const cell of this.populations[a]){
+        cell.refrac=Math.max(0,cell.refrac-delta);
+        cell.v=clamp(cell.v*.82+activity*.32,0,1.5);
+        if(cell.v>=.72&&cell.refrac===0){cell.spikes++;cell.v=0;cell.refrac=.035;fired++;}
+      }
+      this.spikes[a]=fired;
+      this.rates[a]=delta>0?fired/(this.populations[a].length*delta):0;
+    }
     this.lastAction=best;this.featuresByAction[best]={...f};this.regions.basal_ganglia=clamp(scores[best]/2);
     this.regions.motor_cortex=this.regions.basal_ganglia;this.regions.brainstem=Math.max(f.stress,f.lowEnergy*.2);
     this.regions.sleep_system=f.sleepPressure;
@@ -75,8 +93,8 @@ export class CognitiveCatBrain {
     if(Object.prototype.hasOwnProperty.call(this.stimuli,kind))this.stimuli[kind]=clamp(this.stimuli[kind]+intensity);
   }
   consolidateSleep(){this.memories=this.memories.slice(-80);return this.memories.length;}
-  snapshot(){return {regions:{...this.regions},activity:{eat:0,play:0,rest:0,explore:0},
-    rates:{eat:0,play:0,rest:0,explore:0},spikes:{eat:0,play:0,rest:0,explore:0},
+  snapshot(){return {regions:{...this.regions},activity:{...this.activity},
+    rates:{...this.rates},spikes:{...this.spikes},
     memories:this.memories.length,traces:this.memories.length,replayed:0,action:this.lastAction,
     reward:this.lastReward,predictionError:this.lastPredictionError,personality:{},habits:0,
     positiveMemories:0,negativeMemories:0};}
