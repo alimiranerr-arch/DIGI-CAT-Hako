@@ -193,5 +193,6 @@ function updateCamera(moving){
 }
 function resize(){const w=$("viewport").clientWidth,h=$("viewport").clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
 new ResizeObserver(resize).observe($("viewport"));resize();
-function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;if(!paused){update(dt);}else if(cameraMode==="free")orbit.update();renderer.render(scene,camera);}
+window.DIGICAT={scene,catRoot,body,loader,camera,onFrame:null};
+function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;if(!paused){update(dt);if(window.DIGICAT?.onFrame)window.DIGICAT.onFrame(dt);}else if(cameraMode==="free")orbit.update();renderer.render(scene,camera);}
 $("liveText").textContent="3D simülasyon çalışıyor";requestAnimationFrame(tick);
