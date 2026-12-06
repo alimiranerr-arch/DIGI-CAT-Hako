@@ -612,5 +612,5 @@ test("integrated brain forwards filtered sensory activity into the neuron networ
   b.step(.08,{hunger:30,energy:70,curiosity:60,stress:5},{food:.2,toy:.1,novelty:.2},{visual:1,sound:1,touch:.8,smell:.6,balance:.5});
   const snap=b.snapshot();
   assert.ok(snap.neuronalDynamics.pathways.length===12);
-  assert.ok(snap.sensory.visual>0||snap.sensory.auditory>0);
+  assert.ok(snap.sensory.channels.visual>0||snap.sensory.channels.auditory>0);
 });
