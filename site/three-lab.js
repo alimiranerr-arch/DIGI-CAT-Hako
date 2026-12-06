@@ -118,7 +118,7 @@ function loadOwner(key){
    $("assetList").children[1].innerHTML='<i class="done"></i>'+(key==="a"?"Erkek":"Kadın")+' karakter yüklendi · '+(g.animations?.length?g.animations.length+" hazır animasyon":"prosedürel bekleme/yürüme hareketi");
  },undefined,()=>{$("assetList").children[1].innerHTML='<i class="pending"></i>Seçilen karakter modeli yüklenemedi';});
 }
-$("ownerModel").addEventListener("change",e=>loadOwner(e.target.value));
+$("ownerModel").addEventListener("change",e=>loadOwner(e.target.value));\n// Sahip ilk açılışta da sahnede hazır bulunsun.\n$("ownerModel").value="a";loadOwner("a");
 
 // Camera modes
 let cameraMode="free", yaw=0, pitch=-.08, dragging=false, lastX=0,lastY=0;
@@ -178,12 +178,25 @@ window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener("keydown",e=>{if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(e.key.toLowerCase()))brainStimuli.sound=.28;});
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 renderer.domElement.addEventListener("pointerup",e=>{if(cameraMode!=="free"||dragging||mode!=="manual")return;const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const p=new THREE.Vector3();if(raycaster.ray.intersectPlane(floorPlane,p)){targetPos.set(clamp(p.x,-8,8),0,clamp(p.z,-6,6));$("target").textContent="Seçilen zemin noktası";}});
-function moveKeys(dt){if(!keys.size)return;let f=0,s=0;if(keys.has("w")||keys.has("arrowup"))f-=1;if(keys.has("s")||keys.has("arrowdown"))f+=1;if(keys.has("a")||keys.has("arrowleft"))s-=1;if(keys.has("d")||keys.has("arrowright"))s+=1;const v=new THREE.Vector3(s,0,f);if(v.lengthSq()){v.normalize().multiplyScalar(dt*3.3);if(cameraMode==="cat"||cameraMode==="owner"){const rot=new THREE.Matrix4().makeRotationY(yaw);v.applyMatrix4(rot);}catRoot.position.add(v);catRoot.position.x=clamp(catRoot.position.x,-8,8);catRoot.position.z=clamp(catRoot.position.z,-6,6);catRoot.rotation.y=Math.atan2(v.x,v.z)+Math.PI;}}
+// Basit fizik çarpışmaları: kedinin mobilyaların ve dış duvarların içinden geçmesini engeller.
+const solidRects=[
+ {x1:-6.8,x2:-3.2,z1:-2.0,z2:-.15}, // kanepe
+ {x1:-6.15,x2:-3.45,z1:1.25,z2:2.75}, // sehpa
+ {x1:-8.35,x2:-7.65,z1:-6.25,z2:-3.55}, // kitaplık
+ {x1:1.35,x2:8.05,z1:-6.05,z2:-4.72}, // mutfak tezgahi
+ {x1:7.15,x2:8.65,z1:-4.15,z2:-2.45}, // buzdolabi
+ {x1:3.25,x2:6.95,z1:3.55,z2:6.25}, // yatak
+ {x1:7.05,x2:8.15,z1:3.35,z2:4.45}, // komodin
+ {x1:-8.0,x2:-7.25,z1:4.25,z2:5.4} // salon bitkisi
+];
+function canOccupy(x,z){const r=.34;if(x < -8.35+r || x > 8.35-r || z < -6.35+r || z > 6.35-r)return false;return !solidRects.some(o=>x+r>o.x1&&x-r<o.x2&&z+r>o.z1&&z-r<o.z2);}
+function moveCat(dx,dz){const x=catRoot.position.x,z=catRoot.position.z;let moved=false;if(canOccupy(x+dx,z)){catRoot.position.x=x+dx;moved ||= Math.abs(dx)>0;}if(canOccupy(catRoot.position.x,z+dz)){catRoot.position.z=z+dz;moved ||= Math.abs(dz)>0;}return moved;}
+function moveKeys(dt){if(!keys.size)return;let f=0,s=0;if(keys.has("w")||keys.has("arrowup"))f-=1;if(keys.has("s")||keys.has("arrowdown"))f+=1;if(keys.has("a")||keys.has("arrowleft"))s-=1;if(keys.has("d")||keys.has("arrowright"))s+=1;const v=new THREE.Vector3(s,0,f);if(v.lengthSq()){v.normalize().multiplyScalar(dt*3.3);if(cameraMode==="cat"||cameraMode==="owner"){const rot=new THREE.Matrix4().makeRotationY(yaw);v.applyMatrix4(rot);}if(moveCat(v.x,v.z))catRoot.rotation.y=Math.atan2(v.x,v.z)+Math.PI;}}
 function update(dt){
  sim+=dt;let moving=false;
  const neuralPick=neural(dt);
- if(mode==="manual"){moveKeys(dt);if(targetPos){const d=new THREE.Vector3(targetPos.x-catRoot.position.x,0,targetPos.z-catRoot.position.z);if(d.length()<.12){targetPos=null;}else{d.normalize();catRoot.position.addScaledVector(d,dt*2.4);catRoot.rotation.y=Math.atan2(d.x,d.z)+Math.PI;moving=true;}}}
- else if(targetPos){const d=new THREE.Vector3(targetPos.x-catRoot.position.x,0,targetPos.z-catRoot.position.z);if(d.length()<.15){targetPos=null;}else{d.normalize();catRoot.position.addScaledVector(d,dt*1.8);catRoot.rotation.y=Math.atan2(d.x,d.z)+Math.PI;moving=true;}}
+ if(mode==="manual"){moveKeys(dt);if(targetPos){const d=new THREE.Vector3(targetPos.x-catRoot.position.x,0,targetPos.z-catRoot.position.z);if(d.length()<.12){targetPos=null;}else{d.normalize();moving=moveCat(d.x*dt*2.4,d.z*dt*2.4);catRoot.rotation.y=Math.atan2(d.x,d.z)+Math.PI;if(!moving)targetPos=null;}}}
+ else if(targetPos){const d=new THREE.Vector3(targetPos.x-catRoot.position.x,0,targetPos.z-catRoot.position.z);if(d.length()<.15){targetPos=null;}else{d.normalize();moving=moveCat(d.x*dt*1.8,d.z*dt*1.8);catRoot.rotation.y=Math.atan2(d.x,d.z)+Math.PI;if(!moving)targetPos=null;}}
  else if(mode==="auto"&&sim>2.5){action=neuralPick;goal(neuralPick);sim=0;}
  if(!paused){
   if(Math.floor(sim*2)!==Math.floor((sim-dt)*2)){state.hunger=clamp(state.hunger+.34);if(moving)state.energy=clamp(state.energy-.12);}
