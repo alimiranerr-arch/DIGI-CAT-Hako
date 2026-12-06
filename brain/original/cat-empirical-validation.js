@@ -70,3 +70,36 @@ export const CAT_OBSERVATION_DATASET_SCHEMA=Object.freeze({
   ranges:{hunger_energy_curiosity_stress:"0..100",near_and_stimuli:"0..1"},
   note:"Only independently annotated real observations belong in a research dataset. Keep source, license, observer and annotation protocol."
 });
+
+const CRCD_ACTION_MAP=Object.freeze({
+  "Eating":"eat",
+  "Object play":"play",
+  "Locomotor play":"play",
+  "Resting (lying down/loaf)":"rest",
+  "Resting (sitting)":"rest",
+  "Exploring the area or objects":"explore"
+});
+export function adaptCrCdActionAnnotation(annotation,featuresByClip={}){
+  if(!annotation||typeof annotation!=="object"||typeof annotation.video_filename!=="string"||!annotation.objects||typeof annotation.objects!=="object")
+    throw new TypeError("CRCD action annotation must contain video_filename and objects");
+  const records=[],excluded=[];
+  for(const [objectId,item] of Object.entries(annotation.objects)){
+    const mapped=CRCD_ACTION_MAP[item?.action];
+    if(!mapped){excluded.push({objectId,action:item?.action||"unknown",reason:"No defensible mapping to the four DIGI-CAT action classes"});continue;}
+    const features=featuresByClip[annotation.video_filename+"#"+objectId];
+    if(!features){excluded.push({objectId,action:item.action,reason:"Observed label exists, but model input features were not supplied"});continue;}
+    records.push({
+      id:annotation.video_filename+"#"+objectId,
+      observedAction:mapped,
+      sourceAction:item.action,
+      videoFilename:annotation.video_filename,
+      catIdentity:item.cat_identity||null,
+      actionStartFrame:item.action_start_frame??null,
+      actionEndFrame:item.action_end_frame??null,
+      state:{...features.state},
+      near:{...features.near},
+      stimuli:{...features.stimuli}
+    });
+  }
+  return {records,excluded,source:"Cat Royale Comprehensive Dataset (CRCD), CRCD-act",license:"CC BY-NC-ND 4.0",note:"This adapter maps a limited subset of expert labels. It does not extract state/sensory features from video; those must be independently measured or annotated."};
+}
