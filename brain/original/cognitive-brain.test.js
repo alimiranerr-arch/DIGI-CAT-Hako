@@ -262,7 +262,7 @@ test("integrated cognition is exposed and receives live decision context",()=>{
 
 test("world learning tracks hidden objects, associations, senses and personality",()=>{
   const world=new CatWorldLearningSystems();
-  world.update({objectId:"toy",objectVisible:1,objectDistance:.2,action:"play",outcome:"reward",similarTaskSuccess:.8,mapCue:.9,x:2,z:3,targetVelocity:.7,socialResponse:.8,senses:{visual:.9,auditory:.6,smell:.3},uncertainty:.1,habitUse:.8,reward:1,novelty:.9,threat:.1,play:.9},.5);
+  for(let i=0;i<3;i++)world.update({objectId:"toy",objectVisible:1,objectDistance:.2,action:"play",outcome:"reward",similarTaskSuccess:.8,mapCue:.9,x:2,z:3,targetVelocity:.7,socialResponse:.8,senses:{visual:.9,auditory:.6,smell:.3},uncertainty:.1,habitUse:.8,reward:1,novelty:.9,threat:.1,play:.9},.5);
   const hidden=world.update({objectId:"toy",objectVisible:0,objectDistance:1,action:"play",outcome:"reward",mapCue:.9,senses:{visual:0,auditory:.4},uncertainty:.2,novelty:.8,threat:.1,play:.9},.5);
   assert.ok(hidden.objectPermanence>0);
   assert.ok(hidden.causeEffectLearning>0);
