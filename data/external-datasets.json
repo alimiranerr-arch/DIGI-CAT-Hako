@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "1.0",
+  "project": "DIGI-CAT",
+  "policy": {
+    "downloadByDefault": false,
+    "redistributeSourceFiles": false,
+    "requireSourceCitation": true,
+    "requireLicenseReviewBeforeUse": true,
+    "neverInferInternalStateFromBehaviorAlone": true
+  },
+  "datasets": [
+    {
+      "id": "crcd",
+      "title": "Cat Royale Comprehensive Dataset",
+      "url": "https://zenodo.org/records/24133446",
+      "doi": "10.5281/zenodo.24133446",
+      "version": "1.1",
+      "published": "2026-11-11",
+      "species": "Felis catus",
+      "content": ["multi-view video", "CRCD-seg masks", "CRCD-pos 18-keypoint poses", "CRCD-act temporal action labels", "CRCD-cap expert captions"],
+      "reportedScale": {"videoHours": "500+", "poseImages": "5000+", "segmentationMasks": "20000+", "actionClips": "800+", "captionClips": "800+"},
+      "license": "CC BY-NC-ND 4.0",
+      "rightsHolder": "Blast Theory",
+      "useStatus": "REVIEW_REQUIRED",
+      "notes": [
+        "Do not redistribute source videos, annotations, or adapted derivatives without confirming rights and permission.",
+        "The public record does not mean every file is freely downloadable; check the current file access controls.",
+        "Prefer only the small subset needed; do not download the entire reported 61.7 GB archive.",
+        "Action labels are observations, not direct measurements of hunger, emotion, neural activity, or intent."
+      ]
+    },
+    {
+      "id": "catcam",
+      "title": "The World from a Cat's Perspective - CatCam Dataset",
+      "url": "https://zenodo.org/records/46481",
+      "doi": "10.5281/zenodo.46481",
+      "species": "Felis catus",
+      "content": ["cat-worn-camera natural-scene video frames"],
+      "reportedArchiveSize": "4.1 GB",
+      "license": "Academic use only (record description)",
+      "useStatus": "ACADEMIC_USE_ONLY_REVIEW_TERMS",
+      "notes": [
+        "The record describes the data as freely available for academic use only.",
+        "Cite Betsch et al. (2004) in publications using this dataset.",
+        "Do not assume commercial use or redistribution is permitted."
+      ]
+    },
+    {
+      "id": "domestic-cat-ethogram",
+      "title": "Ethogram of the Domestic Cat",
+      "url": "https://www.mdpi.com/2813-9372/1/3/21",
+      "supplementaryDataUrl": "https://zenodo.org/records/13942343",
+      "doi": "10.3390/pets1030021",
+      "species": "Felis catus",
+      "content": ["published behavior definitions", "behavior observation protocol and supplementary material"],
+      "license": "Article: CC BY 4.0; supplementary file terms must be checked on their own record",
+      "useStatus": "REFERENCE_USE_AFTER_ATTRIBUTION",
+      "notes": [
+        "Use as a vocabulary and annotation reference, not as a substitute for raw labeled video.",
+        "Keep the article citation and verify each supplementary file's rights before copying or redistributing it."
+      ]
+    },
+    {
+      "id": "feline-environmental-variables",
+      "title": "Feline Environmental Variables Data",
+      "url": "https://figshare.com/articles/dataset/Feline_environmental_variables_data/21118915",
+      "doi": "10.6084/m9.figshare.21118915",
+      "species": "Felis catus",
+      "content": ["research table of feline environmental and behavioral variables"],
+      "license": "CC BY 4.0 (catalogued rights)",
+      "useStatus": "ATTRIBUTION_REQUIRED",
+      "notes": [
+        "Tabular research data, not a video or connectome dataset.",
+        "Inspect columns, study population, and original paper before mapping variables into DIGI-CAT."
+      ]
+    }
+  ]
+}
