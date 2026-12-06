@@ -201,7 +201,7 @@ function setCamera(m){
 }
 document.querySelectorAll(".cam").forEach(b=>b.addEventListener("click",()=>setCamera(b.dataset.camera)));
 renderer.domElement.addEventListener("pointerdown",e=>{if(cameraMode!=="free"){dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);}});
-renderer.domElement.addEventListener("pointermove",e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.005;pitch=clamp(pitch+dy*.003,-.65,.55);});
+renderer.domElement.addEventListener("pointermove",e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.005;pitch=clamp(pitch-dy*.003,-.65,.55);});
 renderer.domElement.addEventListener("pointerup",()=>dragging=false);
 renderer.domElement.addEventListener("pointercancel",()=>dragging=false);
 
