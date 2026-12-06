@@ -34,7 +34,7 @@ Bağlantı ağı, yayınlanmış nörobilim bilgisinden esinlenen açıklanabili
 - Deneyim sonucundan gelen ödül ile modüle edilen sinaptik ağırlık güncellemesi.
 - Uyku sırasında kısa süreli izlerin tekrar oynatılması ve pekiştirilmesi.
 - Tarayıcı sürümünde ağırlık ve uzun süreli izler localStorage ile saklanır.
-- Python sürümünde MemoryStore deneyim kayıtlarını JSON olarak saklar; beyin ağırlıklarının ayrı dosyaya kalıcı kaydı henüz eklenmedi.
+- Python sürümünde MemoryStore deneyim kayıtlarını, CognitiveBrain ise öğrenilmiş ağırlık ve uzun süreli izleri sürümlü `digicat_brain_state.json` dosyasında saklar.
 
 ## Entegrasyon
 - Tarayıcıdaki 3D simülasyonun karar döngüsü yeni bilişsel modelden eylem seçer.
@@ -55,4 +55,4 @@ Bağlantı ağı, yayınlanmış nörobilim bilgisinden esinlenen açıklanabili
 3. Daha iyi epizodik ve mekânsal bellek.
 4. Uyku evreleri ve tekrar oynatma protokolü.
 5. Deney tasarımı, ölçülebilir başarı metrikleri ve karşılaştırmalı testler.
-6. Python beyin ağırlıklarının güvenli sürümlü kalıcı kaydı.
+6. Python beyin durumunun uzun süreli deneylerle kalibrasyonu ve sürüm geçiş testleri.
