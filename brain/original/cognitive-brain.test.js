@@ -11,6 +11,7 @@ import { CatHomeostasisSystem } from "./cat-homeostasis-system.js";
 import { CatInstinctSystems } from "./cat-instinct-systems.js";
 import { CatCognitionSystems } from "./cat-cognition-systems.js";
 import { CatWorldLearningSystems } from "./cat-world-learning-systems.js";
+import { CatLifeExperienceSystems } from "./cat-life-experience-systems.js";
 
 function brain(){
   globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
@@ -286,4 +287,95 @@ test("integrated brain exposes world learning and adaptive personality",()=>{
     assert.equal(snap.systems[key],true);
   assert.ok(snap.worldLearning&&snap.worldLearning.map);
   assert.ok(snap.personality&&typeof snap.personality.curiosity==="number");
+});
+
+
+test("life experience learns daily routine without counting every frame",()=>{
+  const life=new CatLifeExperienceSystems();
+  life.update({hour:7,routineEvent:"eat"},.1);
+  life.update({hour:7.1,routineEvent:"eat"},.1);
+  life.update({hour:8,routineEvent:"rest"},.1);
+  const snap=life.snapshot();
+  assert.equal(snap.routines.eat.count,1);
+  assert.equal(snap.routines.rest.count,1);
+  assert.equal(snap.dayPhase,"morning");
+  assert.ok(snap.timeAwareness>0);
+});
+
+test("dream simulation uses recent experience during sleep",()=>{
+  const life=new CatLifeExperienceSystems();
+  for(let i=0;i<14;i++)life.update({event:"event-"+i},.2);
+  for(let i=0;i<12;i++)life.update({sleeping:true,sleepDepth:1},.2);
+  const snap=life.snapshot();
+  assert.ok(snap.dreamActivity>.45);
+  assert.ok(snap.dreams.length>0);
+});
+
+test("object manipulation is debounced and learns success",()=>{
+  const life=new CatLifeExperienceSystems();
+  life.update({objectId:"ball",manipulation:true,manipulationSuccess:1},.1);
+  life.update({objectId:"ball",manipulation:true,manipulationSuccess:1},.1);
+  assert.equal(life.snapshot().interactions.ball.touches,1);
+  life.update({objectId:"ball",manipulation:false},.1);
+  life.update({objectId:"ball",manipulation:true,manipulationSuccess:1},.1);
+  assert.equal(life.snapshot().interactions.ball.touches,2);
+});
+
+test("person context and communication learn from social feedback",()=>{
+  const life=new CatLifeExperienceSystems();
+  life.update({personId:"owner",personPresent:true,personFamiliarity:.9,communicationResponse:.8},.2);
+  life.update({personId:"owner",personPresent:true,personFamiliarity:.9,communicationResponse:.8},.2);
+  const snap=life.snapshot();
+  assert.equal(snap.people.owner.encounters,1);
+  assert.ok(snap.personContext>0);
+  assert.ok(snap.communicationLoop>0);
+});
+
+test("stress recovery and exploration strategy respond to safe conditions",()=>{
+  const life=new CatLifeExperienceSystems();
+  const snap=life.update({safe:true,stress:.1,safeExploration:.9,uncertainty:.1},.5);
+  assert.ok(snap.stressRecovery>0);
+  assert.ok(snap.explorationStrategy>0);
+});
+
+test("behavior chains and development history stay bounded",()=>{
+  const life=new CatLifeExperienceSystems();
+  for(const action of ["look","approach","paw","chase","rest","look","approach","paw","chase"])
+    life.update({action,event:action+"-event"},.1);
+  const snap=life.snapshot();
+  assert.ok(snap.behaviorChain.length<=8);
+  assert.ok(snap.behaviorChaining>0);
+  assert.ok(snap.development>0);
+});
+
+test("life experience state exports and restores persistent learning",()=>{
+  const life=new CatLifeExperienceSystems();
+  life.update({hour:19,routineEvent:"play",event:"toy-play",personId:"owner",personPresent:true},.2);
+  const restored=new CatLifeExperienceSystems(life.exportState()).snapshot();
+  assert.equal(restored.hour,19);
+  assert.equal(restored.routines.play.count,1);
+  assert.equal(restored.recentHistory.length,1);
+  assert.equal(restored.people.owner.encounters,1);
+});
+
+test("integrated brain exposes life experience systems and persists them on reward",()=>{
+  let stored="";
+  globalThis.localStorage={getItem:()=>null,setItem:(key,value)=>{stored=value;}};
+  const b=new CognitiveCatBrain();
+  b.step(.05,{hunger:20,energy:25,curiosity:80,stress:15},{
+    hour:20,routineEvent:"rest",lifeEvent:"rest",sleeping:true,sleepDepth:.8,
+    objectId:"feather",manipulation:true,manipulationSuccess:.9,
+    ownerRecognized:.8,personId:"owner",personEvent:"owner-nearby",
+    communicationResponse:.8,safeExploration:.7,uncertainty:.2
+  },{visual:.5,sound:.5,touch:.5});
+  const snap=b.snapshot();
+  assert.equal(snap.systems.lifeExperience,true);
+  for(const key of ["dreamSimulation","timeAwareness","routineLearning","objectManipulation","communicationLoop","explorationStrategy","stressRecovery","personContext","behaviorChaining","developmentHistory"])
+    assert.equal(snap.systems[key],true);
+  assert.ok(snap.lifeExperience&&snap.lifeExperience.routines.rest);
+  assert.ok(snap.lifeExperience.interactionCount>0);
+  b.learn("rest",.5);
+  const saved=JSON.parse(stored);
+  assert.ok(saved.lifeExperience);
+  assert.equal(saved.lifeExperience.routines.rest.count,1);
 });
