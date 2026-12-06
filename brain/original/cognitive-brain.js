@@ -149,6 +149,6 @@ export class CognitiveCatBrain {
   snapshot(){return {regions:{...this.regions},neuronAtlas:this.neuronAtlas,cellAtlas:this.cellAtlas,regionAtlas:this.regionAtlas,synapses:this.synapseNetwork.snapshot(),sensory:this.sensorySystem.snapshot(),virtualNeuronCounts:{...this.virtualNeuronCounts},anatomicalPopulationUnits:Object.fromEntries(Object.entries(this.anatomicalPopulations).map(([k,v])=>[k,v.length])),activity:{...this.activity},
     rates:{...this.rates},spikes:{...this.spikes},
     memories:this.memories.length,traces:this.memories.length,replayed:0,memory:this.memorySystem.snapshot(),action:this.lastAction,
-    reward:this.lastReward,predictionError:this.lastPredictionError,personality:{},habits:0,
-    positiveMemories:0,negativeMemories:0};}
+    reward:this.lastReward,predictionError:this.lastPredictionError,personality:{},habits:{...this.memorySystem.habits},
+    positiveMemories:this.memorySystem.snapshot().positive,negativeMemories:this.memorySystem.snapshot().negative};}
 }
