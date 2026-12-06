@@ -262,10 +262,23 @@ rest:clamp((100-state.energy)*.74+state.stress*.25+near(goals.rest)*12)/100,
 explore:clamp(state.curiosity*.62+state.energy*.19-state.hunger*.17)/100
 }[k];}
 function neural(dt){
- const near={food:Math.max(0,1-catRoot.position.distanceTo(goals.eat)/5),toy:Math.max(0,1-catRoot.position.distanceTo(goals.play)/5),rest:Math.max(0,1-catRoot.position.distanceTo(goals.rest)/5),novelty:.16};
+ const toyDistance=catRoot.position.distanceTo(goals.play),foodDistance=catRoot.position.distanceTo(goals.eat);
+ const ownerDistance=ownerRoot?catRoot.position.distanceTo(ownerRoot.position):99;
+ const soundLevel=brainStimuli.sound||0;
+ const near={
+  food:Math.max(0,1-foodDistance/5),toy:Math.max(0,1-toyDistance/5),rest:Math.max(0,1-catRoot.position.distanceTo(goals.rest)/5),novelty:.16,
+  prey:Math.max(0,1-toyDistance/4),preyMoving:.55,stalk:toyDistance<3.5?Math.max(0,1-toyDistance/3.5):0,
+  chase:toyDistance<2.4?Math.max(0,1-toyDistance/2.4)*.65:0,pounce:toyDistance<1.1?.7:0,
+  proximity:Math.max(0,1-Math.min(toyDistance,foodDistance)/1.6),
+  soundDirection:soundLevel>.08?"front":"none",familiarSound:soundLevel>.08?.45:0,
+  ownerRecognized:ownerDistance<3?1-ownerDistance/3:0,socialBond:ownerDistance<2?.45:0,
+  groomingNeed:clamp(state.stress/100*.32),mapConfidence:.72,targetDistance:toyDistance/12,jumpReadiness:toyDistance<2?.5:0,routeMemory:.45,
+  territoryFamiliarity:.7,territoryIntrusion:0,pain:state.pain??0,threat:state.threat??0,
+  foodScent:Math.max(0,1-foodDistance/6),scentNovelty:.16
+ };
  const best=cognitiveBrain.step(dt,state,near,brainStimuli);
  brainStimuli={};
- const snap=cognitiveBrain.snapshot();
+ const snap=cognitiveBrain.snapshot();liveInstincts=snap.instincts;
  groups.forEach(k=>{
   activity[k]=snap.activity[k];freq[k]=snap.rates[k];spikes[k]=snap.spikes[k];
   const cells=cognitiveBrain.populations[k];
@@ -325,7 +338,10 @@ function update(dt){
   // Procedural animation layer for GLB files without a skeleton.
   const catSleeping=action==="REST"&&!moving&&catRoot.position.distanceTo(goals.rest)<1.3;
   const catEating=action==="EAT"&&!moving&&catRoot.position.distanceTo(goals.eat)<1.3;
-  const catPlaying=action==="PLAY";\n   const instincts=liveInstincts||{};\n   const hunting=instincts.hunting||{},soundCue=instincts.sound||{},danger=instincts.threatPain||{},grooming=instincts.grooming||{};\n   const stalking=hunting.phase==="stalk"||hunting.phase==="chase",pouncing=hunting.phase==="pounce";
+  const catPlaying=action==="PLAY";
+   const instincts=liveInstincts||{};
+   const hunting=instincts.hunting||{},soundCue=instincts.sound||{},danger=instincts.threatPain||{},grooming=instincts.grooming||{};
+   const stalking=hunting.phase==="stalk"||hunting.phase==="chase",pouncing=hunting.phase==="pounce";
   if(catBody.visible){
    const playfulHop=catPlaying?Math.max(0,Math.sin(sim*5.5))**5*.38:0;
    catBody.position.y=Math.sin(sim*(catSleeping?1.7:catPlaying?9:5))*(catSleeping?.008:catPlaying?.045:moving?.035:.018)+playfulHop+(pouncing?Math.max(0,Math.sin(sim*12))*.16:0);
@@ -336,7 +352,9 @@ function update(dt){
    const blink=Math.pow(Math.max(0,Math.cos(sim*.83+1.1)),42);
    catEyes.forEach(eye=>eye.scale.y=.066*(1-.92*blink));
    tailPivot.rotation.x=catSleeping?-.12:danger.avoidance>.55?.55:Math.sin(sim*(catPlaying||hunting.chase>.4?5:2.8))*(catPlaying?.7:hunting.chase>.4?.55:.35);
-   tailPivot.rotation.z=Math.sin(sim*(catPlaying?4:1.5))*(catPlaying?.35:.15)+(danger.avoidance||0)*.22;\n    catHead.rotation.x=(catSleeping?.08:0)+(stalking?.13:0)+(grooming.activity||0)*.16;catHead.rotation.y=soundCue.direction==="left"?-.22*soundCue.orienting:soundCue.direction==="right"?.22*soundCue.orienting:0;\n    earPivots.forEach(e=>{e.pivot.rotation.z=e.side*((soundCue.orienting||0)*.24+(danger.avoidance||0)*.12);});
+   tailPivot.rotation.z=Math.sin(sim*(catPlaying?4:1.5))*(catPlaying?.35:.15)+(danger.avoidance||0)*.22;
+    catHead.rotation.x=(catSleeping?.08:0)+(stalking?.13:0)+(grooming.activity||0)*.16;catHead.rotation.y=soundCue.direction==="left"?-.22*soundCue.orienting:soundCue.direction==="right"?.22*soundCue.orienting:0;
+    earPivots.forEach(e=>{e.pivot.rotation.z=e.side*((soundCue.orienting||0)*.24+(danger.avoidance||0)*.12);});
   }
   animateRig(catRig,sim,moving,catPlaying,liveInstincts);
   if(importedCat){
