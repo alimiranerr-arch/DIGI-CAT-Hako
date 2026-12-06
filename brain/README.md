@@ -348,3 +348,14 @@ The converter is offline and makes no network requests. It does not download or 
 - Large time gaps are not bridged. Only matching timestamps are compared; missing or occluded paw points are skipped.
 - Correlation of speed magnitudes is not a validated gait or neural-coordination measure. It does not reveal movement direction, prove alternating steps, or identify walking/running. Camera motion, perspective, tracking errors, and irregular sampling can distort results.
 - This is an explainable analysis tool, not a trained or empirically validated prediction system; it makes no inference about emotion, intention, pain, health, or neural activity.
+
+
+## Annotation-aware behavior event sequences
+
+- `tools/extract_behavior_sequences.py` builds a time-ordered event list for each tracked subject from normalized pose records.
+- If an input record includes an explicitly annotated `interaction_target: {"x": ..., "y": ...}`, decreasing body-to-target distance can produce an `approach_candidate`; a paw moving toward that target while extending from the shoulder can produce a `paw_reach_candidate`.
+- `contact_observed` is emitted only when the input explicitly contains `"contact_observed": true`. The tool never guesses contact from close coordinates.
+- After a reach or explicitly annotated contact, increasing body-to-target distance can produce a `withdrawal_candidate`.
+- Example: `python tools/extract_behavior_sequences.py digicat-pose-features.json --output digicat-behavior-sequences.json`. For frame-index-only inputs, supply the known source frame rate with `--fps 30`.
+- Subject tracks remain separate and gaps larger than the configured maximum are not bridged. Missing targets prevent target-relative approach/reach/withdrawal candidates.
+- These are descriptive 2D geometry candidates, not validated ethogram labels. Target annotations and tracking quality matter. Event order does not reveal motivation, emotion, intention, causation, or neural activity.
