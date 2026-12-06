@@ -423,7 +423,7 @@ function updateBrain(){
  const network=snap.networkIntegration||{};
  for(const [band,value] of Object.entries(network.bandPower||{})){const bar=document.getElementById("network-band-"+band);if(bar)bar.style.width=(Math.max(0,Math.min(1,value))*100)+"%";}
  const networkFocus=document.getElementById("networkFocus");if(networkFocus)networkFocus.textContent="Odak: "+(network.attention?.focus||"—")+" · "+Math.round((network.attention?.strength||0)*100)+"%";
- const networkFeedback=document.getElementById("networkFeedback");if(networkFeedback)networkFeedback.textContent="Uyum: "+Math.round((network.coherence?.global||0)*100)+"% · Motor-duyu döngüsü: "+Math.round((network.sensorimotor?.closedLoop||0)*100)+"% · Tahmin hatası: "+Math.round((network.prediction?.error||0)*100)+"%";
+ const networkFeedback=document.getElementById("networkFeedback");if(networkFeedback)networkFeedback.textContent="Ağ uyumu: "+Math.round((network.coherence?.global||0)*100)+"% · Faz kilidi: "+Math.round((network.coherence?.phaseLocking||0)*100)+"% · Baskın ritim göstergesi: "+(network.last?.dominantBand||"—")+" · Motor-duyu döngüsü: "+Math.round((network.sensorimotor?.closedLoop||0)*100)+"% · Tahmin hatası: "+Math.round((network.prediction?.error||0)*100)+"%";
  if(card&&!document.getElementById("worldLearningMap")){
   const panel=document.createElement("div");panel.className="region-panel";panel.innerHTML='<div class="region-head"><b>DÜNYA MODELİ VE ÖĞRENME</b><small id="worldEvents">Olay: —</small></div><div class="cognition-map" id="worldLearningMap"></div><div class="region-head" style="margin-top:12px"><b>KİŞİLİK PROFİLİ</b><small id="worldMapInfo">Harita: —</small></div><div class="cognition-map" id="personalityMap"></div>';
   card.appendChild(panel);
