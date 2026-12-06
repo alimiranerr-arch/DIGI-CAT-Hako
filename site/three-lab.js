@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { CognitiveCatBrain, REGION_LABELS } from "./cognitive-brain.js";
 
 const $=id=>document.getElementById(id), clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
 const body=document.body;
@@ -125,6 +126,8 @@ let state={hunger:48,energy:76,curiosity:62,stress:18},mode="auto",paused=false,
 const keys=new Set(),groups=["eat","play","rest","explore"],nCells=24;
 const neurons=Object.fromEntries(groups.map(k=>[k,Array.from({length:nCells},(_,i)=>({v:Math.random()*.4,refrac:0,spikes:0,phase:i*.19}))]));
 const activity={eat:0,play:0,rest:0,explore:0},freq={eat:0,play:0,rest:0,explore:0};
+const cognitiveBrain=new CognitiveCatBrain();\nwindow.DIGICAT=window.DIGICAT||{};window.DIGICAT.brain=cognitiveBrain;
+let brainStimuli={},lastRewardClock=0;
 let spikes={eat:0,play:0,rest:0,explore:0};
 const goals={eat:new THREE.Vector3(6.5,0,-2.7),play:new THREE.Vector3(-3,0,4),rest:new THREE.Vector3(5.1,0,4.9),explore:new THREE.Vector3(-.3,0,-.3)};
 function drive(k){const near=(p)=>Math.max(0,1-catRoot.position.distanceTo(p)/3);
@@ -135,12 +138,20 @@ rest:clamp((100-state.energy)*.74+state.stress*.25+near(goals.rest)*12)/100,
 explore:clamp(state.curiosity*.62+state.energy*.19-state.hunger*.17)/100
 }[k];}
 function neural(dt){
- groups.forEach(k=>{let n=0;neurons[k].forEach(cell=>{cell.refrac=Math.max(0,cell.refrac-dt);if(!cell.refrac){cell.v+=(-cell.v+drive(k)*1.85)*dt/.08;if(cell.v>=1){cell.v=0;cell.refrac=.04;cell.spikes++;n++;}}});freq[k]=freq[k]*.85+(n/(nCells*dt))*.15;activity[k]=Math.min(1,freq[k]/18);spikes[k]+=n;});
- const best=groups.slice().sort((a,b)=>activity[b]-activity[a])[0];return best.toUpperCase();
+ const near={food:Math.max(0,1-catRoot.position.distanceTo(goals.eat)/5),toy:Math.max(0,1-catRoot.position.distanceTo(goals.play)/5),rest:Math.max(0,1-catRoot.position.distanceTo(goals.rest)/5),novelty:.16};
+ const best=cognitiveBrain.step(dt,state,near,brainStimuli);
+ brainStimuli={};
+ const snap=cognitiveBrain.snapshot();
+ groups.forEach(k=>{
+  activity[k]=snap.activity[k];freq[k]=snap.rates[k];spikes[k]=snap.spikes[k];
+  const cells=cognitiveBrain.populations[k];
+  neurons[k].forEach((cell,i)=>{const source=cells[i];cell.v=source.v;cell.refrac=source.refrac;cell.spikes=source.spikes;});
+ });
+ return best.toUpperCase();
 }
 function labelAction(k){return ({EAT:"Yemek",PLAY:"Oyun",REST:"Dinlenme",EXPLORE:"Keşif"})[k]||k;}
 function goal(k){targetPos=goals[k.toLowerCase()]?.clone()||goals.explore.clone();$("target").textContent=labelAction(k);}
-function command(k){if(k==="pet"){state.stress=clamp(state.stress-12);state.curiosity=clamp(state.curiosity+2);$("target").textContent="Sevildi · stres azaldı";return;}action=k.toUpperCase();goal(action);}
+function command(k){if(k==="pet"){state.stress=clamp(state.stress-12);state.curiosity=clamp(state.curiosity+2);cognitiveBrain.stimulate("touch",.75);cognitiveBrain.learn("rest",.12);$("target").textContent="Sevildi · dokunma girdisi işlendi";return;}action=k.toUpperCase();goal(action);}
 $("feed").addEventListener("click",()=>command("eat"));$("play").addEventListener("click",()=>command("play"));$("rest").addEventListener("click",()=>command("rest"));$("pet").addEventListener("click",()=>command("pet"));
 $("auto").addEventListener("click",()=>{mode="auto";$("auto").classList.add("selected");$("manual").classList.remove("selected");$("modeHelp").textContent="Kedi, sinir ağı modelinin hesapladığı eyleme göre evde dolaşır.";});
 $("manual").addEventListener("click",()=>{mode="manual";targetPos=null;$("manual").classList.add("selected");$("auto").classList.remove("selected");$("modeHelp").textContent="WASD/ok tuşları veya 3D zemine tıklayarak yönlendir. Eylem düğmeleri de kullanılabilir.";});
@@ -148,7 +159,7 @@ $("pause").addEventListener("click",()=>{paused=!paused;$("pause").textContent=p
 $("reset").addEventListener("click",()=>{state={hunger:48,energy:76,curiosity:62,stress:18};catRoot.position.set(-4,0,0);targetPos=null;action="EXPLORE";groups.forEach(k=>{activity[k]=0;freq[k]=0;spikes[k]=0;neurons[k].forEach(n=>{n.v=0;n.refrac=0;n.spikes=0;});});});
 
 window.addEventListener("keydown",e=>{if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName))return;const k=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){keys.add(k);e.preventDefault();}});
-window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
+window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));\nwindow.addEventListener("keydown",e=>{if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(e.key.toLowerCase()))brainStimuli.sound=.28;});
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 renderer.domElement.addEventListener("pointerup",e=>{if(cameraMode!=="free"||dragging||mode!=="manual")return;const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const p=new THREE.Vector3();if(raycaster.ray.intersectPlane(floorPlane,p)){targetPos.set(clamp(p.x,-8,8),0,clamp(p.z,-6,6));$("target").textContent="Seçilen zemin noktası";}});
 function moveKeys(dt){if(!keys.size)return;let f=0,s=0;if(keys.has("w")||keys.has("arrowup"))f-=1;if(keys.has("s")||keys.has("arrowdown"))f+=1;if(keys.has("a")||keys.has("arrowleft"))s-=1;if(keys.has("d")||keys.has("arrowright"))s+=1;const v=new THREE.Vector3(s,0,f);if(v.lengthSq()){v.normalize().multiplyScalar(dt*3.3);if(cameraMode==="cat"||cameraMode==="owner"){const rot=new THREE.Matrix4().makeRotationY(yaw);v.applyMatrix4(rot);}catRoot.position.add(v);catRoot.position.x=clamp(catRoot.position.x,-8,8);catRoot.position.z=clamp(catRoot.position.z,-6,6);catRoot.rotation.y=Math.atan2(v.x,v.z)+Math.PI;}}
@@ -162,7 +173,7 @@ function update(dt){
   if(Math.floor(sim*2)!==Math.floor((sim-dt)*2)){state.hunger=clamp(state.hunger+.34);if(moving)state.energy=clamp(state.energy-.12);}
   if(!moving&&action==="REST"&&catRoot.position.distanceTo(goals.rest)<1.2)state.energy=clamp(state.energy+dt*5);
   if(!moving&&action==="EAT"&&catRoot.position.distanceTo(goals.eat)<1.2)state.hunger=clamp(state.hunger-dt*7);
-  if(!moving&&action==="PLAY"&&catRoot.position.distanceTo(goals.play)<1.2){state.curiosity=clamp(state.curiosity-dt*3);state.energy=clamp(state.energy-dt*1.5);}
+  if(!moving&&action==="PLAY"&&catRoot.position.distanceTo(goals.play)<1.2){state.curiosity=clamp(state.curiosity-dt*3);state.energy=clamp(state.energy-dt*1.5);}\n   if(!moving&&sim-lastRewardClock>2){if(action==="EAT"&&catRoot.position.distanceTo(goals.eat)<1.2)cognitiveBrain.learn("eat",.18);if(action==="PLAY"&&catRoot.position.distanceTo(goals.play)<1.2)cognitiveBrain.learn("play",.12);if(action==="REST"&&catRoot.position.distanceTo(goals.rest)<1.2){cognitiveBrain.learn("rest",.16);if(state.energy>72)cognitiveBrain.consolidateSleep();}lastRewardClock=sim;}
   if(catMixer)catMixer.update(dt);if(ownerMixer)ownerMixer.update(dt);
   if(catBody.visible){catBody.position.y=Math.sin(sim*5)*.025*(moving?1.8:1);tailPivot.rotation.x=Math.sin(sim*2.8)*.35;tailPivot.rotation.z=Math.sin(sim*1.5)*.15;}
   if(importedCat){importedCat.position.y=importedBaseY+Math.sin(sim*5)*.018*(moving?2:1);importedCat.rotation.z=moving?Math.sin(sim*6)*.018:0;}
@@ -178,11 +189,21 @@ function updateHUD(){
 function updateBrain(){
  const all=document.querySelectorAll(".neurons");
  if(all.length){all[0].innerHTML="";groups.forEach(k=>neurons[k].forEach(cell=>{const e=document.createElement("i");if(cell.refrac>0||cell.v>.8)e.className="on";all[0].appendChild(e);}));}
- const best=groups.slice().sort((a,b)=>activity[b]-activity[a])[0];
+ const best=cognitiveBrain.lastAction;
  groups.forEach(k=>{const el=document.querySelector('[data-group="'+k+'"]');el.classList.toggle("active",k===best);$(k+"Bar").style.width=(activity[k]*100)+"%";$(k+"Rate").textContent=freq[k].toFixed(1)+" Hz · "+neurons[k].reduce((s,n)=>s+n.spikes,0)+" spike";});
  const label={eat:"Yemek",play:"Oyun",rest:"Dinlenme",explore:"Keşif"};
- const reason={eat:"Açlık ve mama kabına yakınlık, EAT karar grubunun etkinliğini yükseltiyor.",play:"Merak, enerji ve oyuncağa yakınlık PLAY grubunu destekliyor.",rest:"Enerji ihtiyacı ve stres REST grubunu öne çıkarıyor.",explore:"Merak ve kullanılabilir enerji EXPLORE grubunun etkinliğini artırıyor."};
- $("decisionTitle").textContent=label[best];$("decisionReason").textContent=reason[best]+" Bu, model hesabının açıklamasıdır; gerçek düşünce değildir.";
+ const reason={eat:"Hipotalamik açlık girdisi, koku/görsel mama ipuçları ve öğrenilmiş ödül bağları EAT nüfusunu etkiliyor.",play:"Merak, oyuncak algısı ve enerji durumu PLAY nüfusunun etkinliğini etkiliyor.",rest:"Enerji ihtiyacı, stres ve uyku baskısı REST nüfusunu öne çıkarabiliyor.",explore:"Merak, yenilik algısı ve önceki deneyim izleri keşif kararını etkiliyor."};
+ $("decisionTitle").textContent=label[best];$("decisionReason").textContent=reason[best]+" Açıklama hesaplamalı model özetidir; gerçek düşünce veya bilinç kanıtı değildir.";
+ const card=document.querySelector(".brain-card");
+ if(card&&!document.getElementById("regionMap")){
+  const panel=document.createElement("div");panel.className="region-panel";panel.innerHTML='<div class="region-head"><b>12 İŞLEVSEL BEYİN BÖLGESİ</b><small id="brainMemory">Hafıza: 0</small></div><div class="region-map" id="regionMap"></div><p class="region-foot">Bağlantı ağı bilimsel işlevlerden esinlenen araştırma prototipidir; ölçülmüş kedi bağlantı ağı değildir.</p>';
+  card.appendChild(panel);
+  const style=document.createElement("style");style.textContent='.region-panel{margin-top:18px;padding-top:15px;border-top:1px solid #ffffff16}.region-head{display:flex;justify-content:space-between;align-items:center;color:#c8d9e3;font-size:10px;letter-spacing:1px}.region-head small{color:#82c8b4;letter-spacing:0}.region-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}.region-cell{background:#102231;border:1px solid #ffffff10;border-radius:9px;padding:8px;min-width:0}.region-cell span{display:block;font-size:9px;color:#a9bdc8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.region-cell i{display:block;height:4px;background:#263e4d;border-radius:8px;margin-top:7px;overflow:hidden}.region-cell i b{display:block;height:100%;background:linear-gradient(90deg,#57a89c,#a8d7b4);border-radius:8px}.region-foot{font-size:9px;color:#78909f;line-height:1.5;margin:10px 0 0}@media(max-width:640px){.region-map{grid-template-columns:repeat(2,minmax(0,1fr))}}';document.head.appendChild(style);
+  Object.entries(REGION_LABELS).forEach(([key,name])=>{const e=document.createElement("div");e.className="region-cell";e.innerHTML='<span>'+name+'</span><i><b id="region-'+key+'"></b></i>';document.getElementById("regionMap").appendChild(e);});
+ }
+ const snap=cognitiveBrain.snapshot();
+ Object.entries(snap.regions).forEach(([key,value])=>{const bar=document.getElementById("region-"+key);if(bar)bar.style.width=(value*100)+"%";});
+ const memory=document.getElementById("brainMemory");if(memory)memory.textContent="Uzun hafıza: "+snap.memories+" · Uyku tekrarları: "+snap.replayed;
 }
 function updateCamera(moving){
  if(cameraMode==="free"){orbit.update();return;}
