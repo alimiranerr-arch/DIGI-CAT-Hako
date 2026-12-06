@@ -2,7 +2,15 @@
 // This is metadata for a biologically grounded atlas, not a voxel/mesh atlas.
 // Never invent stereotaxic coordinates or individual connections when source data is absent.
 
-export const CAT_ANATOMY_REFERENCE = Object.freeze({
+function deepFreeze(value) {
+  if (value && typeof value === "object" && !Object.isFrozen(value)) {
+    Object.values(value).forEach(deepFreeze);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+export const CAT_ANATOMY_REFERENCE = deepFreeze({
   species: "Felis catus",
   atlasVersion: "feline-anatomy-reference-1.0",
   status: "source_tracked_foundation",
