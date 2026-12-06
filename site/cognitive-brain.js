@@ -39,6 +39,8 @@ export class CognitiveCatBrain {
    explore:{hunger:0,thirst:0,food:0,lowEnergy:-.2,curiosity:.7,stress:0,novelty:.55,toy:0,rest:0,sleepPressure:0}
   };
   this.values=Object.fromEntries(ACTIONS.map(k=>[k,0]));
+  this.personality={playful:.50,curious:.55,calm:.50,cautious:.25};
+  this.personalityRate=.015;
   this.activity=Object.fromEntries(ACTIONS.map(k=>[k,0]));
   this.rates=Object.fromEntries(ACTIONS.map(k=>[k,0]));
   this.spikeTotals=Object.fromEntries(ACTIONS.map(k=>[k,0]));
@@ -48,7 +50,7 @@ export class CognitiveCatBrain {
   this.lastDecision=0;this.lastContext="";
   try{
    const saved=JSON.parse(localStorage.getItem("digicat-brain-v2")||"null");
-   if(saved&&saved.version===2){this.weights=saved.weights||this.weights;this.values=saved.values||this.values;this.longTerm=(saved.longTerm||[]).slice(-400);}
+   if(saved&&saved.version===2){this.weights=saved.weights||this.weights;this.values=saved.values||this.values;this.longTerm=(saved.longTerm||[]).slice(-400);this.personality={...this.personality,...(saved.personality||{})};}
   }catch(_){}
  }
  features(state,near){
@@ -92,6 +94,19 @@ export class CognitiveCatBrain {
   const nearest=candidates.slice(0,8),total=nearest.reduce((sum,m)=>sum+m.similarity*m.similarity,0);
   return total?nearest.reduce((sum,m)=>sum+m.emotion*m.similarity*m.similarity,0)/total:0;
  }
+ personalityBias(action){
+  const p=this.personality;
+  return ({play:(p.playful-.5)*.22-p.cautious*.04,
+   explore:(p.curious-.5)*.22-p.cautious*.06,
+   rest:(p.calm-.5)*.16+p.cautious*.025,eat:0})[action]||0;
+ }
+ adaptPersonality(action,reward){
+  const rate=this.personalityRate,p=this.personality;
+  if(action==="play")p.playful=clamp(p.playful+rate*reward);
+  else if(action==="explore")p.curious=clamp(p.curious+rate*reward);
+  else if(action==="rest")p.calm=clamp(p.calm+rate*reward);
+  p.cautious=clamp(p.cautious-rate*reward);
+ }
  propagate(f,stimuli={}){
   const old=this.regions;
   const next={
@@ -119,7 +134,7 @@ export class CognitiveCatBrain {
    const assoc=Object.entries(f).reduce((sum,[key,val])=>sum+(w[key]||0)*val,0);
    const recall=this.recallValue(f,action,context);
    const emotion=this.recallEmotion(f,action,context);
-   currents[action]=Math.max(0,.12+assoc+this.values[action]*.18+recall*.16+emotion*.10);
+   currents[action]=Math.max(0,.12+assoc+this.values[action]*.18+recall*.16+emotion*.10+this.personalityBias(action));
   }
   const count=Object.fromEntries(ACTIONS.map(k=>[k,0]));
   // 10 ms integration substeps; bounded work even on slow devices.
@@ -143,10 +158,11 @@ export class CognitiveCatBrain {
   // that the brain already predicts reliably.
   const prediction=this.values[action],error=clamp(r-prediction,-1,1);
   this.lastPredictionError=error;
+  this.adaptPersonality(action,error);
   for(const [key,value] of Object.entries(f))this.weights[action][key]=clamp((this.weights[action][key]||0)+.025*error*value,-1,1.5);
   this.values[action]=clamp(prediction+.08*error,-1,1);
   this.longTerm.push({context:this.lastContext,action,value:r,emotion:r,emotionalArousal:Math.abs(r),features:{...f},at:Date.now()});this.longTerm=this.longTerm.slice(-400);
-  try{localStorage.setItem("digicat-brain-v2",JSON.stringify({version:2,weights:this.weights,values:this.values,longTerm:this.longTerm}));}catch(_){}
+  try{localStorage.setItem("digicat-brain-v2",JSON.stringify({version:2,weights:this.weights,values:this.values,longTerm:this.longTerm,personality:this.personality}));}catch(_){}
  }
  stimulate(kind,intensity=.6){
   const key={sound:"auditory_cortex",touch:"somatosensory_cortex",smell:"olfactory_bulb",visual:"visual_cortex"}[kind];
@@ -160,5 +176,5 @@ export class CognitiveCatBrain {
   try{localStorage.setItem("digicat-brain-v2",JSON.stringify({version:2,weights:this.weights,values:this.values,longTerm:this.longTerm}));}catch(_){}
   return traces.length;
  }
- snapshot(){return {regions:{...this.regions},activity:{...this.activity},rates:{...this.rates},spikes:{...this.spikeTotals},memories:this.longTerm.length,traces:this.shortTerm.length,replayed:this.sleepReplay,action:this.lastAction,reward:this.lastReward,predictionError:this.lastPredictionError,positiveMemories:this.longTerm.filter(m=>(m.emotion??m.value??0)>.1).length,negativeMemories:this.longTerm.filter(m=>(m.emotion??m.value??0)<-.1).length};}
+ snapshot(){return {regions:{...this.regions},activity:{...this.activity},rates:{...this.rates},spikes:{...this.spikeTotals},memories:this.longTerm.length,traces:this.shortTerm.length,replayed:this.sleepReplay,action:this.lastAction,reward:this.lastReward,predictionError:this.lastPredictionError,personality:{...this.personality},positiveMemories:this.longTerm.filter(m=>(m.emotion??m.value??0)>.1).length,negativeMemories:this.longTerm.filter(m=>(m.emotion??m.value??0)<-.1).length};}
 }
