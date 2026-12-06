@@ -173,7 +173,7 @@ export class CognitiveCatBrain {
   traces.forEach(t=>this.longTerm.push({...t,value:this.values[t.action]||0,emotion:t.emotion??t.value??this.values[t.action]??0,emotionalArousal:t.emotionalArousal??Math.abs(t.value??0),consolidated:true}));
   this.longTerm=this.longTerm.slice(-400);this.sleepReplay+=traces.length;
   for(const action of ACTIONS)for(const key of Object.keys(this.weights[action]))this.weights[action][key]*=.999;
-  try{localStorage.setItem("digicat-brain-v2",JSON.stringify({version:2,weights:this.weights,values:this.values,longTerm:this.longTerm}));}catch(_){}
+  try{localStorage.setItem("digicat-brain-v2",JSON.stringify({version:2,weights:this.weights,values:this.values,longTerm:this.longTerm,personality:this.personality}));}catch(_){}
   return traces.length;
  }
  snapshot(){return {regions:{...this.regions},activity:{...this.activity},rates:{...this.rates},spikes:{...this.spikeTotals},memories:this.longTerm.length,traces:this.shortTerm.length,replayed:this.sleepReplay,action:this.lastAction,reward:this.lastReward,predictionError:this.lastPredictionError,personality:{...this.personality},positiveMemories:this.longTerm.filter(m=>(m.emotion??m.value??0)>.1).length,negativeMemories:this.longTerm.filter(m=>(m.emotion??m.value??0)<-.1).length};}
