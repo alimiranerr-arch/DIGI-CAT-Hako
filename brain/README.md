@@ -142,3 +142,14 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 - Parçalar 1–50 kaynak kodda tamamlanmış prototip modülleridir. Gerçek kedi beyninin birebir kopyası, biyolojik sinir ağı veya veterinerlik simülatörü değildir.
 - Kaynak modüller JavaScript çalışma ortamında yüklenip çalıştırılarak doğrulandı; mevcut `cognitive-brain.test.js` içindeki 32 testin tamamı geçti (32/32). Ek olarak 2.400 adımlık uzun simülasyon, içgüdüsel/bilişsel/dünya-öğrenme/yaşam-deneyimi sinyallerinin sonlu kalması, `site/three-lab.js` sözdizimi, beyin-animasyon bağlantıları ve canlı biliş/dünya modeli/kişilik/yaşam deneyimi panelleri kontrol edildi.
 - Bu ortamda depo klonlanamadığı için yerel `node --test` komutu ve gerçek tarayıcı/WebGL uçtan uca testi çalıştırılamadı. Bu nedenle 32/32 sonucu kaynak kodun test senaryolarının izole JavaScript doğrulamasıdır; gerçek tarayıcı testi yerine geçmez.
+
+
+## Gerçek kedi anatomisi — Part 1 / Aşama 1
+
+- `original/cat-anatomy-reference.js` kaynak izlemeli anatomik temel kaydıdır ve `snapshot().anatomyReference` alanından erişilir.
+- Catlas, 8 yetişkin evcil kedinin 7T MRI verisine dayanan serebral korteks atlasında 71 kortikal alan tanımlar (Stolzberg et al., 2017; DOI: 10.1002/cne.24271). Bu 71 alan tüm beynin toplam bölge sayısı değildir. Kaynak atlasın özgün alan adları, sınırları ve koordinatları henüz projeye aktarılmadığı için bu aşamada uydurma 3D koordinatlar üretilmez.
+- Feline beyaz madde DTI atlası, 8 kediden elde edilen görüntülerle korpus kallozum, forniks, singulum, unsinat, korona radiata, kortikospinal yol, inferior/superior longitudinal fasiküller ve beyincik yolları gibi 9 ana yol ailesini tanımlar (Johnson et al., 2020; DOI: 10.3389/fnana.2020.00001). Traktografi makro ölçekteki beyaz madde yollarını gösterir; tek tek aksonları veya sinapsları göstermez.
+- Cornell açık veri kaydı: https://ecommons.cornell.edu/handle/1813/58775.2
+- Klinik MRI referansı 12 normal kediden alınan 1.5T MRI ve 14 seçilmiş anatomik kesit sunar (Mogicato et al., 2012; DOI: 10.1111/j.1439-0264.2011.01106.x).
+- Referans kaydı kaynak örneklem büyüklüklerini, görüntüleme yöntemlerini, DOI/PMID bilgilerini ve veri sınırlarını saklar. Bilinmeyen koordinatlar ve bireysel bağlantılar bilinmiyor olarak kalır.
+- Bu ilk aşama gerçek atlas dosyalarının voxel/mesh verisini henüz yüklemez; bilimsel kaynak kaydı ve mevcut beyin snapshot entegrasyonunu tamamlar.
