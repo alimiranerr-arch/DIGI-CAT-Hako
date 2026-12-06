@@ -132,7 +132,9 @@ function loadOwner(key){
    $("assetList").children[1].innerHTML='<i class="done"></i>'+(key==="a"?"Erkek":"Kadın")+' karakter yüklendi · '+(g.animations?.length?g.animations.length+" hazır animasyon":"prosedürel bekleme/yürüme hareketi");
  },undefined,()=>{$("assetList").children[1].innerHTML='<i class="pending"></i>Seçilen karakter modeli yüklenemedi';});
 }
-$("ownerModel").addEventListener("change",e=>loadOwner(e.target.value));\n// Sahip ilk açılışta da sahnede hazır bulunsun.\n$("ownerModel").value="a";loadOwner("a");
+$("ownerModel").addEventListener("change",e=>loadOwner(e.target.value));
+// Sahip ilk açılışta da sahnede hazır bulunsun.
+$("ownerModel").value="a";loadOwner("a");
 
 // Camera modes
 let cameraMode="free", yaw=0, pitch=-.08, dragging=false, lastX=0,lastY=0;
