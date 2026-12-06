@@ -1,4 +1,5 @@
 import { CAT_NEURON_ATLAS, getVirtualNeuronCount } from "./cat-neuron-atlas.js";
+import { CAT_CELL_ATLAS } from "./cat-cell-atlas.js";
 // DIGI-CAT Original Brain v1 — deliberately small baseline.
 // A lightweight needs-and-reward model, not a biological brain simulation.
 export const REGION_LABELS = {
@@ -24,6 +25,7 @@ export class CognitiveCatBrain {
     this.spikes={eat:0,play:0,rest:0,explore:0};
     this.regions=Object.fromEntries(Object.keys(REGION_LABELS).map(k=>[k,0]));
     this.neuronAtlas=CAT_NEURON_ATLAS;
+    this.cellAtlas=CAT_CELL_ATLAS;
     this.virtualNeuronCounts=Object.fromEntries(Object.keys(CAT_NEURON_ATLAS.regions).map(region=>[region,getVirtualNeuronCount(region)]));
     // A virtual unit represents up to one million biological neurons.
     // The final unit in each region may represent a smaller remainder.
@@ -117,7 +119,7 @@ export class CognitiveCatBrain {
     if(Object.prototype.hasOwnProperty.call(this.stimuli,kind))this.stimuli[kind]=clamp(this.stimuli[kind]+intensity);
   }
   consolidateSleep(){this.memories=this.memories.slice(-80);return this.memories.length;}
-  snapshot(){return {regions:{...this.regions},neuronAtlas:this.neuronAtlas,virtualNeuronCounts:{...this.virtualNeuronCounts},anatomicalPopulationUnits:Object.fromEntries(Object.entries(this.anatomicalPopulations).map(([k,v])=>[k,v.length])),activity:{...this.activity},
+  snapshot(){return {regions:{...this.regions},neuronAtlas:this.neuronAtlas,cellAtlas:this.cellAtlas,virtualNeuronCounts:{...this.virtualNeuronCounts},anatomicalPopulationUnits:Object.fromEntries(Object.entries(this.anatomicalPopulations).map(([k,v])=>[k,v.length])),activity:{...this.activity},
     rates:{...this.rates},spikes:{...this.spikes},
     memories:this.memories.length,traces:this.memories.length,replayed:0,action:this.lastAction,
     reward:this.lastReward,predictionError:this.lastPredictionError,personality:{},habits:0,
