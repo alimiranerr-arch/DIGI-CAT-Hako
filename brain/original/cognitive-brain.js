@@ -168,11 +168,13 @@ export class CognitiveCatBrain {
     },delta);
     const cognition=this.cognitionState;
     const cognitionBias={eat:cognition.attention*(cognition.focus==="food"?.035:0),play:cognition.attention*(cognition.focus==="toy"?.035:0)+cognition.curiosity*.025,rest:cognition.impulseControl*.02,explore:cognition.problemSolving*.025+cognition.curiosity*.025+this.worldLearningState.personality.curiosity*.012};
+    const life=this.lifeExperienceState, routines=life.routines||{};
+    const lifeBias={eat:Math.min(.025,(routines.eat?.count||0)*.002),play:Math.min(.02,(routines.play?.count||0)*.0015),rest:(life.dayPhase==="night"?.018:0)+Math.min(.02,(routines.rest?.count||0)*.0015),explore:(life.explorationStrategy||0)*.012};
     const scores={};
     for(const a of ACTIONS){
       const association=Object.entries(f).reduce((sum,[k,v])=>sum+(this.weights[a][k]||0)*v,0);
       const recallBias=recalled?.action===a?recalled.similarity*.10:0;
-      scores[a]=association+this.values[a]*.15+networkBias[a]*.12+this.memorySystem.habits[a]*.08+recallBias+instinctBias[a]+cognitionBias[a];
+      scores[a]=association+this.values[a]*.15+networkBias[a]*.12+this.memorySystem.habits[a]*.08+recallBias+instinctBias[a]+cognitionBias[a]+lifeBias[a];
     }
     this.lastScores={...scores};
     const best=ACTIONS.reduce((a,b)=>scores[b]>scores[a]?b:a,"explore");
