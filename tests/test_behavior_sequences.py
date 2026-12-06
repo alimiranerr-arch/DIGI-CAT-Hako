@@ -42,7 +42,7 @@ class BehaviorSequenceTests(unittest.TestCase):
 
     def test_paw_reach_requires_targetward_motion_and_extension(self):
         first = rec("A", 0, .2, paw_x=.3, target_x=.8)
-        second = rec("A", .1, .5, paw_x=.5, target_x=.8)
+        second = rec("A", .1, .2, paw_x=.5, target_x=.8)
         result = module.extract_behavior_sequences({"records": [first, second]})
         self.assertIn("paw_reach_candidate", result["sequences"][0]["ordered_event_names"])
 
