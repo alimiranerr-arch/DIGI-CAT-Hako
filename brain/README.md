@@ -167,12 +167,22 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 - Kaynak: Stolzberg et al. (2017), *Journal of Comparative Neurology*, DOI: 10.1002/cne.24271. BrainGlobe dağıtımı `csl_cat_500um` atlasını 500 µm çözünürlükte sunar; anotasyonlar korteksle sınırlıdır.
 
 
-## Part 1 — Aşama 3: Tarayıcıda CATLAS NIfTI 3D voxel görünümü
+## Part 1 — Aşama 3: Tarayıcıda CATLAS NIfTI voxel görünümü
 
-- `site/cat-atlas-viewer.js`, NIfTI-1/2 dosyalarını okuyabilen MIT lisanslı `nifti-reader-js` paketini import map üzerinden yükler.
-- Kullanıcı düğmeye bastığında özgün `CerebralSystemsLab/CATLAS` deposundaki `CATLAS.nii` dosyası tarayıcıya indirilir; başlık ve voxel verisi okunur, etiketli voxel örnekleri Three.js `Points` geometrisi olarak çizilir.
-- Büyük hacimlerde nokta sayısı sınırlanır; örnekleme adımı hacim boyutuna göre artırılır. Etiket seçimi diğer bölgeleri soluklaştırır.
+- `site/cat-atlas-viewer.js`, MIT lisanslı `nifti-reader-js` paketini kullanarak kaynak CATLAS NIfTI dosyasını tarayıcıda okur.
+- Kaynak dosya ham MRI yoğunluk görüntüsü değil, MRI tabanlı anatomik anotasyon/etiket hacmidir. Renkler etiket değerlerini temsil eder.
+- Aşama 3'ün ilk sürümü örneklenmiş etiket voxel noktalarını göstermişti. Aşama 4'te bu görünüm affine koordinatlara ve yüzey geometrisine yükseltildi.
 - Kaynak veri: https://github.com/CerebralSystemsLab/CATLAS/blob/main/CATLAS.nii
-- Okuyucu: https://github.com/rii-mango/NIFTI-Reader-JS (MIT; NIfTI-1/2, .nii ve .nii.gz)
-- Önemli sınır: bu ilk görselleştirme voxel eksenlerini merkezleyip `pixDims` ile ölçekler. qform/sform affine dönüşümü, anatomik RAS/LPS yönelimi, gerçek yüzey çıkarımı ve atlasın 3D mesh segmentasyonu henüz uygulanmamıştır. Bu yüzden görünüm anatomik yönelim doğrulanmış cerrahi/klinik model değildir.
-- NIfTI dosyası bu commit'te Git deposuna kopyalanmaz; kullanıcı isterse tarayıcı üzerinden özgün kaynaktan indirir.
+- Okuyucu: https://github.com/rii-mango/NIFTI-Reader-JS (MIT; NIfTI-1/2)
+- Kaynak NIfTI dosyası DIGI-CAT deposuna kopyalanmaz; kullanıcı düğmeye bastığında özgün CATLAS deposundan tarayıcıya indirilir.
+
+
+## Part 1 — Aşama 4: Anatomik koordinatlar ve seçilebilir 3D yüzeyler
+
+- `site/cat-atlas-viewer.js`, NIfTI başlığının `affine` dönüşümünü kullanarak voxel indislerini anatomik dünya koordinatlarına taşır. Kütüphane qform/sform alanlarından uygun affine matrisini sağlar; NIfTI standardında bu dönüşümler voxel ve dünya koordinatları arasındaki ilişkiyi tanımlar.
+- RAS dünya koordinatları Three.js Y-yukarı sahnesine dönüştürülür. Kaynak hacminin koordinat sistemi korunur; yönelim bilgisi ve qform/sform kodları arayüzde gösterilir.
+- Etiket hacminden örneklenmiş voxel bloklarının dış yüzleri üçgen geometri olarak çıkarılır. Her yüzey CATLAS voxel etiketiyle ilişkilidir; açılır listeden seçim veya 3D yüzeye tıklama tek etiketi vurgular.
+- Yüksek çözünürlüklü hacimlerde örnekleme adımı otomatik büyütülerek yüzey üçgen sayısı sınırlandırılır. Bu nedenle küçük/ince anatomik bölgeler kaybolabilir; arayüz örnekleme aralığını açıkça gösterir.
+- Bu, kaynak atlas etiketlerinden türetilmiş yaklaşık 3D yüzeydir; manuel segmentasyon, histolojik mikroyapı, gerçek nöron/sinaps veya klinik/cerrahi model değildir. NIfTI'nin affine dönüşümü uygulanır ancak yoğun örnekleme nedeniyle yüzeyler voxel bloklarına benzer.
+- NIfTI qform/sform koordinat açıklaması: https://nifti.nimh.nih.gov/nifti-1/documentation/nifti1fields/nifti1fields_pages/qsform.html/document_view.html
+- Okuyucu sürümü 0.8.1 kullanılır; sürüm notları qform quaternion hesabına yönelik bir düzeltme içerir.
