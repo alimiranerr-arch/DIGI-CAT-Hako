@@ -5,6 +5,7 @@ import { CAT_ANATOMY_REFERENCE } from "./cat-anatomy-reference.js";
 import { CATLAS_LABEL_ATLAS, getCatlasLabelByVoxelValue, findCatlasLabels } from "./catlas-label-atlas.js";
 import { CatSynapseNetwork } from "./cat-synapse-network.js";
 import { CatBiophysicalNeuronNetwork } from "./cat-biophysical-neurons.js";
+import { CatNetworkIntegration } from "./cat-network-integration.js";
 import { CatSensorySystem } from "./cat-sensory-system.js";
 import { CatMemorySystem } from "./cat-memory-system.js";
 import { CatEmotionNeedsSystem } from "./cat-emotion-needs-system.js";
@@ -49,6 +50,7 @@ export class CognitiveCatBrain {
     this.sensoryActivity=this.sensorySystem.snapshot().channels;
     this.synapseNetwork=new CatSynapseNetwork();
     this.neuronDynamics=new CatBiophysicalNeuronNetwork();
+    this.networkIntegration=new CatNetworkIntegration();
     this.synapseActivity=this.synapseNetwork.snapshot().activity;
     this.virtualNeuronCounts=Object.fromEntries(Object.keys(CAT_NEURON_ATLAS.regions).map(region=>[region,getVirtualNeuronCount(region)]));
     // A virtual unit represents up to one million biological neurons.
@@ -187,7 +189,7 @@ export class CognitiveCatBrain {
     const sortedScores=Object.values(scores).sort((a,b)=>b-a);
     this.lastConfidence=clamp((sortedScores[0]-(sortedScores[1]??0))/(Math.abs(sortedScores[0])+1),0,1);
     // Convert action drives into conductance-based multi-compartment spiking activity.
-    for(const a of ACTIONS)this.activity[a]=clamp((scores[a]+.25)/2.25);
+    for(const a of ACTIONS)this.activity[a]=clamp((scores[a]+.25)/2.25+this.networkIntegration.actionBias[a]*.08);
     const neuronalState=this.neuronDynamics.step(delta,{...this.activity,sensory:{...this.sensoryActivity,sound:this.sensoryActivity.auditory??this.sensoryActivity.sound??0}},this.lastReward);
     for(const a of ACTIONS){
       const dynamicCells=this.neuronDynamics.byGroup[a];
@@ -204,6 +206,7 @@ export class CognitiveCatBrain {
     const sleepUpdate=this.sleepSystem.update(best,this.emotionState.energy,delta);this.sleepState=this.sleepSystem.snapshot();
     if(sleepUpdate.consolidate){this.memorySystem.consolidate();this.memories=this.memorySystem.episodes;}
     this.motorState=this.motorSystem.update(best,{energy:this.emotionState.energy,fear:this.emotionState.fear,stress:this.emotionState.stress,balance:near.balance??1,obstacle:Math.max(near.obstacle??0,instincts.whiskers.proximity*.8,instincts.threatPain.avoidance*.7),targetX:near.targetX??0,targetZ:near.targetZ??0},delta);
+    this.networkIntegrationState=this.networkIntegration.step({dt:delta,neuronal:neuronalState,sensory:this.sensoryActivity,action:best,actionDrive:this.activity,sleep:this.sleepState,motor:this.motorState,stress:f.stress,reward:this.lastReward,novelty:f.curiosity});
     this.regions.motor_cortex=this.motorState.speed;this.regions.brainstem=Math.max(f.stress,f.lowEnergy*.2);
     this.regions.sleep_system=this.sleepState.pressure;
     const anatomicalSignals={
@@ -242,7 +245,7 @@ export class CognitiveCatBrain {
   getMotorCommand(){return this.motorSystem.snapshot();}
   getCatlasLabel(voxelValue){return getCatlasLabelByVoxelValue(voxelValue);}
   findCatlasRegions(query){return findCatlasLabels(query);}
-  snapshot(){return {version:"DIGI-CAT-Brain-1.0",systems:{cells:true,neurons:true,neuronDynamics:true,regions:true,synapses:true,sensory:true,memory:true,emotions:true,movement:true,sleep:true,homeostasis:true,instincts:true,hunting:true,whiskers:true,soundDirection:true,grooming:true,socialRecognition:true,communication:true,scentMemory:true,spatialNavigation:true,territory:true,threatPain:true,cognition:true,worldLearning:true,lifeExperience:true,dreamSimulation:true,timeAwareness:true,routineLearning:true,objectManipulation:true,communicationLoop:true,explorationStrategy:true,stressRecovery:true,personContext:true,behaviorChaining:true,developmentHistory:true,objectPermanence:true,causeEffectLearning:true,generalization:true,worldModel:true,motionPrediction:true,socialFeedback:true,multisensoryFusion:true,uncertaintyManagement:true,habitDecay:true,personalityDevelopment:true,bodyAwareness:true,problemSolving:true,attention:true,longTermMemory:true,humanGesture:true,preference:true,expectation:true,socialLearning:true,impulseControl:true},regions:{...this.regions},neuronAtlas:this.neuronAtlas,cellAtlas:this.cellAtlas,regionAtlas:this.regionAtlas,anatomyReference:this.anatomyReference,catlasLabels:this.catlasLabels,synapses:this.synapseNetwork.snapshot(),neuronalDynamics:this.neuronDynamics.snapshot(),sensory:this.sensorySystem.snapshot(),virtualNeuronCounts:{...this.virtualNeuronCounts},anatomicalPopulationUnits:Object.fromEntries(Object.entries(this.anatomicalPopulations).map(([k,v])=>[k,v.length])),activity:{...this.activity},
+  snapshot(){return {version:"DIGI-CAT-Brain-1.0",systems:{cells:true,neurons:true,neuronDynamics:true,regions:true,synapses:true,sensory:true,memory:true,emotions:true,movement:true,sleep:true,homeostasis:true,instincts:true,hunting:true,whiskers:true,soundDirection:true,grooming:true,socialRecognition:true,communication:true,scentMemory:true,spatialNavigation:true,territory:true,threatPain:true,cognition:true,worldLearning:true,lifeExperience:true,dreamSimulation:true,timeAwareness:true,routineLearning:true,objectManipulation:true,communicationLoop:true,explorationStrategy:true,stressRecovery:true,personContext:true,behaviorChaining:true,developmentHistory:true,objectPermanence:true,causeEffectLearning:true,generalization:true,worldModel:true,motionPrediction:true,socialFeedback:true,multisensoryFusion:true,uncertaintyManagement:true,habitDecay:true,personalityDevelopment:true,bodyAwareness:true,problemSolving:true,attention:true,longTermMemory:true,humanGesture:true,preference:true,expectation:true,socialLearning:true,impulseControl:true},regions:{...this.regions},neuronAtlas:this.neuronAtlas,cellAtlas:this.cellAtlas,regionAtlas:this.regionAtlas,anatomyReference:this.anatomyReference,catlasLabels:this.catlasLabels,synapses:this.synapseNetwork.snapshot(),neuronalDynamics:this.neuronDynamics.snapshot(),networkIntegration:this.networkIntegration.snapshot(),sensory:this.sensorySystem.snapshot(),virtualNeuronCounts:{...this.virtualNeuronCounts},anatomicalPopulationUnits:Object.fromEntries(Object.entries(this.anatomicalPopulations).map(([k,v])=>[k,v.length])),activity:{...this.activity},
     rates:{...this.rates},spikes:{...this.spikes},
     memories:this.memories.length,traces:this.memories.length,replayed:0,memory:this.memorySystem.snapshot(),action:this.lastAction,
     reward:this.lastReward,predictionError:this.lastPredictionError,scores:{...this.lastScores},confidence:this.lastConfidence,emotions:this.emotionNeeds.snapshot(),movement:this.motorSystem.snapshot(),sleep:this.sleepSystem.snapshot(),homeostasis:this.homeostasisSystem.snapshot(),instincts:this.instinctSystem.snapshot(),cognition:this.cognitionSystem.snapshot(),worldLearning:this.worldLearningSystem.snapshot(),lifeExperience:this.lifeExperienceSystem.snapshot(),personality:{...this.worldLearningSystem.snapshot().personality},habits:{...this.memorySystem.habits},
