@@ -62,7 +62,8 @@ export class CognitiveCatBrain {
   learn(action,reward){
     if(!ACTIONS.includes(action))return;
     const features=this.featuresByAction[action]||this.lastFeatures;
-    if(!features||!Object.keys(features).length)return;\n    const r=clamp(reward,-1,1),error=clamp(r-this.values[action],-1,1);
+    if(!features||!Object.keys(features).length)return;
+    const r=clamp(reward,-1,1),error=clamp(r-this.values[action],-1,1);
     this.lastReward=r;this.lastPredictionError=error;
     for(const [key,value] of Object.entries(features))
       if(Object.prototype.hasOwnProperty.call(this.weights[action],key))
