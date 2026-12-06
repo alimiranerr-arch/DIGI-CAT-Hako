@@ -1,0 +1,72 @@
+// Empirical feline behavior validation pipeline.
+// Accepts independently annotated observations; never labels synthetic fixtures as animal data.
+const ACTIONS=["eat","play","rest","explore"];
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+const finite=(v)=>typeof v==="number"&&Number.isFinite(v);
+const REQUIRED_META=["sourceTitle","sourceUrl","license","observationMethod","observer"];
+const INPUT_FIELDS={
+  state:{hunger:[0,100],energy:[0,100],curiosity:[0,100],stress:[0,100]},
+  near:{food:[0,1],toy:[0,1],rest:[0,1],novelty:[0,1],safe:[0,1],threat:[0,1],mapConfidence:[0,1]},
+  stimuli:{visual:[0,1],sound:[0,1],touch:[0,1],smell:[0,1],balance:[0,1]}
+};
+function validateInputGroup(value,schema,path,errors){
+  if(!value||typeof value!=="object"||Array.isArray(value)){errors.push(path+" must be an object");return;}
+  for(const [key,[min,max]] of Object.entries(schema)){
+    if(value[key]===undefined)continue;
+    if(!finite(value[key])||value[key]<min||value[key]>max)errors.push(path+"."+key+" must be between "+min+" and "+max);
+  }
+}
+export function validateCatObservationDataset(dataset){
+  const errors=[];
+  if(!dataset||typeof dataset!=="object")return {valid:false,errors:["dataset must be an object"]};
+  if(dataset.species!=="Felis catus")errors.push("species must be Felis catus");
+  for(const key of REQUIRED_META)if(typeof dataset[key]!=="string"||!dataset[key].trim())errors.push("metadata."+key+" is required");
+  if(typeof dataset.sourceUrl==="string"&&!/^https?:\/\//i.test(dataset.sourceUrl))errors.push("sourceUrl must be an http(s) URL");
+  if(!Array.isArray(dataset.records)||dataset.records.length===0)errors.push("records must contain at least one annotated observation");
+  const ids=new Set();
+  for(const [i,row] of (Array.isArray(dataset.records)?dataset.records:[]).entries()){
+    const p="records["+i+"]";
+    if(!row||typeof row!=="object"){errors.push(p+" must be an object");continue;}
+    if(typeof row.id!=="string"||!row.id.trim())errors.push(p+".id is required");
+    else if(ids.has(row.id))errors.push(p+".id must be unique");else ids.add(row.id);
+    if(!ACTIONS.includes(row.observedAction))errors.push(p+".observedAction must be one of "+ACTIONS.join(", "));
+    validateInputGroup(row.state,INPUT_FIELDS.state,p+".state",errors);
+    validateInputGroup(row.near,INPUT_FIELDS.near,p+".near",errors);
+    validateInputGroup(row.stimuli,INPUT_FIELDS.stimuli,p+".stimuli",errors);
+    if(row.durationSeconds!==undefined&&(!finite(row.durationSeconds)||row.durationSeconds<=0))errors.push(p+".durationSeconds must be positive");
+  }
+  return {valid:errors.length===0,errors,recordCount:Array.isArray(dataset.records)?dataset.records.length:0,provenance:{species:dataset.species,sourceTitle:dataset.sourceTitle||null,sourceUrl:dataset.sourceUrl||null,license:dataset.license||null,observationMethod:dataset.observationMethod||null,observer:dataset.observer||null}};
+}
+export function evaluateCatObservationDataset(BrainClass,dataset){
+  if(typeof BrainClass!=="function")throw new TypeError("BrainClass must be a constructor");
+  const validation=validateCatObservationDataset(dataset);
+  if(!validation.valid)return {valid:false,validation,metrics:null,results:[],scope:"No evaluation was run because the observation dataset failed validation."};
+  const confusion=Object.fromEntries(ACTIONS.map(actual=>[actual,Object.fromEntries(ACTIONS.map(predicted=>[predicted,0]))]));
+  const results=dataset.records.map(row=>{
+    const brain=new BrainClass();
+    const predictedAction=brain.step(1/30,{...row.state},{...row.near},{...row.stimuli});
+    confusion[row.observedAction][predictedAction]=(confusion[row.observedAction][predictedAction]||0)+1;
+    return {id:row.id,observedAction:row.observedAction,predictedAction,correct:predictedAction===row.observedAction};
+  });
+  const total=results.length,correct=results.filter(x=>x.correct).length;
+  const perClass=ACTIONS.map(action=>{
+    const tp=confusion[action][action];
+    const support=ACTIONS.reduce((sum,pred)=>sum+confusion[action][pred],0);
+    const predicted=ACTIONS.reduce((sum,actual)=>sum+confusion[actual][action],0);
+    const precision=predicted?tp/predicted:0,recall=support?tp/support:0;
+    return {action,support,precision,recall,f1:precision+recall?2*precision*recall/(precision+recall):0};
+  });
+  const observedCounts=ACTIONS.map(a=>ACTIONS.reduce((s,p)=>s+confusion[a][p],0));
+  const predictedCounts=ACTIONS.map(a=>ACTIONS.reduce((s,p)=>s+confusion[p][a],0));
+  const expectedAgreement=observedCounts.reduce((s,n,i)=>s+n*predictedCounts[i],0)/(total*total);
+  const observedAgreement=correct/total;
+  const kappa=1-expectedAgreement===0?0:(observedAgreement-expectedAgreement)/(1-expectedAgreement);
+  return {valid:true,validation,metrics:{n:total,accuracy:correct/total,balancedAccuracy:perClass.reduce((s,x)=>s+x.recall,0)/ACTIONS.length,macroF1:perClass.reduce((s,x)=>s+x.f1,0)/ACTIONS.length,cohenKappa:kappa,perClass,confusionMatrix:confusion},results,scope:"Agreement with the supplied annotated sample only. Not population-level accuracy, clinical validation, or proof of biological equivalence."};
+}
+export const CAT_OBSERVATION_DATASET_SCHEMA=Object.freeze({
+  schemaVersion:"1.0",species:"Felis catus",actions:ACTIONS,
+  metadata:REQUIRED_META,
+  recordFields:["id","observedAction","state","near","stimuli","durationSeconds"],
+  ranges:{hunger_energy_curiosity_stress:"0..100",near_and_stimuli:"0..1"},
+  note:"Only independently annotated real observations belong in a research dataset. Keep source, license, observer and annotation protocol."
+});
