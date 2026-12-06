@@ -68,7 +68,7 @@ const kitchenLight=new THREE.PointLight(0xd3f0ff,12,10);kitchenLight.position.se
 const bedLight=new THREE.PointLight(0xe5d2ff,9,9);bedLight.position.set(5,2.6,5);house.add(bedLight);
 
 // Cat primitive fallback: a 3D stand-in, replaced by the uploaded mesh when export arrives.
-const catRoot=group(scene,"DIGI-CAT");const catBody=group(catRoot,"Cat body");catBody.scale.setScalar(.55);
+const catRoot=group(scene,"DIGI-CAT");const catBody=group(catRoot,"Cat body");catBody.scale.setScalar(.78);
 sphere(catBody,"torso",[0,.42,0],[.54,.4,.82],mat(0xcbb69a));
 sphere(catBody,"chest",[0,.42,-.48],[.37,.34,.33],mat(0xe3d0b2));
 sphere(catBody,"head",[0,.95,-.67],[.4,.38,.38],mat(0xd6c19f));
@@ -86,7 +86,7 @@ $("loading").style.display="none";
 $("modelChip").textContent="3D sahne hazır · ayrıntılı kedi modeli yükleniyor";
 setAssetStatus("Kedi modeli indiriliyor…",false);
 loader.load(catUrl,(gltf)=>{
-  const imported=gltf.scene;setModelMaterial(imported);fitModel(imported,.85);importedCat=imported;importedBaseY=imported.position.y;
+  const imported=gltf.scene;setModelMaterial(imported);fitModel(imported,1.2);importedCat=imported;importedBaseY=imported.position.y;
   catBody.visible=false;catRoot.add(imported);catModelKind="cat.glb";
   if(gltf.animations&&gltf.animations.length){catMixer=new THREE.AnimationMixer(imported);gltf.animations.forEach(a=>catActions[a.name.toLowerCase()]=catMixer.clipAction(a));const idle=Object.keys(catActions).find(k=>k.includes("idle")||k.includes("stand"));if(idle){activeAction=catActions[idle];activeAction.play();}}
   $("modelChip").textContent="Kedi: ayrıntılı cat.glb yüklendi";setAssetStatus("Kedi modeli: cat.glb yüklendi",true);
@@ -199,7 +199,7 @@ function update(dt){
   if(catBody.visible){
    catBody.position.y=Math.sin(sim*(catSleeping?1.7:catPlaying?9:5))*(catSleeping?.008:catPlaying?.045:moving?.035:.018);
    catBody.rotation.z=catSleeping?-.09:catEating?-.12:moving?Math.sin(sim*11)*.035:Math.sin(sim*1.8)*.012;
-   catBody.scale.y=.55*(catSleeping?1.04:1+Math.sin(sim*2.4)*.012);
+   catBody.scale.y=.78*(catSleeping?1.04:1+Math.sin(sim*2.4)*.012);
    tailPivot.rotation.x=catSleeping?-.12:Math.sin(sim*(catPlaying?5:2.8))*(catPlaying?.7:.35);
    tailPivot.rotation.z=Math.sin(sim*(catPlaying?4:1.5))*(catPlaying?.35:.15);
   }
