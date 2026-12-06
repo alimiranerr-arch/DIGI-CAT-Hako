@@ -393,3 +393,24 @@ test("brain reload restores saved life experience and routines",()=>{
   assert.equal(restored.recentHistory.length,1);
   assert.equal(restored.recentHistory[0].event,"toy-play");
 });
+
+
+test("source-tracked feline anatomy reference is exposed without fabricated coordinates",()=>{
+  const b=brain();
+  const atlas=b.snapshot().anatomyReference;
+  assert.equal(atlas.species,"Felis catus");
+  assert.equal(atlas.corticalAtlas.mappedAreaCount,71);
+  assert.equal(atlas.corticalAtlas.subjects,8);
+  assert.equal(atlas.corticalAtlas.coordinateDataIncluded,false);
+  assert.equal(atlas.whiteMatterAtlas.subjects,8);
+  assert.equal(atlas.whiteMatterAtlas.tracts.length,9);
+  assert.ok(atlas.macroRegions.some(region=>region.id==="thalamus"));
+  assert.ok(atlas.provenanceRules.some(rule=>rule.includes("DTI")));
+});
+
+test("anatomy reference is immutable source metadata",()=>{
+  const atlas=brain().snapshot().anatomyReference;
+  assert.equal(Object.isFrozen(atlas),true);
+  assert.equal(Object.isFrozen(atlas.whiteMatterAtlas),true);
+  assert.equal(Object.isFrozen(atlas.whiteMatterAtlas.tracts),true);
+});
