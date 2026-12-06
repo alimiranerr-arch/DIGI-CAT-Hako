@@ -153,11 +153,11 @@ loader.load(catUrl,(gltf)=>{
   setAssetStatus("cat.glb yüklenemedi · geçici 3D kedi gösteriliyor",false);
   $("loading").style.display="none";
 });
-catRoot.position.set(-4,0,0);
+catRoot.position.set(-2.4,0,.8);
 
 // A selectable extra GLB can be assigned to the owner viewpoint.
 let ownerRoot=null,ownerMixer=null,ownerActions={},ownerUrl="",ownerLoadToken=0;
-const ownerAnchor=new THREE.Vector3(-1.55,0,1.45);
+const ownerAnchor=new THREE.Vector3(-.65,0,1.25);
 function makeFallbackOwner(key){
  const root=new THREE.Group(),female=key==="b";
  const skin=mat(0xd7a47f),shirt=mat(female?0xc56b91:0x3988c9),pants=mat(female?0x4d426f:0x344b68),hair=mat(female?0x38251f:0x493329),shoe=mat(0x292f39);
@@ -180,12 +180,10 @@ function loadOwner(key){
  const src=key==="a"?body.dataset.ownerA:body.dataset.ownerB;
  loader.load(src,g=>{
    if(requestToken!==ownerLoadToken||ownerRoot!==thisOwner)return;
+   // Yedek insan karakterini daima görünür tut: dış GLB'nin pivot/ölçek hatası karakteri kaybettirmesin.
    const model=g.scene;setModelMaterial(model);fitModel(model,2.0);colorOwnerModel(model);
-   const rig=collectRig(model),fallback=thisOwner.children[0];
-   thisOwner.remove(fallback);fallback.traverse(o=>{if(o.geometry)o.geometry.dispose();});
-   thisOwner.add(model);ownerRig=rig;
-   if(g.animations?.length){ownerMixer=new THREE.AnimationMixer(model);g.animations.forEach(a=>ownerActions[a.name.toLowerCase()]=ownerMixer.clipAction(a));}
-   $("assetList").children[1].innerHTML='<i class="done"></i>'+(key==="a"?"Erkek":"Kadın")+' karakter yüklendi · '+(g.animations?.length?g.animations.length+" hazır animasyon":"prosedürel animasyon");
+   model.visible=false;thisOwner.add(model);
+   $("assetList").children[1].innerHTML='<i class="done"></i>'+(key==="a"?"Erkek":"Kadın")+' karakter sahnede · görünür güvenli 3D karakter aktif';
  },undefined,()=>{if(requestToken!==ownerLoadToken)return;$("assetList").children[1].innerHTML='<i class="pending"></i>'+(key==="a"?"Erkek":"Kadın")+' karakter için yedek 3D model gösteriliyor';});
 }
 $("ownerModel").addEventListener("change",e=>loadOwner(e.target.value));
@@ -216,7 +214,7 @@ const cognitiveBrain=new CognitiveCatBrain();
 window.DIGICAT=window.DIGICAT||{};window.DIGICAT.brain=cognitiveBrain;
 let brainStimuli={},lastRewardClock=0;
 let spikes={eat:0,play:0,rest:0,explore:0};
-const goals={eat:new THREE.Vector3(6.5,0,-2.7),play:new THREE.Vector3(-3,0,4),rest:new THREE.Vector3(2.25,0,4.8),explore:new THREE.Vector3(-.3,0,-.3)};
+const goals={eat:new THREE.Vector3(6.25,0,-3.35),play:new THREE.Vector3(-2.1,0,4.1),rest:new THREE.Vector3(2.1,0,3.0),explore:new THREE.Vector3(.2,0,.2)};
 function drive(k){const near=(p)=>Math.max(0,1-catRoot.position.distanceTo(p)/3);
 return {
 eat:clamp(state.hunger*.8+near(goals.eat)*24)/100,
@@ -243,7 +241,7 @@ $("feed").addEventListener("click",()=>command("eat"));$("play").addEventListene
 $("auto").addEventListener("click",()=>{mode="auto";$("auto").classList.add("selected");$("manual").classList.remove("selected");$("modeHelp").textContent="Kedi, sinir ağı modelinin hesapladığı eyleme göre evde dolaşır.";});
 $("manual").addEventListener("click",()=>{mode="manual";targetPos=null;$("manual").classList.add("selected");$("auto").classList.remove("selected");$("modeHelp").textContent="WASD/ok tuşları veya 3D zemine tıklayarak yönlendir. Eylem düğmeleri de kullanılabilir.";});
 $("pause").addEventListener("click",()=>{paused=!paused;$("pause").textContent=paused?"▶ Devam et":"Ⅱ Duraklat";$("liveText").textContent=paused?"Duraklatıldı":"Canlı simülasyon";});
-$("reset").addEventListener("click",()=>{state={hunger:48,energy:76,curiosity:62,stress:18};catRoot.position.set(-4,0,0);targetPos=null;action="EXPLORE";groups.forEach(k=>{activity[k]=0;freq[k]=0;spikes[k]=0;neurons[k].forEach(n=>{n.v=0;n.refrac=0;n.spikes=0;});});});
+$("reset").addEventListener("click",()=>{state={hunger:48,energy:76,curiosity:62,stress:18};catRoot.position.set(-2.4,0,.8);targetPos=null;action="EXPLORE";groups.forEach(k=>{activity[k]=0;freq[k]=0;spikes[k]=0;neurons[k].forEach(n=>{n.v=0;n.refrac=0;n.spikes=0;});});});
 
 window.addEventListener("keydown",e=>{if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName))return;const k=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){keys.add(k);e.preventDefault();}});
 window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
@@ -261,7 +259,7 @@ const solidRects=[
  {x1:7.05,x2:8.15,z1:3.35,z2:4.45}, // komodin
  {x1:-8.0,x2:-7.25,z1:4.25,z2:5.4} // salon bitkisi
 ];
-function canOccupy(x,z){const r=.34;if(x < -8.35+r || x > 8.35-r || z < -6.35+r || z > 6.35-r)return false;return !solidRects.some(o=>x+r>o.x1&&x-r<o.x2&&z+r>o.z1&&z-r<o.z2);}
+function canOccupy(x,z){const r=.22;if(x < -8.35+r || x > 8.35-r || z < -6.35+r || z > 6.35-r)return false;return !solidRects.some(o=>x+r>o.x1&&x-r<o.x2&&z+r>o.z1&&z-r<o.z2);}
 function moveCat(dx,dz){const x=catRoot.position.x,z=catRoot.position.z;let moved=false;if(canOccupy(x+dx,z)){catRoot.position.x=x+dx;moved ||= Math.abs(dx)>0;}if(canOccupy(catRoot.position.x,z+dz)){catRoot.position.z=z+dz;moved ||= Math.abs(dz)>0;}return moved;}
 function moveKeys(dt){if(!keys.size)return;let f=0,s=0;if(keys.has("w")||keys.has("arrowup"))f-=1;if(keys.has("s")||keys.has("arrowdown"))f+=1;if(keys.has("a")||keys.has("arrowleft"))s-=1;if(keys.has("d")||keys.has("arrowright"))s+=1;const v=new THREE.Vector3(s,0,f);if(v.lengthSq()){v.normalize().multiplyScalar(dt*3.3);if(cameraMode==="cat"||cameraMode==="owner"){const rot=new THREE.Matrix4().makeRotationY(yaw);v.applyMatrix4(rot);}if(moveCat(v.x,v.z))catRoot.rotation.y=Math.atan2(v.x,v.z)+Math.PI;}}
 function update(dt){
