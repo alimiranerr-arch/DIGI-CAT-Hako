@@ -196,7 +196,7 @@ test("ten instinct systems expose bounded state and meaningful behavior signals"
     spatial:{mapConfidence:.8,distance:.4,jumpReadiness:.9,routeMemory:.7},
     territory:{familiarity:.9,markingNeed:.5,scratchNeed:.6,intrusion:.8},
     threatPain:{pain:.7,threat:.9}
-  },.1);
+  },.5);
   assert.equal(s.hunting.phase,"pounce");
   assert.equal(s.whiskers.contact,true);
   assert.equal(s.sound.direction,"left");
