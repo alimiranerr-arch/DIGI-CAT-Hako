@@ -100,7 +100,7 @@ function loadOwner(key){
    ownerRoot=new THREE.Group();ownerRoot.name="Owner model anchor";ownerRoot.add(model);
    ownerRoot.position.set(ownerAnchor.x,0,ownerAnchor.z);ownerRoot.rotation.y=Math.PI/2;scene.add(ownerRoot);
    if(g.animations?.length){ownerMixer=new THREE.AnimationMixer(model);g.animations.forEach(a=>ownerActions[a.name.toLowerCase()]=ownerMixer.clipAction(a));}
-   $("assetList").children[1].innerHTML='<i class="done"></i>Sahip için GLB yüklendi: '+(key==="a"?"white_mesh.glb":"white_mesh (1).glb");
+   $("assetList").children[1].innerHTML='<i class="done"></i>Sahip adayı yüklendi: '+(key==="a"?"white_mesh.glb":"white_mesh (1).glb")+' · animasyon iskeleti yok';
  },undefined,()=>{$("assetList").children[1].innerHTML='<i class="pending"></i>Ek model bu adreste yüklenemedi';});
 }
 $("ownerModel").addEventListener("change",e=>loadOwner(e.target.value));
