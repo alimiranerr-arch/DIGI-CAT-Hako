@@ -4,7 +4,7 @@ const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(max,Number.isFinite(Number(v)
 const smooth=(a,b,r)=>clamp(a+(b-a)*clamp(r));
 export class CatLifeExperienceSystems{
  constructor(saved={}){
-  this.clock=0;this.hour=clamp(saved.hour??8,0,23.99)*1;this.routines=saved.routines&&typeof saved.routines==="object"?saved.routines:{};
+  this.clock=0;this.hour=clamp(saved.hour??8,0,23.99)*1;this.lastRoutineEvent="";this.routines=saved.routines&&typeof saved.routines==="object"?saved.routines:{};
   this.interactions=saved.interactions&&typeof saved.interactions==="object"?saved.interactions:{};
   this.people=saved.people&&typeof saved.people==="object"?saved.people:{};
   this.history=Array.isArray(saved.history)?saved.history.slice(-100):[];
@@ -25,7 +25,7 @@ export class CatLifeExperienceSystems{
   }
   const bucket=Math.floor(h);
   const routineKey=String(input.routineEvent||"");
-  if(routineKey){const old=this.routines[routineKey]||{count:0,hours:[]};old.count=Math.min(10000,old.count+1);old.hours.push(bucket);if(old.hours.length>30)old.hours.shift();this.routines[routineKey]=old;}
+  if(routineKey&&routineKey!==this.lastRoutineEvent){this.lastRoutineEvent=routineKey;const old=this.routines[routineKey]||{count:0,hours:[]};old.count=Math.min(10000,old.count+1);old.hours.push(bucket);if(old.hours.length>30)old.hours.shift();this.routines[routineKey]=old;}
   const hours=Object.values(this.routines).flatMap(v=>v.hours||[]);
   s.routineLearning=clamp(Object.values(this.routines).reduce((n,v)=>n+Math.min(10,v.count||0),0)/40);
   s.timeAwareness=clamp(hours.length/12);
