@@ -21,7 +21,7 @@ export class CatBiophysicalNeuronNetwork {
         const cell={id:this.neurons.length,group,index:i,
           soma:REST,dendriteApical:REST,dendriteBasal:REST,axon:REST,
           gExc:0,gInh:0,adaptation:0,refractory:0,
-          spikes:0,rate:0,preTrace:0,postTrace:0,lastSpike:-1e9};
+          spikes:0,stepSpikeCount:0,rate:0,preTrace:0,postTrace:0,lastSpike:-1e9};
         this.neurons.push(cell);this.byGroup[group].push(cell);
       }
     }
@@ -44,6 +44,7 @@ export class CatBiophysicalNeuronNetwork {
     const steps=Math.max(1,Math.ceil(delta/.0025));
     const h=delta/steps;
     const external=Object.fromEntries(GROUPS.map(g=>[g,clamp(drives[g])]));
+    for(const cell of this.neurons)cell.stepSpikeCount=0;
     const incoming=Array(this.neurons.length).fill(0);
     const incomingInh=Array(this.neurons.length).fill(0);
     let firedThisStep=0;
@@ -72,7 +73,7 @@ export class CatBiophysicalNeuronNetwork {
         if(cell.refractory<=0) {
           cell.soma+=h*(leak+injected)/.020;
           if(cell.soma>=THRESHOLD+cell.adaptation*2.2) {
-            cell.spikes++;this.totalSpikes++;firedThisStep++;cell.spikesThisSubstep=true;
+            cell.spikes++;cell.stepSpikeCount++;this.totalSpikes++;firedThisStep++;cell.spikesThisSubstep=true;
             cell.lastSpike=this.time+sub*h;
             cell.soma=-68;cell.axon=25;cell.refractory=.002;
             cell.adaptation=Math.min(8,cell.adaptation+.8);
@@ -104,7 +105,7 @@ export class CatBiophysicalNeuronNetwork {
     const groups={};
     for(const group of GROUPS) {
       const cells=this.byGroup[group];
-      const spikes=cells.reduce((sum,c)=>sum+c.spikesThisStep?sum+1:sum,0);
+      const spikes=cells.reduce((sum,c)=>sum+c.stepSpikeCount,0);
       const meanVoltage=cells.reduce((sum,c)=>sum+c.soma,0)/cells.length;
       const meanAdaptation=cells.reduce((sum,c)=>sum+c.adaptation,0)/cells.length;
       groups[group]={cells:cells.length,meanVoltage:Number(meanVoltage.toFixed(3)),
