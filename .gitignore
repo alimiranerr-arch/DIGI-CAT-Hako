@@ -5,3 +5,5 @@ venv/
 digicat_memory.json
 .pytest_cache/
 .coverage
+digicat_brain_state.json
+*.corrupt
