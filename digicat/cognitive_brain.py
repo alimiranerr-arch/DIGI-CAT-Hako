@@ -207,6 +207,31 @@ class CognitiveBrain:
         total = sum(similarity ** 2 for similarity, _ in nearest)
         return sum((similarity ** 2) * value for similarity, value in nearest) / total
 
+    def _recall_emotion(self, features: dict[str, float], action: str) -> float:
+        """Benzer deneyimlerin olumlu/olumsuz duygusal izini geri çağır."""
+        context = self._context_key(features)
+        candidates: list[tuple[float, float]] = []
+        for memory in self.long_term:
+            if memory.get("action") != action:
+                continue
+            stored = memory.get("features")
+            if isinstance(stored, dict) and stored:
+                keys = [key for key in features if key in stored]
+                if not keys:
+                    continue
+                distance = sum(abs(features[key] - float(stored[key])) for key in keys) / len(keys)
+                similarity = max(0.0, 1.0 - distance)
+            else:
+                similarity = 1.0 if memory.get("context") == context else 0.0
+            if similarity >= .35:
+                emotion = float(memory.get("emotion", memory.get("value", 0.0)))
+                candidates.append((similarity, max(-1.0, min(1.0, emotion))))
+        if not candidates:
+            return 0.0
+        nearest = sorted(candidates, key=lambda item: item[0], reverse=True)[:8]
+        total = sum(similarity ** 2 for similarity, _ in nearest)
+        return sum((similarity ** 2) * emotion for similarity, emotion in nearest) / total
+
     def decide(self, obs: Observation) -> Intent:
         self.update_homeostasis(.5)
         f = self._encode(obs)
@@ -217,7 +242,8 @@ class CognitiveBrain:
             learned = self.values[action.value]
             associative = sum(self.weights[action.value][k] * v for k, v in f.items())
             remembered = self._recall_value(f, action.value)
-            currents[action] = max(0.0, .12 + associative + .18 * learned + .22 * remembered)
+            emotional = self._recall_emotion(f, action.value)
+            currents[action] = max(0.0, .12 + associative + .18 * learned + .22 * remembered + .10 * emotional)
         spikes = {a: 0 for a in self.ACTIONS}
         for _ in range(50):
             for action, cells in self.populations.items():
@@ -262,7 +288,8 @@ class CognitiveBrain:
             self.weights[action][name] = max(-1.0, min(1.5, old + delta))
         self.values[action] = max(-1.0, min(1.0, prediction + .08 * prediction_error))
         record = {"context": self._context_key(features) if features else "",
-                  "action": action, "value": reward, "features": dict(features)}
+                  "action": action, "value": reward, "emotion": reward,
+                  "emotional_arousal": abs(reward), "features": dict(features)}
         self.long_term.append(record)
         self.long_term = self.long_term[-512:]
 
@@ -295,7 +322,8 @@ class CognitiveBrain:
         selected = self.short_term[-max(1, replay_count):]
         for item in selected:
             self.long_term.append({**item, "value": self.values.get(item["action"], 0.0),
-                                   "consolidated": True})
+                                   "consolidated": True, "emotion": item.get("emotion", item.get("value", 0.0)),
+                                   "emotional_arousal": item.get("emotional_arousal", abs(item.get("value", 0.0)))})
         self.long_term = self.long_term[-512:]
         self.consolidations += 1
         # Slow synaptic homeostasis: gently prevent unbounded potentiation.
@@ -351,4 +379,6 @@ class CognitiveBrain:
             "last_action": self.last_action.value if self.last_action else None,
             "last_reward": self.last_reward,
             "last_prediction_error": self.last_prediction_error,
+            "positive_memories": sum(1 for m in self.long_term if float(m.get("emotion", m.get("value", 0.0))) > .1),
+            "negative_memories": sum(1 for m in self.long_term if float(m.get("emotion", m.get("value", 0.0))) < -.1),
         }
