@@ -13,12 +13,12 @@ const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(max,Number(v)||0));
 
 export class CognitiveCatBrain {
   constructor(){
-    this.weights={eat:{hunger:1.25,food:.9},play:{curiosity:.65,energy:.45,toy:1.1},
+    this.weights={eat:{hunger:1.25,food:.9},play:{curiosity:.65,lowEnergy:-.45,toy:1.1},
       rest:{lowEnergy:1.2,stress:.35,rest:.8},explore:{curiosity:.7,novelty:.55}};
     this.values={eat:0,play:0,rest:0,explore:0};
     this.regions=Object.fromEntries(Object.keys(REGION_LABELS).map(k=>[k,0]));
     this.lastAction="explore";this.lastReward=0;this.lastPredictionError=0;
-    this.lastFeatures={};this.memories=[];this.stimuli={visual:0,sound:0,touch:0,smell:0};
+    this.lastFeatures={};this.featuresByAction={};this.memories=[];this.stimuli={visual:0,sound:0,touch:0,smell:0};
     this.homeostasis={thirst:0,sleepPressure:0};this.t=0;
     try{const saved=JSON.parse(localStorage.getItem("digicat-original-brain")||"null");
       if(saved?.version===1){for(const a of ACTIONS){this.values[a]=clamp(saved.values?.[a],-1,1);
@@ -53,7 +53,7 @@ export class CognitiveCatBrain {
       scores[a]=association+this.values[a]*.15;
     }
     const best=ACTIONS.reduce((a,b)=>scores[b]>scores[a]?b:a,"explore");
-    this.lastAction=best;this.regions.basal_ganglia=clamp(scores[best]/2);
+    this.lastAction=best;this.featuresByAction[best]={...f};this.regions.basal_ganglia=clamp(scores[best]/2);
     this.regions.motor_cortex=this.regions.basal_ganglia;this.regions.brainstem=Math.max(f.stress,f.lowEnergy*.2);
     this.regions.sleep_system=f.sleepPressure;
     this.memories.push({action:best,features:{...f},at:this.t});this.memories=this.memories.slice(-80);
@@ -61,9 +61,9 @@ export class CognitiveCatBrain {
   }
   learn(action,reward){
     if(!ACTIONS.includes(action))return;
-    const r=clamp(reward,-1,1),error=clamp(r-this.values[action],-1,1);
+    const features=this.featuresByAction[action]||this.lastFeatures;\n    if(!features||!Object.keys(features).length)return;\n    const r=clamp(reward,-1,1),error=clamp(r-this.values[action],-1,1);
     this.lastReward=r;this.lastPredictionError=error;
-    for(const [key,value] of Object.entries(this.lastFeatures))
+    for(const [key,value] of Object.entries(features))
       if(Object.prototype.hasOwnProperty.call(this.weights[action],key))
         this.weights[action][key]=clamp(this.weights[action][key]+.02*error*value,-1,2);
     this.values[action]=clamp(this.values[action]+.08*error,-1,1);
