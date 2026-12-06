@@ -53,6 +53,8 @@ jobs:
           test -s site/assets/cat.glb
           SIZE=$(stat -c%s site/assets/cat.glb)
           echo "Exported GLB size: $SIZE bytes"
+          cp "white_mesh.glb" site/assets/model-a.glb
+          cp "white_mesh (1).glb" site/assets/model-b.glb
           if [ "$SIZE" -gt 95000000 ]; then
             echo "The exported GLB exceeds GitHub's ordinary file-size comfort limit; not committing it."
             exit 1
