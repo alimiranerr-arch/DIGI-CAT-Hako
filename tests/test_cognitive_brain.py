@@ -51,7 +51,7 @@ class CognitiveBrainTests(unittest.TestCase):
             path = os.path.join(folder, "brain.json")
             brain = CognitiveBrain(seed=4, state_path=path)
             brain.decide(self.obs)
-            brain.learn("eat", 1.0)
+            brain.learn(SimpleNamespace(intent="eat", reward=1.0))
             learned = brain.weights["eat"]["hunger"]
             brain.save_state()
             restored = CognitiveBrain(seed=4, state_path=path)
