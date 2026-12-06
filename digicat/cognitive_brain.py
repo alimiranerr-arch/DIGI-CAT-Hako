@@ -182,6 +182,31 @@ class CognitiveBrain:
                         (f["hunger"], f["low_energy"], f["curiosity"],
                          f["stress"], f["food_visible"], f["toy_visible"]))
 
+    def _recall_value(self, features: dict[str, float], action: str) -> float:
+        """Benzer anıları, özellik yakınlığına göre ağırlıklı olarak geri çağır."""
+        context = self._context_key(features)
+        candidates: list[tuple[float, float]] = []
+        for memory in self.long_term:
+            if memory.get("action") != action:
+                continue
+            stored = memory.get("features")
+            if isinstance(stored, dict) and stored:
+                keys = [key for key in features if key in stored]
+                if not keys:
+                    continue
+                distance = sum(abs(features[key] - float(stored[key])) for key in keys) / len(keys)
+                similarity = max(0.0, 1.0 - distance)
+            else:
+                similarity = 1.0 if memory.get("context") == context else 0.0
+            if similarity >= .35:
+                candidates.append((similarity, float(memory.get("value", 0.0))))
+        if not candidates:
+            return 0.0
+        candidates.sort(key=lambda item: item[0], reverse=True)
+        nearest = candidates[:8]
+        total = sum(similarity ** 2 for similarity, _ in nearest)
+        return sum((similarity ** 2) * value for similarity, value in nearest) / total
+
     def decide(self, obs: Observation) -> Intent:
         self.update_homeostasis(.5)
         f = self._encode(obs)
@@ -191,9 +216,7 @@ class CognitiveBrain:
         for action in self.ACTIONS:
             learned = self.values[action.value]
             associative = sum(self.weights[action.value][k] * v for k, v in f.items())
-            context = self._context_key(f)
-            remembered = max((m["value"] for m in self.long_term
-                              if m["context"] == context and m["action"] == action.value), default=0.0)
+            remembered = self._recall_value(f, action.value)
             currents[action] = max(0.0, .12 + associative + .18 * learned + .22 * remembered)
         spikes = {a: 0 for a in self.ACTIONS}
         for _ in range(50):
