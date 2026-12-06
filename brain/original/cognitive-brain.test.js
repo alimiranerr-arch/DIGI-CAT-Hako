@@ -8,6 +8,7 @@ import { CatEmotionNeedsSystem } from "./cat-emotion-needs-system.js";
 import { CatMotorSystem } from "./cat-motor-system.js";
 import { CatSleepSystem } from "./cat-sleep-system.js";
 import { CatHomeostasisSystem } from "./cat-homeostasis-system.js";
+import { CatInstinctSystems } from "./cat-instinct-systems.js";
 
 function brain(){
   globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
@@ -179,4 +180,50 @@ test("motor command accessor and legacy step API both remain available",()=>{
   assert.ok(["eat","play","rest","explore"].includes(action));
   assert.equal(b.populations[action].length,24);
   assert.ok(["idle","slow-walk","walk","run"].includes(b.getMotorCommand().gait));
+});
+
+
+test("ten instinct systems expose bounded state and meaningful behavior signals",()=>{
+  const i=new CatInstinctSystems();
+  const s=i.update({
+    hunting:{target:1,stalk:1,chase:.8,pounce:.7},
+    whiskers:{proximity:1},
+    auditory:{intensity:.9,direction:"left",familiarity:.2},
+    grooming:{need:.8,active:.9},
+    social:{owner:.9,familiar:.7,bond:.8,separation:.2},
+    communication:{meow:.6,purr:.4,tail:.7,ear:.8},
+    scent:{novelty:.8,familiarity:.5,food:.9,trail:.6},
+    spatial:{mapConfidence:.8,distance:.4,jumpReadiness:.9,routeMemory:.7},
+    territory:{familiarity:.9,markingNeed:.5,scratchNeed:.6,intrusion:.8},
+    threatPain:{pain:.7,threat:.9}
+  },.1);
+  assert.equal(s.hunting.phase,"pounce");
+  assert.equal(s.whiskers.contact,true);
+  assert.equal(s.sound.direction,"left");
+  assert.equal(s.grooming.phase,"grooming");
+  assert.ok(s.social.ownerRecognition>0);
+  assert.ok(s.communication.meow>0);
+  assert.ok(s.scent.foodCue>0);
+  assert.ok(s.spatial.jumpReadiness>0);
+  assert.ok(s.territory.intrusion>0);
+  assert.ok(s.threatPain.avoidance>0);
+  assert.ok(s.events.length>0);
+  for(const group of Object.values(s)){
+    if(group&&typeof group==="object"&&!Array.isArray(group))
+      for(const value of Object.values(group))if(typeof value==="number")assert.ok(value>=0&&value<=1);
+  }
+});
+
+test("integrated brain accepts instinct inputs without breaking legacy step API",()=>{
+  const b=brain();
+  const action=b.step(.016,{hunger:30,energy:80,curiosity:60,stress:10},{
+    prey:1,proximity:.3,soundDirection:"right",ownerRecognized:.8,
+    foodScent:.7,mapConfidence:.6,threat:.2
+  },{sound:.6,smell:.5});
+  assert.ok(["eat","play","rest","explore"].includes(action));
+  const snap=b.snapshot();
+  assert.equal(snap.systems.instincts,true);
+  for(const name of ["hunting","whiskers","soundDirection","grooming","socialRecognition","communication","scentMemory","spatialNavigation","territory","threatPain"])
+    assert.equal(snap.systems[name],true);
+  assert.ok(snap.instincts&&snap.instincts.hunting&&snap.instincts.threatPain);
 });
