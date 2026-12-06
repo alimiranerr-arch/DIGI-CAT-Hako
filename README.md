@@ -41,11 +41,15 @@ Ayrıntılar: [DIGICAT_v0.2_PLAN.md](DIGICAT_v0.2_PLAN.md).
 ## Proje ilkesi
 Sonuçlar ölçülebilir, tekrarlanabilir ve sınırları açıkça belirtilmiş deneyler olarak sunulur. Davranış taklidi, basitleştirilmiş sinirsel modelleme ve gerçek beyin emülasyonu birbirinden ayrı kavramlardır.
 
-## Tarayıcı laboratuvarı
+## Tarayıcı laboratuvarı: 3D
 
-Etkileşimli web sürümü `site/` klasöründedir. Ev haritasında tıklayarak veya WASD/ok tuşlarıyla kediyi yönlendirebilir; mama, oyun, dinlenme ve sevme komutları verebilirsin. Açlık, enerji, merak ve stres değişkenleri ile dört LIF karar grubunun etkinliği canlı gösterilir.
+Tarayıcı laboratuvarı Three.js tabanlı 3D bir ev ortamıdır. Üç kamera modu bulunur: serbest kamera, kedinin gözünden ve sahibinin gözünden. Kedi; WASD/ok tuşları, zemin tıklaması ve mama, oyun, dinlenme, sevme komutlarıyla yönlendirilebilir. Açlık, enerji, merak ve stres değişkenleri ile dört LIF karar grubunun etkinliği birlikte gösterilir.
 
-Web sürümündeki kedi, şu an animasyonlu 2B çizimdir. 3B `.blend` modelinin tarayıcıya aktarılması sonraki geliştirme adımıdır. Tarayıcı sürümü, Python prototipinin açıklanabilir karar yaklaşımını örnekleyen ayrı bir görselleştirme katmanıdır.
+- `site/assets/cat.glb`: `cat.blend` dosyasından Blender 5.0.1 ile dışa aktarılan gerçek kedi modeli.
+- `site/assets/model-a.glb` ve `model-b.glb`: Depoya yüklenen iki ek GLB model adayı; arayüzde sahibin modeli olarak seçilebilir.
+- `site/assets/cat-model-report.json`: Blender tarafından oluşturulan model inceleme raporu.
+
+**Animasyon sınırı:** İncelenen `cat.blend` dosyasında tek bir mesh vardır; armature, vertex group veya hazır animasyon klibi yoktur. Web sürümü modeli 3D ortamda gösterir ve basit prosedürel gövde hareketi uygular. Doğal yürüme, koşma, kuyruk ve baş hareketleri için modelin ayrıca riglenmesi ve animasyon kliplerinin hazırlanması gerekir. Ek GLB adayları da şu an mesh-only dosyalardır.
 
 ### GitHub Pages ile yayımlama
 
