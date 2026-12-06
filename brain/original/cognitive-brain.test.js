@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { CognitiveCatBrain } from "./cognitive-brain.js";
+import { CatSynapseNetwork } from "./cat-synapse-network.js";
+import { CatSensorySystem } from "./cat-sensory-system.js";
+import { CatMemorySystem } from "./cat-memory-system.js";
+import { CatEmotionNeedsSystem } from "./cat-emotion-needs-system.js";
+import { CatMotorSystem } from "./cat-motor-system.js";
+import { CatSleepSystem } from "./cat-sleep-system.js";
+import { CatHomeostasisSystem } from "./cat-homeostasis-system.js";
 
 function brain(){
   globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
@@ -74,7 +81,9 @@ test("cat neuron atlas keeps sourced counts and scaled virtual populations",()=>
   const b=brain();
   const atlas=b.snapshot().neuronAtlas;
   assert.equal(atlas.species,"Felis catus");
-  assert.equal(b.snapshot().virtualNeuronCounts.cerebellum,943);\n  assert.equal(b.snapshot().virtualNeuronCounts.hippocampus,8);\n  assert.equal(b.snapshot().virtualNeuronCounts.rest_of_brain,22);
+  assert.equal(b.snapshot().virtualNeuronCounts.cerebellum,943);
+  assert.equal(b.snapshot().virtualNeuronCounts.hippocampus,8);
+  assert.equal(b.snapshot().virtualNeuronCounts.rest_of_brain,22);
 });
 
 test("unpublished regional neuron counts are never fabricated as zero",()=>{
@@ -101,4 +110,73 @@ test("scaled anatomical populations represent every measured neuron",()=>{
       assert.ok(unit.representedNeurons>0&&unit.representedNeurons<=1_000_000);
     }
   }
+});
+
+
+test("integrated brain exposes all ten systems and detailed output",()=>{
+  const b=brain();
+  const result=b.stepDetailed(.016,{hunger:45,energy:75,curiosity:65,stress:12},{food:.2,toy:.7,novelty:.5,balance:.8},{sound:.5});
+  assert.ok(["eat","play","rest","explore"].includes(result.action));
+  assert.equal(result.state.version,"DIGI-CAT-Brain-1.0");
+  for(const system of ["cells","regions","synapses","sensory","memory","emotions","movement","sleep","homeostasis"])assert.equal(result.state.systems[system],true);
+  assert.ok(Number.isFinite(result.confidence));
+  assert.ok(result.movement&&result.state.homeostasis&&result.state.sleep);
+});
+
+test("sensory channels accept bounded inputs",()=>{
+  const s=new CatSensorySystem();
+  s.step({visual:1,auditory:.8,touch:.7,smell:.6,balance:.5},.1);
+  for(const value of Object.values(s.snapshot().channels))assert.ok(value>=0&&value<=1);
+});
+
+test("synapse network preserves 15 excitatory and 3 inhibitory links",()=>{
+  const s=new CatSynapseNetwork();
+  s.step({visual_cortex:1},.1);
+  const snap=s.snapshot();
+  assert.equal(snap.synapses,18);
+  assert.equal(snap.excitatory,15);
+  assert.equal(snap.inhibitory,3);
+});
+
+test("memory remains bounded and supports consolidation",()=>{
+  const m=new CatMemorySystem();
+  for(let i=0;i<100;i++)m.record(["eat","play","rest","explore"][i%4],{hunger:i/100},i*2);
+  assert.equal(m.episodes.length,80);
+  m.reinforce("play",1,{hunger:.2});
+  assert.ok(m.consolidate()<=80);
+});
+
+test("emotion and need signals stay within zero and one",()=>{
+  const e=new CatEmotionNeedsSystem();
+  for(let i=0;i<200;i++)e.update({hunger:1,energy:0,novelty:1,threat:1,safe:0,externalStress:1,thirst:1},.1);
+  for(const value of Object.values(e.snapshot()))assert.ok(value>=0&&value<=1);
+});
+
+test("motor system emits obstacle avoidance reflex",()=>{
+  const m=new CatMotorSystem();
+  const result=m.update("play",{energy:1,obstacle:.9},.1);
+  assert.equal(result.reflex,"avoid-obstacle");
+  assert.ok(result.speed<=.12);
+});
+
+test("sleep system triggers periodic memory consolidation",()=>{
+  const s=new CatSleepSystem();
+  let consolidate=false;
+  for(let i=0;i<200;i++)consolidate ||= s.update("rest",.5,.25).consolidate;
+  assert.equal(consolidate,true);
+  assert.notEqual(s.snapshot().stage,"awake");
+});
+
+test("homeostasis signals remain finite and bounded",()=>{
+  const h=new CatHomeostasisSystem();
+  for(let i=0;i<300;i++)h.update({stress:.8,fear:.5,activity:.7,fatigue:.6},.1);
+  for(const value of Object.values(h.snapshot()))assert.ok(Number.isFinite(value)&&value>=0&&value<=1);
+});
+
+test("motor command accessor and legacy step API both remain available",()=>{
+  const b=brain();
+  const action=b.step(.016,{hunger:70,energy:30,curiosity:50,stress:20},{food:.8});
+  assert.ok(["eat","play","rest","explore"].includes(action));
+  assert.equal(b.populations[action].length,24);
+  assert.ok(["idle","slow-walk","walk","run"].includes(b.getMotorCommand().gait));
 });
