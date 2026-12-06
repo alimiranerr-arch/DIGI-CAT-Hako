@@ -10,6 +10,7 @@ import { CatSleepSystem } from "./cat-sleep-system.js";
 import { CatHomeostasisSystem } from "./cat-homeostasis-system.js";
 import { CatInstinctSystems } from "./cat-instinct-systems.js";
 import { CatCognitionSystems } from "./cat-cognition-systems.js";
+import { CatWorldLearningSystems } from "./cat-world-learning-systems.js";
 
 function brain(){
   globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
@@ -256,4 +257,33 @@ test("integrated cognition is exposed and receives live decision context",()=>{
     assert.equal(snap.systems[name],true);
   assert.ok(snap.cognition&&snap.cognition.attention>0);
   assert.equal(snap.cognition.focus,"toy");
+});
+
+
+test("world learning tracks hidden objects, associations, senses and personality",()=>{
+  const world=new CatWorldLearningSystems();
+  world.update({objectId:"toy",objectVisible:1,objectDistance:.2,action:"play",outcome:"reward",similarTaskSuccess:.8,mapCue:.9,x:2,z:3,targetVelocity:.7,socialResponse:.8,senses:{visual:.9,auditory:.6,smell:.3},uncertainty:.1,habitUse:.8,reward:1,novelty:.9,threat:.1,play:.9},.5);
+  const hidden=world.update({objectId:"toy",objectVisible:0,objectDistance:1,action:"play",outcome:"reward",mapCue:.9,senses:{visual:0,auditory:.4},uncertainty:.2,novelty:.8,threat:.1,play:.9},.5);
+  assert.ok(hidden.objectPermanence>0);
+  assert.ok(hidden.causeEffectLearning>0);
+  assert.ok(hidden.multisensoryFusion>0);
+  assert.ok(hidden.personality.curiosity>=0&&hidden.personality.curiosity<=1);
+  assert.equal(hidden.rememberedObjects,1);
+  assert.ok(hidden.events.includes("searching-remembered-object"));
+});
+
+test("integrated brain exposes world learning and adaptive personality",()=>{
+  const b=brain();
+  b.step(.05,{hunger:20,energy:85,curiosity:80,stress:10},{
+    toy:.9,objectVisible:.9,objectDistance:.2,objectId:"feather",
+    outcome:"reward",similarTaskSuccess:.7,mapConfidence:.8,
+    positionX:2,positionZ:1,targetVelocity:.5,socialResponse:.7,
+    uncertainty:.15,play:.8
+  },{visual:.9,sound:.5,smell:.3,touch:.2});
+  const snap=b.snapshot();
+  assert.equal(snap.systems.worldLearning,true);
+  for(const key of ["objectPermanence","causeEffectLearning","generalization","worldModel","motionPrediction","socialFeedback","multisensoryFusion","uncertaintyManagement","habitDecay","personalityDevelopment"])
+    assert.equal(snap.systems[key],true);
+  assert.ok(snap.worldLearning&&snap.worldLearning.map);
+  assert.ok(snap.personality&&typeof snap.personality.curiosity==="number");
 });
