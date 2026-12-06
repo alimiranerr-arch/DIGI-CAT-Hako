@@ -14,7 +14,8 @@ $("viewport").appendChild(renderer.domElement);
 const fullscreenBtn=$("fullscreenBtn");
 fullscreenBtn?.addEventListener("click",async()=>{try{if(!document.fullscreenElement){await $("viewport").requestFullscreen();}else{await document.exitFullscreen();}}catch(error){console.warn("Tam ekran açılamadı:",error);}});
 document.addEventListener("fullscreenchange",()=>{if(fullscreenBtn)fullscreenBtn.textContent=document.fullscreenElement?"⤢ Tam ekrandan çık":"⛶ Tam ekran";requestAnimationFrame(resize);});
-const orbit=new OrbitControls(camera,renderer.domElement); orbit.target.set(0,0,0); orbit.enableDamping=true; orbit.dampingFactor=.07; orbit.maxPolarAngle=Math.PI*.48; orbit.minDistance=4; orbit.maxDistance=26;
+const orbit=new OrbitControls(camera,renderer.domElement); orbit.target.set(0,0,0); orbit.enableDamping=true; orbit.dampingFactor=.07; orbit.maxPolarAngle=Math.PI*.48; orbit.minDistance=2.4; orbit.maxDistance=34; orbit.enableZoom=false;
+renderer.domElement.addEventListener("wheel",e=>{if(cameraMode!=="free")return;e.preventDefault();const offset=camera.position.clone().sub(orbit.target);const distance=THREE.MathUtils.clamp(offset.length()*Math.exp(e.deltaY*.001),2.4,34);offset.setLength(distance);camera.position.copy(orbit.target).add(offset);orbit.update();},{passive:false});
 const hemi=new THREE.HemisphereLight(0xe3f2ff,0x74614a,2.1); scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffedcf,3.0); sun.position.set(-6,13,7); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); scene.add(sun);
 const fill=new THREE.DirectionalLight(0x9abaff,.8); fill.position.set(8,6,-8);scene.add(fill);
@@ -138,7 +139,7 @@ $("loading").style.display="none";
 $("modelChip").textContent="3D sahne hazır · ayrıntılı kedi modeli yükleniyor";
 setAssetStatus("Kedi modeli indiriliyor…",false);
 loader.load(catUrl,(gltf)=>{
-  const imported=gltf.scene;setModelMaterial(imported);fitModel(imported,1.2);importedCat=imported;importedBaseY=imported.position.y;catRig=collectRig(imported);
+  const imported=gltf.scene;setModelMaterial(imported);fitModel(imported,1.85);importedCat=imported;importedBaseY=imported.position.y;catRig=collectRig(imported);
   catBody.visible=false;catRoot.add(imported);catModelKind="cat.glb";
   if(gltf.animations&&gltf.animations.length){catMixer=new THREE.AnimationMixer(imported);gltf.animations.forEach(a=>catActions[a.name.toLowerCase()]=catMixer.clipAction(a));const idle=Object.keys(catActions).find(k=>k.includes("idle")||k.includes("stand"));if(idle){activeAction=catActions[idle];activeAction.play();}}
   $("modelChip").textContent="Kedi: ayrıntılı cat.glb yüklendi";setAssetStatus("Kedi modeli: cat.glb yüklendi",true);
@@ -156,19 +157,33 @@ catRoot.position.set(-4,0,0);
 
 // A selectable extra GLB can be assigned to the owner viewpoint.
 let ownerRoot=null,ownerMixer=null,ownerActions={},ownerUrl="";
-const ownerAnchor=new THREE.Vector3(-7.1,0,1.6);
+const ownerAnchor=new THREE.Vector3(-1.55,0,1.45);
+function makeFallbackOwner(key){
+ const root=new THREE.Group(),female=key==="b";
+ const skin=mat(0xd7a47f),shirt=mat(female?0xc56b91:0x3988c9),pants=mat(female?0x4d426f:0x344b68),hair=mat(female?0x38251f:0x493329),shoe=mat(0x292f39);
+ const torso=box(root,"owner torso",[0,1.05,0],[.58,.78,.32],shirt);
+ sphere(root,"owner head",[0,1.72,0],[.25,.31,.24],skin);
+ sphere(root,"owner hair",[0,1.91,-.025],[.27,.19,.25],hair);
+ for(const x of [-.16,.16]){const leg=box(root,"owner leg",[x,.43,0],[.2,.68,.23],pants);box(root,"owner shoe",[x,.09,-.06],[.23,.15,.34],shoe);}
+ const arms=[];
+ for(const x of [-.39,.39]){const arm=group(root,"owner arm",[x,1.32,0]);const upper=box(arm,"owner upper arm",[0,-.2,0],[.17,.48,.18],shirt);sphere(arm,"owner hand",[0,-.48,-.01],[.1,.11,.1],skin);arms.push(arm);}
+ root.userData.fallbackArms=arms;
+ return root;
+}
 function removeOwner(){if(ownerRoot){scene.remove(ownerRoot);ownerRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();});ownerRoot=null;}ownerMixer=null;ownerActions={};ownerRig=null;}
 function loadOwner(key){
  removeOwner();ownerUrl=key;
  if(!key){$("assetList").children[1].innerHTML='<i class="pending"></i>Karakter seçilmedi';return;}
+ ownerRoot=new THREE.Group();ownerRoot.name="Owner model anchor";ownerRoot.position.copy(ownerAnchor);ownerRoot.rotation.y=Math.PI/2;ownerRoot.add(makeFallbackOwner(key));scene.add(ownerRoot);
+ $("assetList").children[1].innerHTML='<i class="pending"></i>'+(key==="a"?"Erkek":"Kadın")+' karakter hazırlanıyor…';
  const src=key==="a"?body.dataset.ownerA:body.dataset.ownerB;
  loader.load(src,g=>{
-   const model=g.scene;setModelMaterial(model);fitModel(model,1.8);colorOwnerModel(model);ownerRig=collectRig(model);
-   ownerRoot=new THREE.Group();ownerRoot.name="Owner model anchor";ownerRoot.add(model);
-   ownerRoot.position.set(ownerAnchor.x,0,ownerAnchor.z);ownerRoot.rotation.y=Math.PI/2;scene.add(ownerRoot);
+   const model=g.scene;setModelMaterial(model);fitModel(model,2.0);colorOwnerModel(model);ownerRig=collectRig(model);
+   const fallback=ownerRoot.children[0];ownerRoot.remove(fallback);fallback.traverse(o=>{if(o.geometry)o.geometry.dispose();});
+   ownerRoot.add(model);
    if(g.animations?.length){ownerMixer=new THREE.AnimationMixer(model);g.animations.forEach(a=>ownerActions[a.name.toLowerCase()]=ownerMixer.clipAction(a));}
-   $("assetList").children[1].innerHTML='<i class="done"></i>'+(key==="a"?"Erkek":"Kadın")+' karakter yüklendi · '+(g.animations?.length?g.animations.length+" hazır animasyon":"prosedürel bekleme/yürüme hareketi");
- },undefined,()=>{$("assetList").children[1].innerHTML='<i class="pending"></i>Seçilen karakter modeli yüklenemedi';});
+   $("assetList").children[1].innerHTML='<i class="done"></i>'+(key==="a"?"Erkek":"Kadın")+' karakter yüklendi · '+(g.animations?.length?g.animations.length+" hazır animasyon":"prosedürel animasyon");
+ },undefined,()=>{$("assetList").children[1].innerHTML='<i class="pending"></i>'+(key==="a"?"Erkek":"Kadın")+' karakter için yedek 3D model gösteriliyor';});
 }
 $("ownerModel").addEventListener("change",e=>loadOwner(e.target.value));
 // Sahip ilk açılışta da sahnede hazır bulunsun.
@@ -264,8 +279,10 @@ function update(dt){
   const catEating=action==="EAT"&&!moving&&catRoot.position.distanceTo(goals.eat)<1.3;
   const catPlaying=action==="PLAY";
   if(catBody.visible){
-   catBody.position.y=Math.sin(sim*(catSleeping?1.7:catPlaying?9:5))*(catSleeping?.008:catPlaying?.045:moving?.035:.018);
-   catBody.rotation.z=catSleeping?-.09:catEating?-.12:moving?Math.sin(sim*11)*.035:Math.sin(sim*1.8)*.012;
+   const playfulHop=catPlaying?Math.max(0,Math.sin(sim*5.5))**5*.38:0;
+   catBody.position.y=Math.sin(sim*(catSleeping?1.7:catPlaying?9:5))*(catSleeping?.008:catPlaying?.045:moving?.035:.018)+playfulHop;
+   catBody.rotation.z=catSleeping?-.09:catEating?-.12:catPlaying?Math.sin(sim*5.5)*.12:moving?Math.sin(sim*11)*.035:Math.sin(sim*1.8)*.012;
+   catBody.rotation.x=catPlaying?Math.sin(sim*5.5)*.08:catEating?Math.sin(sim*4)*.025:0;
    catBody.scale.y=.78*(catSleeping?1.04:1+Math.sin(sim*2.4)*.012);
    catLegs.forEach((leg,i)=>{leg.pivot.rotation.x=catSleeping?-.48:moving?Math.sin(sim*9+i*Math.PI)*.62:catPlaying?Math.sin(sim*7+i)*.28:Math.sin(sim*1.8+i)*.025;});
    const blink=Math.pow(Math.max(0,Math.cos(sim*.83+1.1)),42);
@@ -275,9 +292,10 @@ function update(dt){
   }
   animateRig(catRig,sim,moving,catPlaying);
   if(importedCat){
-   importedCat.position.y=importedBaseY+Math.sin(sim*(catSleeping?1.7:catPlaying?9:5))*(catSleeping?.006:catPlaying?.035:moving?.025:.012);
-   importedCat.rotation.z=catSleeping?-.075:catEating?-.1:moving?Math.sin(sim*11)*.025:Math.sin(sim*1.8)*.01;
-   importedCat.rotation.x=catEating?Math.sin(sim*5)*.025:catPlaying?Math.sin(sim*8)*.035:0;
+   const importedHop=catPlaying?Math.max(0,Math.sin(sim*5.5))**5*.34:0;
+   importedCat.position.y=importedBaseY+Math.sin(sim*(catSleeping?1.7:catPlaying?9:5))*(catSleeping?.006:catPlaying?.035:moving?.025:.012)+importedHop;
+   importedCat.rotation.z=catSleeping?-.075:catEating?-.1:catPlaying?Math.sin(sim*5.5)*.11:moving?Math.sin(sim*11)*.025:Math.sin(sim*1.8)*.01;
+   importedCat.rotation.x=catEating?Math.sin(sim*5)*.025:catPlaying?Math.sin(sim*5.5)*.075:0;
    const breathe=1+Math.sin(sim*2.4)*.006;
    importedCat.scale.y=importedCat.scale.x*breathe;
   }
@@ -287,6 +305,7 @@ function update(dt){
    ownerRoot.rotation.z=ownerWalking?Math.sin(sim*8)*.018:Math.sin(sim*1.4)*.008;
    ownerRoot.rotation.y=Math.PI/2+(ownerWalking?Math.sin(sim*4)*.035:Math.sin(sim*.55)*.055);
    animateRig(ownerRig,sim,ownerWalking,false);
+   if(ownerRoot.children[0]?.userData.fallbackArms){ownerRoot.children[0].userData.fallbackArms.forEach((arm,i)=>{arm.rotation.z=Math.sin(sim*1.7+i*Math.PI)*.035+(ownerWalking?Math.sin(sim*7+i*Math.PI)*.32:0);});}
   }
  }
  updateHUD();updateCamera(moving);updateBrain();
