@@ -294,3 +294,18 @@ Features include normalized keypoint coordinates, visibility ratio, visible segm
 **Format caveat:** The public paper and record document the annotation content and point names, but do not establish enough detail to safely assume the ZIP's internal file layout. This converter therefore uses an explicit JSON/CSV interchange format and does not claim to parse the CRCD ZIP directly. Inspect the archive README/schema or convert it to this format first.
 
 The converter is offline and makes no network requests. It does not download or redistribute source files. Check current file access and license terms before processing CRCD annotations.
+
+
+## Part 51–52 — Per-cat pose sequences and visual brain input
+
+- `tools/convert_crcd_pose.py` now preserves optional `frame_index` and `timestamp_seconds` metadata from each annotation record.
+- `tools/analyze_pose_sequences.py` groups records by subject ID, orders each cat's frames by timestamp, and estimates normalized 2D center velocity, direction, and acceleration. If timestamps are absent, frame indices require an explicit `--fps` value.
+- Long gaps, duplicate timestamps, and missing pose centers do not produce motion estimates. Different subject IDs are never joined into one trajectory.
+- Example pipeline:
+  ```powershell
+  python tools/convert_crcd_pose.py authorized-poses.json --output digicat-pose-features.json
+  python tools/analyze_pose_sequences.py digicat-pose-features.json --output digicat-temporal-pose.json
+  ```
+- `site/cat-pose-brain-bridge.js` exposes `CatPoseBrainBridge`. It accepts temporal records and sends a bounded visual stimulus to a brain object exposing `stimulate("visual", intensity)`. It tracks each subject separately and rejects missing timestamps/centers.
+- The bridge is a reusable integration module and is not yet wired into the main game UI. It does not set motor commands or infer emotion/intent. 2D motion may include camera movement and perspective effects.
+- Tests cover per-subject separation, speed/direction, timestamp requirements, gap handling, invalid inputs, bounded sensory stimulation, and reset behavior.
