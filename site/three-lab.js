@@ -414,6 +414,16 @@ function updateBrain(){
  }
  Object.entries(snap.cognition||{}).forEach(([key,value])=>{if(typeof value==="number"){const bar=document.getElementById("cognition-"+key);if(bar)bar.style.width=(value*100)+"%";}});
  const focus=document.getElementById("cognitionFocus");if(focus&&snap.cognition)focus.textContent="Odak: "+snap.cognition.focus;
+ if(card&&!document.getElementById("networkIntegrationMap")){
+  const panel=document.createElement("div");panel.className="region-panel";panel.innerHTML='<div class="region-head"><b>SİNİRSEL AĞ ENTEGRASYONU</b><small id="networkFocus">Odak: —</small></div><div class="cognition-map" id="networkIntegrationMap"></div><p class="region-foot" id="networkFeedback">Bantlar ve senkronizasyon hesaplamalı göstergelerdir; EEG ölçümü değildir.</p>';
+  card.appendChild(panel);
+  const style=document.createElement("style");style.textContent='.network-band{display:flex;align-items:center;gap:7px}.network-band span{width:42px;color:#a9bdc8;font-size:9px}.network-band i{display:block;flex:1;height:4px;background:#263e4d;border-radius:8px;overflow:hidden}.network-band i b{display:block;height:100%;background:linear-gradient(90deg,#6b9ed0,#8bd1bd)}';document.head.appendChild(style);
+  for(const band of ["delta","theta","alpha","beta","gamma"]){const e=document.createElement("div");e.className="cognition-cell";e.innerHTML='<div class="network-band"><span>'+band.toUpperCase()+'</span><i><b id="network-band-'+band+'"></b></i></div>';document.getElementById("networkIntegrationMap").appendChild(e);}
+ }
+ const network=snap.networkIntegration||{};
+ for(const [band,value] of Object.entries(network.bandPower||{})){const bar=document.getElementById("network-band-"+band);if(bar)bar.style.width=(Math.max(0,Math.min(1,value))*100)+"%";}
+ const networkFocus=document.getElementById("networkFocus");if(networkFocus)networkFocus.textContent="Odak: "+(network.attention?.focus||"—")+" · "+Math.round((network.attention?.strength||0)*100)+"%";
+ const networkFeedback=document.getElementById("networkFeedback");if(networkFeedback)networkFeedback.textContent="Uyum: "+Math.round((network.coherence?.global||0)*100)+"% · Motor-duyu döngüsü: "+Math.round((network.sensorimotor?.closedLoop||0)*100)+"% · Tahmin hatası: "+Math.round((network.prediction?.error||0)*100)+"%";
  if(card&&!document.getElementById("worldLearningMap")){
   const panel=document.createElement("div");panel.className="region-panel";panel.innerHTML='<div class="region-head"><b>DÜNYA MODELİ VE ÖĞRENME</b><small id="worldEvents">Olay: —</small></div><div class="cognition-map" id="worldLearningMap"></div><div class="region-head" style="margin-top:12px"><b>KİŞİLİK PROFİLİ</b><small id="worldMapInfo">Harita: —</small></div><div class="cognition-map" id="personalityMap"></div>';
   card.appendChild(panel);
