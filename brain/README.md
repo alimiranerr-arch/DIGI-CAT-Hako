@@ -33,3 +33,12 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 - Her bölge için genel işlev ve ait olduğu sistem tanımlanmıştır.
 - Orijinal beyin atlası `snapshot().regionAtlas` alanından sunar.
 - Bu bölüm anatomik/işlevsel referanstır. Kediye özgü ayrı hücre sayısı bulunmayan alt bölgelere sayı atanmaz; mevcut toplu nöron sayıları yapay biçimde bölünmez.
+
+## Part 3 — Sinapslar ve bölgesel sinyalleşme
+
+- `original/cat-synapse-network.js` beyin bölgeleri arasında seyrek, yönlü sinyal bağlantıları kurar.
+- Modelde 18 bağlantı bulunur: 15 uyarıcı ve 3 baskılayıcı bağlantı.
+- Her adımda önceki bölge etkinlikleri bağlantı ağırlıklarıyla birleştirilir; sonuçlar 0–1 aralığında sınırlandırılır ve yumuşak zaman güncellemesiyle ilerler.
+- Bu sinyaller davranış puanlarına küçük bir etki yapar; ihtiyaç/ödül karar sistemi korunur.
+- `snapshot().synapses` bağlantı sayısını, türlerini ve etkinliklerini raporlar.
+- Bu, kedinin gerçek sinapslarının sayısı veya birebir anatomik bağlantı şeması değildir; işlevsel ve küçük bir ağ prototipidir.
