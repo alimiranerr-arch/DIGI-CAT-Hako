@@ -126,7 +126,8 @@ let state={hunger:48,energy:76,curiosity:62,stress:18},mode="auto",paused=false,
 const keys=new Set(),groups=["eat","play","rest","explore"],nCells=24;
 const neurons=Object.fromEntries(groups.map(k=>[k,Array.from({length:nCells},(_,i)=>({v:Math.random()*.4,refrac:0,spikes:0,phase:i*.19}))]));
 const activity={eat:0,play:0,rest:0,explore:0},freq={eat:0,play:0,rest:0,explore:0};
-const cognitiveBrain=new CognitiveCatBrain();\nwindow.DIGICAT=window.DIGICAT||{};window.DIGICAT.brain=cognitiveBrain;
+const cognitiveBrain=new CognitiveCatBrain();
+window.DIGICAT=window.DIGICAT||{};window.DIGICAT.brain=cognitiveBrain;
 let brainStimuli={},lastRewardClock=0;
 let spikes={eat:0,play:0,rest:0,explore:0};
 const goals={eat:new THREE.Vector3(6.5,0,-2.7),play:new THREE.Vector3(-3,0,4),rest:new THREE.Vector3(5.1,0,4.9),explore:new THREE.Vector3(-.3,0,-.3)};
@@ -159,7 +160,8 @@ $("pause").addEventListener("click",()=>{paused=!paused;$("pause").textContent=p
 $("reset").addEventListener("click",()=>{state={hunger:48,energy:76,curiosity:62,stress:18};catRoot.position.set(-4,0,0);targetPos=null;action="EXPLORE";groups.forEach(k=>{activity[k]=0;freq[k]=0;spikes[k]=0;neurons[k].forEach(n=>{n.v=0;n.refrac=0;n.spikes=0;});});});
 
 window.addEventListener("keydown",e=>{if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName))return;const k=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){keys.add(k);e.preventDefault();}});
-window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));\nwindow.addEventListener("keydown",e=>{if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(e.key.toLowerCase()))brainStimuli.sound=.28;});
+window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
+window.addEventListener("keydown",e=>{if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(e.key.toLowerCase()))brainStimuli.sound=.28;});
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 renderer.domElement.addEventListener("pointerup",e=>{if(cameraMode!=="free"||dragging||mode!=="manual")return;const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const p=new THREE.Vector3();if(raycaster.ray.intersectPlane(floorPlane,p)){targetPos.set(clamp(p.x,-8,8),0,clamp(p.z,-6,6));$("target").textContent="Seçilen zemin noktası";}});
 function moveKeys(dt){if(!keys.size)return;let f=0,s=0;if(keys.has("w")||keys.has("arrowup"))f-=1;if(keys.has("s")||keys.has("arrowdown"))f+=1;if(keys.has("a")||keys.has("arrowleft"))s-=1;if(keys.has("d")||keys.has("arrowright"))s+=1;const v=new THREE.Vector3(s,0,f);if(v.lengthSq()){v.normalize().multiplyScalar(dt*3.3);if(cameraMode==="cat"||cameraMode==="owner"){const rot=new THREE.Matrix4().makeRotationY(yaw);v.applyMatrix4(rot);}catRoot.position.add(v);catRoot.position.x=clamp(catRoot.position.x,-8,8);catRoot.position.z=clamp(catRoot.position.z,-6,6);catRoot.rotation.y=Math.atan2(v.x,v.z)+Math.PI;}}
@@ -173,7 +175,8 @@ function update(dt){
   if(Math.floor(sim*2)!==Math.floor((sim-dt)*2)){state.hunger=clamp(state.hunger+.34);if(moving)state.energy=clamp(state.energy-.12);}
   if(!moving&&action==="REST"&&catRoot.position.distanceTo(goals.rest)<1.2)state.energy=clamp(state.energy+dt*5);
   if(!moving&&action==="EAT"&&catRoot.position.distanceTo(goals.eat)<1.2)state.hunger=clamp(state.hunger-dt*7);
-  if(!moving&&action==="PLAY"&&catRoot.position.distanceTo(goals.play)<1.2){state.curiosity=clamp(state.curiosity-dt*3);state.energy=clamp(state.energy-dt*1.5);}\n   if(!moving&&sim-lastRewardClock>2){if(action==="EAT"&&catRoot.position.distanceTo(goals.eat)<1.2)cognitiveBrain.learn("eat",.18);if(action==="PLAY"&&catRoot.position.distanceTo(goals.play)<1.2)cognitiveBrain.learn("play",.12);if(action==="REST"&&catRoot.position.distanceTo(goals.rest)<1.2){cognitiveBrain.learn("rest",.16);if(state.energy>72)cognitiveBrain.consolidateSleep();}lastRewardClock=sim;}
+  if(!moving&&action==="PLAY"&&catRoot.position.distanceTo(goals.play)<1.2){state.curiosity=clamp(state.curiosity-dt*3);state.energy=clamp(state.energy-dt*1.5);}
+   if(!moving&&sim-lastRewardClock>2){if(action==="EAT"&&catRoot.position.distanceTo(goals.eat)<1.2)cognitiveBrain.learn("eat",.18);if(action==="PLAY"&&catRoot.position.distanceTo(goals.play)<1.2)cognitiveBrain.learn("play",.12);if(action==="REST"&&catRoot.position.distanceTo(goals.rest)<1.2){cognitiveBrain.learn("rest",.16);if(state.energy>72)cognitiveBrain.consolidateSleep();}lastRewardClock=sim;}
   if(catMixer)catMixer.update(dt);if(ownerMixer)ownerMixer.update(dt);
   if(catBody.visible){catBody.position.y=Math.sin(sim*5)*.025*(moving?1.8:1);tailPivot.rotation.x=Math.sin(sim*2.8)*.35;tailPivot.rotation.z=Math.sin(sim*1.5)*.15;}
   if(importedCat){importedCat.position.y=importedBaseY+Math.sin(sim*5)*.018*(moving?2:1);importedCat.rotation.z=moving?Math.sin(sim*6)*.018:0;}
