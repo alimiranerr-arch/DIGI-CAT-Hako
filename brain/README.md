@@ -218,3 +218,11 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 - Vezikül havuzları salım sonrası azalır ve etkinlik azaldığında zaman sabitli biçimde yenilenir; kısa süreli kolaylaşma/depresyon vekilleri de izlenir.
 - snapshot().neuronalDynamics.synapticTransmission reseptör sınıflarını, ortalama kalsiyum-benzeri izi ve eligibility düzeyini raporlar. nmdaVoltageBlock() ve applySynapticPlasticity() test edilebilir yardımcı fonksiyonlardır.
 - Bilimsel sınır: AMPA/NMDA/GABA reseptörleri ve LTP/LTD mekanizmaları biyolojiden esinlenen hesaplamalı vekillerdir. Gerçek kediden ölçülmüş kinetik, hücre tipine özgü sinaptik parametreler veya birebir biyolojik plastisite değildir.
+
+## Part 2 — Aşama 4: Yönlendirilmiş sinir yolları ve çoklu-duyu aktarımı
+
+- `original/cat-biophysical-neurons.js`, 12 isimlendirilmiş işlevsel yol için ayrı, yönlü projeksiyon bağlantıları kurar. Görsel ilişkilendirme, işitsel yönelim, somatik refleks, koku-beslenme, vestibüler koordinasyon, bellek-bağlamı, tehdit modülasyonu, eylem seçimi, motor geri bildirim, homeostatik sürüş, sosyal öğrenme ve uyarılma düzenleme yolları izlenebilir.
+- Her yolun kaynak/hedef popülasyonu, temsil ettiği geniş işlevsel bölge ilişkisi, bağlantı ağırlığı ve iletilen sinyal olayı sayısı `snapshot().neuronalDynamics.pathways` içinde raporlanır.
+- Görsel, işitsel, dokunma, koku ve denge kanalları `CatSensorySystem` üzerinden filtrelenir ve ilgili nöron popülasyonlarına farklı kazançlarla aktarılır. Eski `step(dt,state,near,stimuli)` arayüzü korunur.
+- Yol bağlantıları, gerçek kedi beyaz madde atlasındaki tek tek doğrulanmış lif demetlerinin voxel-voxel rekonstrüksiyonu değildir. İsimler işlevsel devre hipotezlerini temsil eder; yönler ve kazançlar etkileşimli simülasyon için seçilmiş yaklaşık parametrelerdir.
+- Bu aşama, gerçek DTI verisiyle bireysel akson güzergâhı, sinaps konumu veya biyolojik bağlantı yoğunluğu çıkardığını iddia etmez. Kaynak anatomik atlas ve DTI sınırlamaları Part 1 kaynak notlarında korunur.
