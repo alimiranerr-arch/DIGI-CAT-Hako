@@ -31,7 +31,8 @@ export class CatBiophysicalNeuronNetwork {
         const target=(source*7+k*19+11)%this.neurons.length;if(target===source)continue;
         const inhibitory=!TYPES[from.type].excitatory;
         this.synapses.push({source,target,weight:inhibitory?.16:.12,baseWeight:inhibitory?.16:.12,inhibitory,
-          transmitter:inhibitory?"GABA":"glutamate",receptor:inhibitory?"GABA_A":"AMPA",
+          transmitter:inhibitory?"GABA":"glutamate",receptor:inhibitory?"GABA_A":"AMPA_NMDA",
+          receptorState:{ampa:0,nmda:0,gabaA:0,gabaB:0},preTrace:0,postTrace:0,calciumTrace:0,eligibility:0,shortTermFacilitation:0,releaseUtilization:inhibitory?.18:.24,
           conductionDelay:from.myelinated?.0015:.006,releaseProbability:inhibitory?.72:.68,
           vesiclePool:1,cleft:0,released:0,reuptaken:0,pre:0,post:0});
       }
@@ -45,25 +46,26 @@ export class CatBiophysicalNeuronNetwork {
     for(const cell of this.neurons)cell.stepSpikeCount=0;
     let firedThisStep=0;
     for(let sub=0;sub<steps;sub++) {
-      const now=this.time+sub*h,incoming=Array(this.neurons.length).fill(0),incomingInh=Array(this.neurons.length).fill(0),due=[];
+      const now=this.time+sub*h,incoming={ampa:Array(this.neurons.length).fill(0),nmda:Array(this.neurons.length).fill(0),gabaA:Array(this.neurons.length).fill(0),gabaB:Array(this.neurons.length).fill(0)},due=[];
       for(let i=0;i<this.eventQueue.length;i++)if(this.eventQueue[i].due<=now)due.push(i);
       for(let i=due.length-1;i>=0;i--) {
         const event=this.eventQueue.splice(due[i],1)[0],syn=this.synapses[event.synapse];
-        if(syn.vesiclePool>=.02){const amount=Math.min(syn.vesiclePool,syn.releaseProbability*.32);syn.vesiclePool-=amount;syn.cleft+=amount;syn.released+=amount;}
+        if(syn.vesiclePool>=.02){const amount=Math.min(syn.vesiclePool,syn.releaseProbability*(.25+syn.shortTermFacilitation*.12));syn.vesiclePool-=amount;syn.cleft+=amount;syn.released+=amount;syn.shortTermFacilitation=clamp(syn.shortTermFacilitation+.12,0,.8);syn.releaseUtilization=clamp(syn.releaseUtilization+.08*(1-syn.releaseUtilization),0,.95);}
       }
       for(const syn of this.synapses) {
-        syn.vesiclePool=Math.min(1,syn.vesiclePool+h*.55);
-        const uptake=syn.cleft*(1-Math.exp(-h/(syn.inhibitory?.010:.004)));
-        syn.cleft=Math.max(0,syn.cleft-uptake);syn.reuptaken+=uptake;
-        const conductance=syn.cleft*syn.weight*2.2;
-        if(syn.inhibitory)incomingInh[syn.target]+=conductance;else incoming[syn.target]+=conductance;
+        const recovery=1-Math.exp(-h/(syn.inhibitory?.75:.45));syn.vesiclePool=Math.min(1,syn.vesiclePool+(1-syn.vesiclePool)*recovery);syn.shortTermFacilitation*=Math.exp(-h/.18);syn.releaseUtilization+=(.24-syn.releaseUtilization)*(1-Math.exp(-h/.6));
+        const uptake=syn.cleft*(1-Math.exp(-h/(syn.inhibitory?.010:.004)));syn.cleft=Math.max(0,syn.cleft-uptake);syn.reuptaken+=uptake;
+        const conductance=syn.cleft*syn.weight*2.2,r=syn.receptorState;
+        if(syn.inhibitory){r.gabaA+=(conductance-r.gabaA)*(1-Math.exp(-h/.012));r.gabaB+=(conductance*.22-r.gabaB)*(1-Math.exp(-h/.085));incoming.gabaA[syn.target]+=r.gabaA;incoming.gabaB[syn.target]+=r.gabaB;}
+        else{r.ampa+=(conductance-r.ampa)*(1-Math.exp(-h/.004));r.nmda+=(conductance*.65-r.nmda)*(1-Math.exp(-h/.075));incoming.ampa[syn.target]+=r.ampa;incoming.nmda[syn.target]+=r.nmda;}
+        syn.preTrace*=Math.exp(-h/.020);syn.postTrace*=Math.exp(-h/.025);syn.calciumTrace*=Math.exp(-h/.12);syn.eligibility*=Math.exp(-h/1.8);
       }
       for(const cell of this.neurons) {
         const spec=TYPES[cell.type],drive=external[cell.group],v=cell.soma;
         cell.dendriteApical+=(REST+drive*24-cell.dendriteApical)*(h/.018);
         cell.dendriteBasal+=(REST+drive*15-cell.dendriteBasal)*(h/.012);
-        cell.gExc=Math.max(0,cell.gExc*Math.exp(-h/.006)+incoming[cell.id]);
-        cell.gInh=Math.max(0,cell.gInh*Math.exp(-h/.010)+incomingInh[cell.id]);
+        cell.gExc=Math.max(0,cell.gExc*Math.exp(-h/.006)+incoming.ampa[cell.id]+incoming.nmda[cell.id]);
+        cell.gInh=Math.max(0,cell.gInh*Math.exp(-h/.010)+incoming.gabaA[cell.id]+incoming.gabaB[cell.id]);
         cell.adaptation*=Math.exp(-h/.15);cell.refractory=Math.max(0,cell.refractory-h);
         const mInf=sigmoid(v,-38,7),hInf=1-sigmoid(v,-52,6),nInf=sigmoid(v,-40,10);
         cell.m+=(mInf-cell.m)*(1-Math.exp(-h/spec.gateTau));
@@ -72,7 +74,8 @@ export class CatBiophysicalNeuronNetwork {
         cell.sodiumCurrent=spec.gNa*Math.pow(cell.m,3)*cell.h*(55-v);
         cell.potassiumCurrent=spec.gK*Math.pow(cell.n,4)*(-90-v);
         const dendriticCurrent=(cell.dendriteApical-REST)*.18+(cell.dendriteBasal-REST)*.12;
-        const synapticCurrent=cell.gExc*(0-v)+cell.gInh*(-75-v);
+        const nmdaDrive=incoming.nmda[cell.id]/(1+.28*Math.exp(-.062*v));
+        const synapticCurrent=incoming.ampa[cell.id]*(0-v)+nmdaDrive*(0-v)+incoming.gabaA[cell.id]*(-75-v)+incoming.gabaB[cell.id]*(-90-v);
         const channelCurrent=(cell.sodiumCurrent+cell.potassiumCurrent)*.00045;
         const leak=-(v-REST),injected=drive*22+dendriticCurrent*.3+synapticCurrent*.12+channelCurrent-cell.adaptation;
         cell.spikesThisSubstep=false;
@@ -89,14 +92,12 @@ export class CatBiophysicalNeuronNetwork {
         cell.preTrace*=Math.exp(-h/.020);cell.postTrace*=Math.exp(-h/.020);
         cell.rate=cell.rate*.96+(cell.spikesThisSubstep?40:0)*.04;
       }
-      if(this.plasticity) {
-        const r=clamp(reward,-1,1);
-        for(const syn of this.synapses) {
-          const pre=this.neurons[syn.source],post=this.neurons[syn.target];
-          if(pre.spikesThisSubstep){syn.weight=clamp(syn.weight+(post.postTrace>0?-.0004*post.postTrace:0)+r*.00002,0,.4);pre.preTrace+=1;}
-          if(post.spikesThisSubstep)syn.weight=clamp(syn.weight+(pre.preTrace>0?.0005*pre.preTrace:0)+r*.00002,0,.4);
-        }
-      }
+      if(this.plasticity){const r=clamp(reward,-1,1);for(const syn of this.synapses){const pre=this.neurons[syn.source],post=this.neurons[syn.target];
+        if(pre.spikesThisSubstep){syn.weight=clamp(syn.weight-.0018*syn.postTrace,0,.4);syn.preTrace+=1;syn.calciumTrace+=.12;}
+        if(post.spikesThisSubstep){syn.weight=clamp(syn.weight+.0022*syn.preTrace,0,.4);syn.postTrace+=1;syn.calciumTrace+=.16;}
+        syn.eligibility=clamp(syn.eligibility+syn.calciumTrace*h,0,2);
+        if(r!==0&&syn.eligibility>0){syn.weight=clamp(syn.weight+r*.00008*syn.eligibility,0,.4);syn.eligibility*=.995;}
+      }}
     }
     this.time+=delta;const groups={};
     for(const group of GROUPS) {
@@ -107,7 +108,7 @@ export class CatBiophysicalNeuronNetwork {
     }
     this.last={time:this.time,totalNeurons:this.neurons.length,totalSynapses:this.synapses.length,
       spikesThisStep:firedThisStep,totalSpikes:this.totalSpikes,groups,
-      model:"HH-inspired gated conductance model with delayed transmitter release and reuptake",
+      model:"HH-inspired conductance model with AMPA/NMDA, GABA_A/GABA_B proxies and reward-gated STDP",
       caveat:"Reduced computational model; channel gates and transmitter kinetics are illustrative, not feline parameter-fitted."};
     return this.snapshot();
   }
@@ -120,10 +121,10 @@ export class CatBiophysicalNeuronNetwork {
         GABA:this.synapses.filter(s=>s.transmitter==="GABA").length,
         totalReleased:Number(this.synapses.reduce((sum,s)=>sum+s.released,0).toFixed(4)),
         totalReuptaken:Number(this.synapses.reduce((sum,s)=>sum+s.reuptaken,0).toFixed(4)),
-        meanVesiclePool:Number((this.synapses.reduce((sum,s)=>sum+s.vesiclePool,0)/this.synapses.length).toFixed(4))},
+        meanVesiclePool:Number((this.synapses.reduce((sum,s)=>sum+s.vesiclePool,0)/this.synapses.length).toFixed(4)),receptors:{AMPA:this.synapses.filter(s=>!s.inhibitory).length,NMDA:this.synapses.filter(s=>!s.inhibitory).length,GABA_A:this.synapses.filter(s=>s.inhibitory).length,GABA_B:this.synapses.filter(s=>s.inhibitory).length},meanCalciumTrace:Number((this.synapses.reduce((sum,s)=>sum+s.calciumTrace,0)/this.synapses.length).toFixed(5)),meanEligibility:Number((this.synapses.reduce((sum,s)=>sum+s.eligibility,0)/this.synapses.length).toFixed(5))},
       myelinatedAxons:this.neurons.filter(c=>c.myelinated).length,plasticity:this.plasticity,
       meanSynapticWeight:this.synapses.length?Number((this.synapses.reduce((sum,s)=>sum+s.weight,0)/this.synapses.length).toFixed(5)):0,
-      caveat:"Reduced model of soma, dendrites, Na/K-inspired gates, refractory period, myelin-dependent delays and glutamate/GABA release/reuptake; not a literal cat connectome or calibrated Hodgkin-Huxley model."};
+      caveat:"Reduced model with illustrative AMPA/NMDA and GABA_A/GABA_B kinetics, voltage-dependent NMDA block proxy, STDP and reward eligibility; not feline-calibrated physiology."};
   }
   exportState(){return {version:2,time:this.time,totalSpikes:this.totalSpikes,weights:this.synapses.map(s=>s.weight)};}
 }
