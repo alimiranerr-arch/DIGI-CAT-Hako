@@ -10,6 +10,21 @@ export function applySynapticPlasticity(syn,{preSpike=false,postSpike=false,rewa
   if(r!==0&&syn.eligibility>0){syn.weight=clamp(syn.weight+r*.00008*syn.eligibility,0,.4);syn.eligibility*=.995;}
   return syn.weight;
 }
+export const CAT_NEURAL_PATHWAYS=[
+{id:"visual-association",from:"explore",to:"play",region:"visual cortex → association cortex",sensory:"visual",gain:.22},
+{id:"auditory-orienting",from:"explore",to:"rest",region:"auditory cortex → orienting network",sensory:"sound",gain:.18},
+{id:"somatic-reflex",from:"play",to:"rest",region:"somatosensory cortex → defensive network",sensory:"touch",gain:.16},
+{id:"olfactory-feeding",from:"explore",to:"eat",region:"olfactory system → feeding network",sensory:"smell",gain:.24},
+{id:"vestibular-coordination",from:"rest",to:"play",region:"vestibular/brainstem → motor coordination",sensory:"balance",gain:.2},
+{id:"memory-context",from:"explore",to:"eat",region:"hippocampal context → action selection",gain:.12},
+{id:"threat-modulation",from:"rest",to:"explore",region:"amygdala-like threat modulation",gain:.14},
+{id:"action-selection",from:"play",to:"explore",region:"basal-ganglia-like action loop",gain:.13},
+{id:"motor-feedback",from:"play",to:"rest",region:"motor output → sensory feedback",gain:.11},
+{id:"homeostatic-drive",from:"eat",to:"rest",region:"hypothalamic-like homeostatic loop",gain:.15},
+{id:"social-learning",from:"explore",to:"play",region:"social cue → learning network",gain:.1},
+{id:"arousal-regulation",from:"rest",to:"eat",region:"brainstem arousal → needs network",gain:.1}
+];
+const SENSORY_TO_GROUPS={visual:{explore:.34,play:.18},sound:{explore:.24,rest:.12},touch:{play:.2,rest:.08},smell:{eat:.3,explore:.12},balance:{play:.2,rest:.1}};
 const GROUPS=["eat","play","rest","explore"],N_PER_GROUP=24,REST=-65,THRESHOLD=-50;
 const sigmoid=(v,mid,slope)=>1/(1+Math.exp(Math.max(-60,Math.min(60,(mid-v)/slope))));
 const TYPES={
@@ -20,7 +35,7 @@ const TYPES={
 };
 export class CatBiophysicalNeuronNetwork {
   constructor(options={}) {
-    this.neurons=[];this.byGroup={};this.synapses=[];this.eventQueue=[];
+    this.neurons=[];this.byGroup={};this.synapses=[];this.eventQueue=[];this.pathwayActivity=Object.fromEntries(CAT_NEURAL_PATHWAYS.map(p=>[p.id,{events:0,weight:0}]));
     this.time=0;this.last={};this.totalSpikes=0;this.plasticity=options.plasticity!==false;
     for(const group of GROUPS) {
       this.byGroup[group]=[];
@@ -46,12 +61,24 @@ export class CatBiophysicalNeuronNetwork {
           vesiclePool:1,cleft:0,released:0,reuptaken:0,pre:0,post:0});
       }
     }
+    for(const pathway of CAT_NEURAL_PATHWAYS){
+      const sources=this.byGroup[pathway.from],targets=this.byGroup[pathway.to];
+      for(let k=0;k<4;k++){
+        const source=sources[(k*5+2)%sources.length],target=targets[(k*7+3)%targets.length],inhibitory=source.type==="interneuron";
+        this.synapses.push({source:source.id,target:target.id,pathway:pathway.id,weight:pathway.gain*(inhibitory?1.15:1),baseWeight:pathway.gain,inhibitory,
+          transmitter:inhibitory?"GABA":"glutamate",receptor:inhibitory?"GABA_A":"AMPA_NMDA",
+          receptorState:{ampa:0,nmda:0,gabaA:0,gabaB:0},preTrace:0,postTrace:0,calciumTrace:0,eligibility:0,shortTermFacilitation:0,releaseUtilization:inhibitory?.18:.24,
+          conductionDelay:source.myelinated?.002:.008,releaseProbability:inhibitory?.72:.68,vesiclePool:1,cleft:0,released:0,reuptaken:0,pre:0,post:0});
+      }
+    }
     this.last=this.snapshot();
   }
   step(dt,drives={},reward=0) {
     const delta=clamp(dt,0,.1);if(delta===0)return this.snapshot();
     const steps=Math.max(1,Math.ceil(delta/.0025)),h=delta/steps;
     const external=Object.fromEntries(GROUPS.map(g=>[g,clamp(drives[g])]));
+    const sensory=drives.sensory||{};
+    for(const [channel,mapping] of Object.entries(SENSORY_TO_GROUPS))for(const [group,gain] of Object.entries(mapping))external[group]=clamp(external[group]+clamp(sensory[channel])*gain);
     for(const cell of this.neurons)cell.stepSpikeCount=0;
     let firedThisStep=0;
     for(let sub=0;sub<steps;sub++) {
@@ -59,7 +86,8 @@ export class CatBiophysicalNeuronNetwork {
       for(let i=0;i<this.eventQueue.length;i++)if(this.eventQueue[i].due<=now)due.push(i);
       for(let i=due.length-1;i>=0;i--) {
         const event=this.eventQueue.splice(due[i],1)[0],syn=this.synapses[event.synapse];
-        if(syn.vesiclePool>=.02){const amount=Math.min(syn.vesiclePool,syn.releaseProbability*(.25+syn.shortTermFacilitation*.12));syn.vesiclePool-=amount;syn.cleft+=amount;syn.released+=amount;syn.shortTermFacilitation=clamp(syn.shortTermFacilitation+.12,0,.8);syn.releaseUtilization=clamp(syn.releaseUtilization+.08*(1-syn.releaseUtilization),0,.95);}
+        if(syn.vesiclePool>=.02){if(syn.pathway&&this.pathwayActivity[syn.pathway])this.pathwayActivity[syn.pathway].events++;
+          const amount=Math.min(syn.vesiclePool,syn.releaseProbability*(.25+syn.shortTermFacilitation*.12));syn.vesiclePool-=amount;syn.cleft+=amount;syn.released+=amount;syn.shortTermFacilitation=clamp(syn.shortTermFacilitation+.12,0,.8);syn.releaseUtilization=clamp(syn.releaseUtilization+.08*(1-syn.releaseUtilization),0,.95);}
       }
       for(const syn of this.synapses) {
         const recovery=1-Math.exp(-h/(syn.inhibitory?.75:.45));syn.vesiclePool=Math.min(1,syn.vesiclePool+(1-syn.vesiclePool)*recovery);syn.shortTermFacilitation*=Math.exp(-h/.18);syn.releaseUtilization+=(.24-syn.releaseUtilization)*(1-Math.exp(-h/.6));
@@ -106,6 +134,7 @@ export class CatBiophysicalNeuronNetwork {
       }}
     }
     this.time+=delta;const groups={};
+    for(const p of CAT_NEURAL_PATHWAYS){const ps=this.synapses.filter(x=>x.pathway===p.id);this.pathwayActivity[p.id].weight=Number((ps.reduce((a,x)=>a+x.weight,0)/Math.max(1,ps.length)).toFixed(5));}
     for(const group of GROUPS) {
       const cells=this.byGroup[group],spikes=cells.reduce((sum,c)=>sum+c.stepSpikeCount,0);
       groups[group]={cells:cells.length,meanVoltage:Number((cells.reduce((sum,c)=>sum+c.soma,0)/cells.length).toFixed(3)),
@@ -122,6 +151,7 @@ export class CatBiophysicalNeuronNetwork {
     const counts={};for(const cell of this.neurons)counts[cell.type]=(counts[cell.type]||0)+1;
     return {time:this.time,totalNeurons:this.neurons.length,totalSynapses:this.synapses.length,totalSpikes:this.totalSpikes,
       groups:this.last.groups||{},model:this.last.model||"HH-inspired gated conductance model",cellTypes:counts,
+      pathways:CAT_NEURAL_PATHWAYS.map(p=>({id:p.id,from:p.from,to:p.to,region:p.region,sensory:p.sensory||null,events:this.pathwayActivity[p.id].events,meanWeight:this.pathwayActivity[p.id].weight})),
       channelGates:{sodiumActivation:"m",sodiumInactivation:"h",potassiumActivation:"n"},
       synapticTransmission:{queuedEvents:this.eventQueue.length,glutamate:this.synapses.filter(s=>s.transmitter==="glutamate").length,
         GABA:this.synapses.filter(s=>s.transmitter==="GABA").length,
