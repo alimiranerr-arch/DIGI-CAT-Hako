@@ -645,6 +645,7 @@ test("full cognitive brain exposes integrated network state without changing leg
   for(let i=0;i<80;i++)b.step(.025,{hunger:55,energy:65,curiosity:70,stress:12},{food:.3,toy:.7,novelty:.8,balance:.6},{visual:.9,sound:.4,touch:.5,smell:.2,balance:.7});
   const snap=b.snapshot();
   assert.ok(["eat","play","rest","explore"].includes(snap.action));
+  assert.equal(snap.systems.networkIntegration,true);
   assert.ok(snap.networkIntegration.bandPower.gamma>=0);
   assert.ok(snap.networkIntegration.attention.focus);
   assert.ok(snap.networkIntegration.sensorimotor.closedLoop>=0);
