@@ -87,7 +87,10 @@ const catRoot=group(scene,"DIGI-CAT");const catBody=group(catRoot,"Cat body");ca
 sphere(catBody,"torso",[0,.42,0],[.54,.4,.82],mat(0xcbb69a));
 sphere(catBody,"chest",[0,.42,-.48],[.37,.34,.33],mat(0xe3d0b2));
 sphere(catBody,"head",[0,.95,-.67],[.4,.38,.38],mat(0xd6c19f));
-const earMat=mat(0xc7a0a0);for(const x of [-.26,.26]){const e=new THREE.Mesh(new THREE.ConeGeometry(.17,.37,4),mat(0xd4bd9d));e.position.set(x,1.24,-.72);e.rotation.z=x<0?.25:-.25;catBody.add(e);sphere(catBody,"inner ear",[x,1.22,-.59],[.075,.12,.04],earMat);}
+const earMat=mat(0xc7a0a0),earPivots=[];
+for(const x of [-.26,.26]){
+ const pivot=group(catBody,"catEar",[x,1.18,-.72]);const e=new THREE.Mesh(new THREE.ConeGeometry(.17,.37,4),mat(0xd4bd9d));e.position.y=.06;e.rotation.z=x<0?.25:-.25;pivot.add(e);sphere(pivot,"inner ear",[0,.04,.13],[.075,.12,.04],earMat);earPivots.push({pivot,side:x<0?-1:1});
+}
 for(const x of [-.15,.15])sphere(catBody,"eye",[x,1.02,-.992],[.045,.066,.025],mat(0x263d39,.3));
 sphere(catBody,"nose",[0,.88,-1.045],[.055,.04,.03],mat(0x9d6d73));
 // Dört ayrı bacak ve eklem: fallback kedi artık yalnızca gövde sallamıyor.
@@ -100,21 +103,27 @@ for(const x of [-.3,.3])for(const z of [-.43,.48]){
 }
 const catHead=catBody.getObjectByName("head");
 const catEyes=catBody.children.filter(o=>o.name==="eye");
+const whiskerMaterial=new THREE.LineBasicMaterial({color:0x6e6255,transparent:true,opacity:.72});
+const whiskerPoints=[];
+for(const side of [-1,1])for(let i=0;i<3;i++){const y=.88+(i-1)*.055;whiskerPoints.push(side*.22,y,-1.02,side*.78,y+(i-1)*.12,-1.08);}
+const whiskerGeometry=new THREE.BufferGeometry();whiskerGeometry.setAttribute("position",new THREE.Float32BufferAttribute(whiskerPoints,3));const whiskers=new THREE.LineSegments(whiskerGeometry,whiskerMaterial);catBody.add(whiskers);
 const tailPivot=group(catBody,"tailPivot",[-.08,.55,.66]);const tailMesh=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.75,4,8),mat(0xc5a986));tailMesh.position.set(0,.23,.38);tailMesh.rotation.x=-.7;tailPivot.add(tailMesh);
 let catModelKind="procedural 3D fallback", catMixer=null, catActions={}, activeAction=null, walkClock=0, importedCat=null, importedBaseY=0,catRig=null,ownerRig=null;
 const catUrl=body.dataset.catSrc;
 function fitModel(root,targetSize){const b=new THREE.Box3().setFromObject(root);const size=b.getSize(new THREE.Vector3());const center=b.getCenter(new THREE.Vector3());const max=Math.max(size.x,size.y,size.z)||1;const scale=targetSize/max;root.scale.setScalar(scale);root.position.sub(center.multiplyScalar(scale));root.position.y+=(size.y*scale)/2;return new THREE.Box3().setFromObject(root);}
 function setModelMaterial(root){root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(!o.material){o.material=mat(0xd3c7b8);}}});}
 function collectRig(root){
- const rig={bones:[],head:null,arms:[],legs:[]};
- root.traverse(o=>{if(!o.isBone)return;const n=o.name.toLowerCase();rig.bones.push({bone:o,name:n,base:o.rotation.clone()});if(/head|neck/.test(n))rig.head=rig.head||o;if(/arm|shoulder|upperarm|forearm|elbow|hand/.test(n))rig.arms.push({bone:o,name:n,base:o.rotation.clone()});if(/leg|thigh|hip|knee|calf|foot|ankle/.test(n))rig.legs.push({bone:o,name:n,base:o.rotation.clone()});});
+ const rig={bones:[],head:null,arms:[],legs:[],ears:[],tails:[]};
+ root.traverse(o=>{if(!o.isBone)return;const n=o.name.toLowerCase();rig.bones.push({bone:o,name:n,base:o.rotation.clone()});if(/head|neck/.test(n))rig.head=rig.head||o;if(/arm|shoulder|upperarm|forearm|elbow|hand/.test(n))rig.arms.push({bone:o,name:n,base:o.rotation.clone()});if(/leg|thigh|hip|knee|calf|foot|ankle/.test(n))rig.legs.push({bone:o,name:n,base:o.rotation.clone()});if(/ear/.test(n))rig.ears.push({bone:o,name:n,base:o.rotation.clone()});if(/tail/.test(n))rig.tails.push({bone:o,name:n,base:o.rotation.clone()});});
  return rig;
 }
-function animateRig(rig,t,walking,playful=false){
+function animateRig(rig,t,walking,playful=false,instincts=null){
  if(!rig)return;
- if(rig.head){const base=rig.bones.find(b=>b.bone===rig.head)?.base||new THREE.Euler();rig.head.rotation.x=base.x+Math.sin(t*1.25)*.035;rig.head.rotation.y=base.y+Math.sin(t*.7)*.045;}
+ if(rig.head){const base=rig.bones.find(b=>b.bone===rig.head)?.base||new THREE.Euler();const hunt=instincts?.hunting?.target||0,sound=instincts?.sound?.orienting||0,groom=instincts?.grooming?.activity||0;rig.head.rotation.x=base.x+Math.sin(t*1.25)*.035+hunt*.12+groom*.18;rig.head.rotation.y=base.y+Math.sin(t*.7)*.045+(instincts?.sound?.direction==="left"?-.22:instincts?.sound?.direction==="right"?.22:0)*sound;}
  rig.arms.forEach((b,i)=>{const side=/left|_l|\.l/.test(b.name)?-1:1;const swing=walking?Math.sin(t*7+i*Math.PI)*.42:Math.sin(t*1.8+i)*.035;b.bone.rotation.x=b.base.x+swing;if(/shoulder|upperarm|arm/.test(b.name))b.bone.rotation.z=b.base.z+(playful?Math.sin(t*5+i)*.12:side*.025);});
  rig.legs.forEach((b,i)=>{const swing=walking?Math.sin(t*7+i*Math.PI)*.48:playful?Math.sin(t*6+i)*.08:0;b.bone.rotation.x=b.base.x+swing;});
+  rig.ears.forEach((b,i)=>{const side=/left|_l|\.l/.test(b.name)?-1:1;const alert=instincts?.sound?.orienting||0,threat=instincts?.threatPain?.avoidance||0;b.bone.rotation.z=b.base.z+side*(alert*.24+threat*.12)+Math.sin(t*2+i)*.015;});
+  rig.tails.forEach((b,i)=>{const fear=instincts?.threatPain?.avoidance||0,play=instincts?.hunting?.chase||0;b.bone.rotation.x=b.base.x+Math.sin(t*(play>0.4?5:2.2)+i)*(.08+play*.18);b.bone.rotation.z=b.base.z+fear*.2;});
 }
 function colorOwnerModel(root,key){
  // Grab3D/PLY kaynağı tek mesh ve materyalsiz: mesh'i Yüksekliğe göre vertex-color katmanlarına boya.
@@ -242,7 +251,7 @@ const neurons=Object.fromEntries(groups.map(k=>[k,Array.from({length:nCells},(_,
 const activity={eat:0,play:0,rest:0,explore:0},freq={eat:0,play:0,rest:0,explore:0};
 const cognitiveBrain=new CognitiveCatBrain();
 window.DIGICAT=window.DIGICAT||{};window.DIGICAT.brain=cognitiveBrain;
-let brainStimuli={},lastRewardClock=0;
+let brainStimuli={},lastRewardClock=0,liveInstincts=null;
 let spikes={eat:0,play:0,rest:0,explore:0};
 const goals={eat:new THREE.Vector3(6.25,0,-3.35),play:new THREE.Vector3(-2.1,0,4.1),rest:new THREE.Vector3(2.1,0,3.0),explore:new THREE.Vector3(.2,0,.2)};
 function drive(k){const near=(p)=>Math.max(0,1-catRoot.position.distanceTo(p)/3);
@@ -316,20 +325,20 @@ function update(dt){
   // Procedural animation layer for GLB files without a skeleton.
   const catSleeping=action==="REST"&&!moving&&catRoot.position.distanceTo(goals.rest)<1.3;
   const catEating=action==="EAT"&&!moving&&catRoot.position.distanceTo(goals.eat)<1.3;
-  const catPlaying=action==="PLAY";
+  const catPlaying=action==="PLAY";\n   const instincts=liveInstincts||{};\n   const hunting=instincts.hunting||{},soundCue=instincts.sound||{},danger=instincts.threatPain||{},grooming=instincts.grooming||{};\n   const stalking=hunting.phase==="stalk"||hunting.phase==="chase",pouncing=hunting.phase==="pounce";
   if(catBody.visible){
    const playfulHop=catPlaying?Math.max(0,Math.sin(sim*5.5))**5*.38:0;
-   catBody.position.y=Math.sin(sim*(catSleeping?1.7:catPlaying?9:5))*(catSleeping?.008:catPlaying?.045:moving?.035:.018)+playfulHop;
-   catBody.rotation.z=catSleeping?-.09:catEating?-.12:catPlaying?Math.sin(sim*5.5)*.12:moving?Math.sin(sim*11)*.035:Math.sin(sim*1.8)*.012;
+   catBody.position.y=Math.sin(sim*(catSleeping?1.7:catPlaying?9:5))*(catSleeping?.008:catPlaying?.045:moving?.035:.018)+playfulHop+(pouncing?Math.max(0,Math.sin(sim*12))*.16:0);
+   catBody.rotation.z=catSleeping?-.09:catEating?-.12:stalking?-.16:catPlaying?Math.sin(sim*5.5)*.12:moving?Math.sin(sim*11)*.035:Math.sin(sim*1.8)*.012;
    catBody.rotation.x=catPlaying?Math.sin(sim*5.5)*.08:catEating?Math.sin(sim*4)*.025:0;
    catBody.scale.y=.78*(catSleeping?1.04:1+Math.sin(sim*2.4)*.012);
-   catLegs.forEach((leg,i)=>{leg.pivot.rotation.x=catSleeping?-.48:moving?Math.sin(sim*9+i*Math.PI)*.62:catPlaying?Math.sin(sim*7+i)*.28:Math.sin(sim*1.8+i)*.025;});
+   catLegs.forEach((leg,i)=>{leg.pivot.rotation.x=catSleeping?-.48:stalking?-.22:moving?Math.sin(sim*9+i*Math.PI)*.62:catPlaying?Math.sin(sim*7+i)*.28:Math.sin(sim*1.8+i)*.025;});
    const blink=Math.pow(Math.max(0,Math.cos(sim*.83+1.1)),42);
    catEyes.forEach(eye=>eye.scale.y=.066*(1-.92*blink));
-   tailPivot.rotation.x=catSleeping?-.12:Math.sin(sim*(catPlaying?5:2.8))*(catPlaying?.7:.35);
-   tailPivot.rotation.z=Math.sin(sim*(catPlaying?4:1.5))*(catPlaying?.35:.15);
+   tailPivot.rotation.x=catSleeping?-.12:danger.avoidance>.55?.55:Math.sin(sim*(catPlaying||hunting.chase>.4?5:2.8))*(catPlaying?.7:hunting.chase>.4?.55:.35);
+   tailPivot.rotation.z=Math.sin(sim*(catPlaying?4:1.5))*(catPlaying?.35:.15)+(danger.avoidance||0)*.22;\n    catHead.rotation.x=(catSleeping?.08:0)+(stalking?.13:0)+(grooming.activity||0)*.16;catHead.rotation.y=soundCue.direction==="left"?-.22*soundCue.orienting:soundCue.direction==="right"?.22*soundCue.orienting:0;\n    earPivots.forEach(e=>{e.pivot.rotation.z=e.side*((soundCue.orienting||0)*.24+(danger.avoidance||0)*.12);});
   }
-  animateRig(catRig,sim,moving,catPlaying);
+  animateRig(catRig,sim,moving,catPlaying,liveInstincts);
   if(importedCat){
    const importedHop=catPlaying?Math.max(0,Math.sin(sim*5.5))**5*.34:0;
    importedCat.position.y=importedBaseY+Math.sin(sim*(catSleeping?1.7:catPlaying?9:5))*(catSleeping?.006:catPlaying?.035:moving?.025:.012)+importedHop;
