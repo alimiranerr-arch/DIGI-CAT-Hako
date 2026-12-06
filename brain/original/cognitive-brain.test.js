@@ -83,3 +83,22 @@ test("unpublished regional neuron counts are never fabricated as zero",()=>{
     assert.ok(CAT_NEURON_ATLAS.regions[key].confidence.includes("no_separate_count") || CAT_NEURON_ATLAS.regions[key].confidence==="not_measured_in_cat_sample");
   }
 });
+
+test("scaled anatomical populations represent every measured neuron",()=>{
+  const b=brain();
+  const populations=b.anatomicalPopulations;
+  const represented=Object.values(populations).flat().reduce((sum,unit)=>sum+unit.representedNeurons,0);
+  assert.equal(represented,CAT_NEURON_ATLAS.totalBrainNeurons.value);
+  assert.equal(populations.cerebral_cortex.length,242);
+  assert.equal(populations.hippocampus.length,9);
+  assert.equal(populations.cerebellum.length,943);
+  assert.equal(populations.rest_of_brain.length,23);
+  b.step(.016,{hunger:40,energy:60,curiosity:80,stress:10},{toy:.7,food:.2,rest:.4});
+  for(const units of Object.values(b.anatomicalPopulations)){
+    for(const unit of units){
+      assert.ok(unit.activation>=0&&unit.activation<=1);
+      assert.ok(unit.spikes>=0);
+      assert.ok(unit.representedNeurons>0&&unit.representedNeurons<=1_000_000);
+    }
+  }
+});
