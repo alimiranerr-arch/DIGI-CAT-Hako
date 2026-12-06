@@ -26,7 +26,7 @@ export const CAT_ANATOMY_REFERENCE = Object.freeze({
     doi: "10.3389/fnana.2020.00001",
     pubmed: "32116572",
     repository: "https://ecommons.cornell.edu/handle/1813/58775.2",
-    tracts: [
+    tracts: Object.freeze([
       { id: "corpus_callosum", label: "Korpus kallozum", class: "commissural" },
       { id: "fornix", label: "Forniks", class: "association_or_limbic" },
       { id: "cingulum", label: "Singulum", class: "association" },
@@ -36,7 +36,7 @@ export const CAT_ANATOMY_REFERENCE = Object.freeze({
       { id: "inferior_longitudinal_fasciculus", label: "İnferior longitudinal fasikül", class: "association" },
       { id: "superior_longitudinal_fasciculus", label: "Süperior longitudinal fasikül", class: "association" },
       { id: "cerebellar_tracts", label: "Beyincik yolları", class: "cerebellar" }
-    ],
+    ]),
     note: "DTI tractography describes macroscopic white-matter pathways. It does not reveal every axon, synapse or direction of information flow."
   },
   clinicalMriReference: {
