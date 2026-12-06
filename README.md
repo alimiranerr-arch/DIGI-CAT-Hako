@@ -2,13 +2,15 @@
 
 DIGI-CAT, kedi davranışlarını basit bir simülasyon ortamında incelemek için geliştirilen açık kaynaklı bir araştırma prototipidir.
 
-> **Bilimsel sınır:** Bu proje gerçek bir kedinin beynini kopyalamaz; bilinç veya öznel deneyim simüle ettiğini iddia etmez. v0.2'deki LIF ağı, açıklanabilir ve basitleştirilmiş bir hesaplamalı sinir ağı prototipidir.
+> **Bilimsel sınır:** Bu proje gerçek bir kedinin beynini kopyalamaz; bilinç veya öznel deneyim simüle ettiğini iddia etmez. Etap 2, kedi nörobiyolojisinden esinlenen çok bölgeli, açıklanabilir bir hesaplamalı beyin prototipidir.
 
 ## Özellikler
 - 2B ortamda kedi durumları: açlık, enerji, merak ve stres
 - Algı, karar, eylem ve hafıza katmanları
 - Kural tabanlı utility karar sistemi
-- Deneysel LIF (Leaky Integrate-and-Fire) karar ağı
+- Çok bölgeli LIF (Leaky Integrate-and-Fire) karar ağı
+- 12 işlevsel beyin bölgesi ve açıklanabilir bağlantı grafiği
+- Ödül-modülasyonlu plastisite, ilişkisel hafıza ve uyku pekiştirmesi
 - Başsız simülasyon ve otomatik testler
 
 ## Kurulum
@@ -23,8 +25,10 @@ pip install -r requirements.txt
 ## Çalıştırma
 ```bash
 python main.py --brain utility
-python main.py --brain lif
-python main.py --headless --brain lif --steps 6000 --seed 1
+python main.py --brain cognitive
+python main.py --headless --brain cognitive --steps 6000 --seed 1
+python main.py --brain lif  # eski LIF deneyi
+python main.py --brain utility  # kural tabanlı karşılaştırma
 ```
 
 ## Testler
@@ -32,6 +36,12 @@ python main.py --headless --brain lif --steps 6000 --seed 1
 python -m unittest discover -s tests -v
 python -m unittest test_digicat -v
 ```
+
+## Etap 2 — çok bölgeli bilişsel prototip
+
+Yeni `digicat/cognitive_brain.py` modülü 12 işlevsel bölge, LIF eylem nüfusları, homeostatik ihtiyaç girdileri, bağlam tabanlı kısa/uzun süreli izler, ödül-modülasyonlu plastisite ve uyku sırasında bellek tekrarını içerir. Python simülasyonunda varsayılan beyin `cognitive` modelidir. Tarayıcıdaki 3D simülasyon da `site/cognitive-brain.js` ile aynı yaklaşımın JavaScript prototipini kullanır; 12 bölgenin etkinliği arayüzde görüntülenir. Ayrıntılı durum: [ETAP2_PROGRESS.md](ETAP2_PROGRESS.md).
+
+Bu prototipte bağlantı grafiği ve parametreler araştırma başlangıç değerleridir; ölçülmüş kedi connectome verisi değildir. Gerçek kedi beyninin birebir kopyası, gerçek nöron sayısı veya bilinç iddiası yapılmaz.
 
 ## v0.2 LIF prototipi
 LIF nöronları sızıntılı membran potansiyelini ve eşik aşımında spike üretimini basitçe temsil eder. Dört çıktı popülasyonu (EAT, PLAY, REST, EXPLORE) sabit, elle belirlenmiş ağırlıklarla beslenir. Bu sürümde öğrenme/plastisite yoktur; ağ biyolojik ölçekte kalibre edilmemiştir.
@@ -43,7 +53,7 @@ Sonuçlar ölçülebilir, tekrarlanabilir ve sınırları açıkça belirtilmiş
 
 ## Tarayıcı laboratuvarı: 3D
 
-Tarayıcı laboratuvarı Three.js tabanlı 3D bir ev ortamıdır. Üç kamera modu bulunur: serbest kamera, kedinin gözünden ve sahibinin gözünden. Kedi; WASD/ok tuşları, zemin tıklaması ve mama, oyun, dinlenme, sevme komutlarıyla yönlendirilebilir. Açlık, enerji, merak ve stres değişkenleri ile dört LIF karar grubunun etkinliği birlikte gösterilir.
+Tarayıcı laboratuvarı Three.js tabanlı 3D bir ev ortamıdır. Üç kamera modu bulunur: serbest kamera, kedinin gözünden ve sahibinin gözünden. Kedi; WASD/ok tuşları, zemin tıklaması ve mama, oyun, dinlenme, sevme komutlarıyla yönlendirilebilir. Açlık, enerji, merak ve stres değişkenleri ile dört karar nüfusu ve 12 işlevsel beyin bölgesinin etkinliği birlikte gösterilir. Ödül sinyalleri bağlantı ağırlıklarını günceller; dinlenme sırasında kısa süreli izler pekiştirilir.
 
 - `site/assets/cat.glb`: `cat.blend` dosyasından Blender 5.0.1 ile dışa aktarılan gerçek kedi modeli.
 - `site/assets/model-a.glb` ve `model-b.glb`: Depoya yüklenen iki ek GLB model adayı; arayüzde sahibin modeli olarak seçilebilir.
