@@ -274,7 +274,11 @@ function neural(dt){
   ownerRecognized:ownerDistance<3?1-ownerDistance/3:0,socialBond:ownerDistance<2?.45:0,
   groomingNeed:clamp(state.stress/100*.32),mapConfidence:.72,targetDistance:toyDistance/12,jumpReadiness:toyDistance<2?.5:0,routeMemory:.45,
   territoryFamiliarity:.7,territoryIntrusion:0,pain:state.pain??0,threat:state.threat??0,
-  foodScent:Math.max(0,1-foodDistance/6),scentNovelty:.16
+  foodScent:Math.max(0,1-foodDistance/6),scentNovelty:.16,
+  bodyAwareness:clamp(catRoot.position.length()/12),problemSolving:clamp((toyDistance>2.8&&toyDistance<4.5)? .35:0),
+  attention:{toy:Math.max(0,1-toyDistance/5),food:Math.max(0,1-foodDistance/5),owner:ownerDistance<4?1-ownerDistance/4:0,novelty:.16},
+  humanGesture:ownerDistance<3?1-ownerDistance/3:0,preference:Math.max(0,...Object.values(cognitiveBrain.values).map(v=>(v+1)/2)),
+  expectation:Math.abs(cognitiveBrain.lastPredictionError),socialObservation:0,impulseControl:1-clamp(state.stress/100)*.55
  };
  const best=cognitiveBrain.step(dt,state,near,brainStimuli);
  brainStimuli={};
@@ -400,6 +404,15 @@ function updateBrain(){
  const snap=cognitiveBrain.snapshot();
  Object.entries(snap.regions).forEach(([key,value])=>{const bar=document.getElementById("region-"+key);if(bar)bar.style.width=(value*100)+"%";});
  const memory=document.getElementById("brainMemory");if(memory)memory.textContent="Uzun hafıza: "+snap.memories+" · Uyku tekrarları: "+snap.replayed;
+ if(card&&!document.getElementById("cognitionMap")){
+  const panel=document.createElement("div");panel.className="region-panel";panel.innerHTML='<div class="region-head"><b>İLERİ BİLİŞSEL SİSTEMLER</b><small id="cognitionFocus">Odak: —</small></div><div class="cognition-map" id="cognitionMap"></div><p class="region-foot">Canlı göstergeler oyun girdilerinden türetilen hesaplamalı davranış sinyalleridir; bilinç veya gerçek beyin ölçümü değildir.</p>';
+  card.appendChild(panel);
+  const style=document.createElement("style");style.textContent='.cognition-map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}.cognition-cell{background:#102231;border:1px solid #ffffff10;border-radius:9px;padding:8px;min-width:0}.cognition-cell span{display:block;font-size:9px;color:#a9bdc8}.cognition-cell i{display:block;height:4px;background:#263e4d;border-radius:8px;margin-top:7px;overflow:hidden}.cognition-cell i b{display:block;height:100%;background:linear-gradient(90deg,#6b9ed0,#8bd1bd);border-radius:8px}';document.head.appendChild(style);
+  const names={bodyAwareness:"Beden farkındalığı",problemSolving:"Problem çözme",attention:"Dikkat ve odak",longTermMemory:"Uzun süreli hafıza",curiosity:"Merak",humanGesture:"İnsan hareketleri",preference:"Tercih",expectation:"Beklenti / sürpriz",socialLearning:"Sosyal öğrenme",impulseControl:"Dürtü kontrolü"};
+  Object.entries(names).forEach(([key,name])=>{const e=document.createElement("div");e.className="cognition-cell";e.innerHTML='<span>'+name+'</span><i><b id="cognition-'+key+'"></b></i>';document.getElementById("cognitionMap").appendChild(e);});
+ }
+ Object.entries(snap.cognition||{}).forEach(([key,value])=>{if(typeof value==="number"){const bar=document.getElementById("cognition-"+key);if(bar)bar.style.width=(value*100)+"%";}});
+ const focus=document.getElementById("cognitionFocus");if(focus&&snap.cognition)focus.textContent="Odak: "+snap.cognition.focus;
 }
 function updateCamera(moving){
  if(cameraMode==="free"){orbit.update();return;}
