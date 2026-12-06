@@ -65,6 +65,28 @@ class CognitiveBrainTests(unittest.TestCase):
         self.assertGreater(self.brain.last_prediction_error, 0.0)
         self.assertGreater(self.brain.weights[action]["hunger"], before)
 
+    def test_memory_recalls_similar_contexts_not_only_exact_bins(self):
+        current = {"hunger": .72, "low_energy": .2, "curiosity": .3,
+                   "stress": .1, "food_visible": 1.0, "toy_visible": 0.0}
+        similar = dict(current)
+        similar["hunger"] = .65
+        distant = {key: 1.0 - value for key, value in current.items()}
+        self.brain.long_term = [
+            {"action": "eat", "value": .9, "features": similar},
+            {"action": "eat", "value": -.8, "features": distant},
+        ]
+        recalled = self.brain._recall_value(current, "eat")
+        self.assertGreater(recalled, .5)
+        self.assertLess(recalled, 1.0)
+
+    def test_memory_does_not_recall_unrelated_action(self):
+        current = {"hunger": .9, "low_energy": .1, "curiosity": .2,
+                   "stress": .1, "food_visible": 1.0, "toy_visible": 0.0}
+        self.brain.long_term = [
+            {"action": "play", "value": 1.0, "features": dict(current)}
+        ]
+        self.assertEqual(self.brain._recall_value(current, "eat"), 0.0)
+
     def test_sleep_consolidates_recent_traces(self):
         self.brain.decide(self.obs)
         self.brain.decide(self.obs)
