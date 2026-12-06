@@ -137,7 +137,7 @@ export class CognitiveCatBrain {
       if(Object.prototype.hasOwnProperty.call(this.weights[action],key))
         this.weights[action][key]=clamp(this.weights[action][key]+.02*error*value,-1,2);
     this.values[action]=clamp(this.values[action]+.08*error,-1,1);
-    try{localStorage.setItem("digicat-original-brain",JSON.stringify({version:1,weights:this.weights,values:this.values,memories:this.memories.slice(-80)}));}catch(_){}
+    try{localStorage.setItem("digicat-original-brain",JSON.stringify({version:1,weights:this.weights,values:this.values,memories:this.memories.slice(-80),habits:this.memorySystem.habits}));}catch(_){}
   }
   stimulate(kind,intensity=.6){
     if(Object.prototype.hasOwnProperty.call(this.stimuli,kind))this.stimuli[kind]=clamp(this.stimuli[kind]+intensity);
