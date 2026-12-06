@@ -183,10 +183,10 @@ function loadOwner(key){
    // Kullanıcının gönderdiği white_mesh GLB modelini ana sahip karakteri olarak kullan.
    const model=g.scene;setModelMaterial(model);fitModel(model,2.0);colorOwnerModel(model,key);
    const meshCount=[];model.traverse(o=>{if(o.isMesh)meshCount.push(o);});
-   if(!meshCount.length)throw new Error("GLB içinde görünür mesh bulunamadı");
+   if(!meshCount.length){console.error("Owner GLB içinde görünür mesh bulunamadı");$("assetList").children[1].innerHTML='<i class="pending"></i>Modelde görünür 3D parça yok · yedek karakter gösteriliyor';return;}
    model.name="Imported owner model";model.visible=true;thisOwner.add(model);fallbackOwner.visible=false;ownerRig=collectRig(model);
    $("assetList").children[1].innerHTML='<i class="done"></i>'+(key==="a"?"Erkek":"Kadın")+' · yüklenen 3D model aktif ('+meshCount.length+' parça)';
- },undefined,()=>{if(requestToken!==ownerLoadToken)return;console.error("DIGI-CAT owner GLB load failed:",arguments[0]);fallbackOwner.visible=true;$("assetList").children[1].innerHTML='<i class="pending"></i>'+(key==="a"?"Erkek":"Kadın")+' model yüklenemedi · yedek karakter gösteriliyor';});
+ },undefined,(error)=>{if(requestToken!==ownerLoadToken)return;console.error("DIGI-CAT owner GLB load failed:",error);fallbackOwner.visible=true;$("assetList").children[1].innerHTML='<i class="pending"></i>'+(key==="a"?"Erkek":"Kadın")+' model yüklenemedi · yedek karakter gösteriliyor';});
 }
 $("ownerModel").addEventListener("change",e=>loadOwner(e.target.value));
 // Sahip ilk açılışta da sahnede hazır bulunsun.
