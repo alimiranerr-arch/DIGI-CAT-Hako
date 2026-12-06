@@ -32,3 +32,32 @@ test("invalid actions do not change the model",()=>{
   b.learn("fly",1);
   assert.equal(JSON.stringify(b.weights),before);
 });
+
+test("3D lab compatibility exposes bounded neuron populations and live metrics",()=>{
+  const b=brain();
+  const chosen=b.step(.016,{hunger:70,energy:30,curiosity:50,stress:20},{food:.8});
+  assert.ok(["eat","play","rest","explore"].includes(chosen));
+  assert.equal(b.populations[chosen].length,24);
+  const snap=b.snapshot();
+  for(const action of ["eat","play","rest","explore"]){
+    assert.equal(snap.activity[action],b.activity[action]);
+    assert.ok(snap.activity[action]>=0&&snap.activity[action]<=1);
+    assert.ok(snap.spikes[action]>=0);
+    assert.ok(snap.rates[action]>=0);
+    for(const neuron of b.populations[action]){
+      assert.ok(neuron.v>=0&&neuron.v<=1.5);
+      assert.ok(neuron.refrac>=0);
+    }
+  }
+});
+
+test("population metrics remain finite during repeated simulation steps",()=>{
+  const b=brain();
+  for(let i=0;i<1200;i++)b.step(1/60,{hunger:i%100,energy:100-(i%100),curiosity:55,stress:15},{toy:.4,food:.2,rest:.3});
+  const snap=b.snapshot();
+  for(const action of ["eat","play","rest","explore"]){
+    assert.ok(Number.isFinite(snap.activity[action]));
+    assert.ok(Number.isFinite(snap.rates[action]));
+    assert.ok(Number.isFinite(snap.spikes[action]));
+  }
+});
