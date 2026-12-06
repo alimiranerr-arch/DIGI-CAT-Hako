@@ -52,6 +52,19 @@ class CognitiveBrainTests(unittest.TestCase):
             self.brain.weights[first_action.value]["hunger"], expected
         )
 
+
+    def test_learning_uses_reward_prediction_error(self):
+        self.brain.decide(self.obs)
+        action = Intent.EAT.value
+        self.brain.values[action] = .8
+        before = self.brain.weights[action]["hunger"]
+        self.brain.learn(SimpleNamespace(intent=action, reward=.8))
+        self.assertAlmostEqual(self.brain.last_prediction_error, 0.0)
+        self.assertAlmostEqual(self.brain.weights[action]["hunger"], before)
+        self.brain.learn(SimpleNamespace(intent=action, reward=1.0))
+        self.assertGreater(self.brain.last_prediction_error, 0.0)
+        self.assertGreater(self.brain.weights[action]["hunger"], before)
+
     def test_sleep_consolidates_recent_traces(self):
         self.brain.decide(self.obs)
         self.brain.decide(self.obs)
