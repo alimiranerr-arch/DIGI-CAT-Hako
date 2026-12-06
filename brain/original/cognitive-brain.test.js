@@ -14,6 +14,7 @@ import { CatCognitionSystems } from "./cat-cognition-systems.js";
 import { CatWorldLearningSystems } from "./cat-world-learning-systems.js";
 import { CatLifeExperienceSystems } from "./cat-life-experience-systems.js";
 import { CatNetworkIntegration } from "./cat-network-integration.js";
+import { runCatBehaviorValidation } from "./cat-behavior-validation.js";
 
 function brain(){
   globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
@@ -649,4 +650,43 @@ test("full cognitive brain exposes integrated network state without changing leg
   assert.ok(snap.networkIntegration.bandPower.gamma>=0);
   assert.ok(snap.networkIntegration.attention.focus);
   assert.ok(snap.networkIntegration.sensorimotor.closedLoop>=0);
+});
+
+
+test("coupled neural oscillators expose finite phase locking and state-dependent frequencies",()=>{
+  const coupled=new CatNetworkIntegration({couplingStrength:.8});
+  const uncoupled=new CatNetworkIntegration({couplingStrength:0});
+  let a,b;
+  for(let i=0;i<1200;i++){
+    const input={dt:1/120,action:"explore",actionDrive:{eat:.2,play:.6,rest:.1,explore:.8},sensory:{visual:.7,auditory:.2},sleep:{pressure:.1},novelty:.8};
+    a=coupled.step(input);b=uncoupled.step(input);
+  }
+  assert.notDeepEqual(a.phase,b.phase);
+  assert.ok(a.coherence.phaseLocking>=0&&a.coherence.phaseLocking<=1);
+  assert.ok(a.coherence.rateSynchrony>=0&&a.coherence.rateSynchrony<=1);
+  assert.ok(a.phaseFrequencyHz.play>a.phaseFrequencyHz.rest);
+  for(const phase of Object.values(a.phase))assert.ok(Number.isFinite(phase)&&phase>=0&&phase<2*Math.PI);
+});
+
+test("ethogram-aligned feeding play rest and exploration regression scenarios pass",()=>{
+  const result=runCatBehaviorValidation(CognitiveCatBrain);
+  assert.equal(result.total,4);
+  assert.equal(result.passed,4,JSON.stringify(result.results));
+  assert.ok(result.results.every(row=>row.margin>=0));
+});
+
+test("integrated brain remains bounded through prolonged changing sensory and need inputs",()=>{
+  const b=brain();
+  for(let i=0;i<2400;i++){
+    const phase=i%600;
+    const state=phase<150?{hunger:95,energy:80,curiosity:25,stress:5}:phase<300?{hunger:5,energy:95,curiosity:95,stress:5}:phase<450?{hunger:5,energy:8,curiosity:10,stress:8}:{hunger:10,energy:70,curiosity:65,stress:35};
+    const near=phase<150?{food:.95,smell:.8}:phase<300?{toy:.9,novelty:.8,safe:.9}:phase<450?{rest:.95,safe:.8}:{novelty:.6,threat:.5,safe:.3};
+    b.step(1/60,state,near,{visual:phase<300?.8:.15,sound:.2,touch:.15,smell:phase<150?.8:.1,balance:.7});
+  }
+  const snap=b.snapshot();
+  for(const value of Object.values(snap.activity))assert.ok(Number.isFinite(value)&&value>=0&&value<=1);
+  for(const value of Object.values(snap.networkIntegration.bandPower))assert.ok(Number.isFinite(value)&&value>=0&&value<=1);
+  for(const value of Object.values(snap.networkIntegration.phase))assert.ok(Number.isFinite(value)&&value>=0&&value<2*Math.PI);
+  for(const value of Object.values(snap.networkIntegration.coherence))assert.ok(Number.isFinite(value)&&value>=0&&value<=1);
+  assert.ok(snap.networkIntegration.homeostatic.excitability>=.75&&snap.networkIntegration.homeostatic.excitability<=1.25);
 });
