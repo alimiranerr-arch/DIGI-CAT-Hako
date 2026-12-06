@@ -1,0 +1,82 @@
+name: Prepare DIGI-CAT 3D assets
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cat.zip.001"
+      - "cat.zip.002"
+      - "tools/inspect_and_export_blend.py"
+      - ".github/workflows/prepare-3d-assets.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: prepare-3d-assets
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Reassemble split ZIP archive
+        shell: bash
+        run: |
+          test -s cat.zip.001
+          test -s cat.zip.002
+          cat cat.zip.001 cat.zip.002 > /tmp/cat-model.zip
+          unzip -t /tmp/cat-model.zip
+          mkdir -p /tmp/digicat-model
+          unzip -o /tmp/cat-model.zip -d /tmp/digicat-model
+          echo "Files extracted:"
+          find /tmp/digicat-model -maxdepth 3 -type f -printf '%p (%s bytes)\n'
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+
+      - name: Inspect Blender source and export GLB
+        shell: bash
+        run: |
+          BLEND_FILE="$(find /tmp/digicat-model -type f -iname '*.blend' -print -quit)"
+          if [ -z "$BLEND_FILE" ]; then
+            echo "No .blend file found in the reconstructed archive."
+            exit 1
+          fi
+          mkdir -p site/assets
+          blender --background --python tools/inspect_and_export_blend.py -- "$BLEND_FILE" site/assets/cat.glb site/assets/cat-model-report.json
+          test -s site/assets/cat.glb
+          SIZE=$(stat -c%s site/assets/cat.glb)
+          echo "Exported GLB size: $SIZE bytes"
+          if [ "$SIZE" -gt 95000000 ]; then
+            echo "The exported GLB exceeds GitHub's ordinary file-size comfort limit; not committing it."
+            exit 1
+          fi
+
+      - name: Upload inspection artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: digicat-3d-model-inspection
+          path: |
+            site/assets/cat.glb
+            site/assets/cat-model-report.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Commit exported model for the website
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/assets/cat.glb site/assets/cat-model-report.json
+          if git diff --cached --quiet; then
+            echo "No generated model changes to commit."
+          else
+            git commit -m "Prepare Blender cat model for 3D web lab"
+            git push
+          fi
