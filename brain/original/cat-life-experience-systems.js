@@ -4,7 +4,7 @@ const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(max,Number.isFinite(Number(v)
 const smooth=(a,b,r)=>clamp(a+(b-a)*clamp(r));
 export class CatLifeExperienceSystems{
  constructor(saved={}){
-  this.clock=0;this.hour=clamp(saved.hour??8,0,23.99)*1;this.lastRoutineEvent="";this.routines=saved.routines&&typeof saved.routines==="object"?saved.routines:{};
+  this.clock=0;this.hour=clamp(saved.hour??8,0,23.99)*1;this.lastRoutineEvent="";this.lastManipulation=false;this.lastPerson="";this.routines=saved.routines&&typeof saved.routines==="object"?saved.routines:{};
   this.interactions=saved.interactions&&typeof saved.interactions==="object"?saved.interactions:{};
   this.people=saved.people&&typeof saved.people==="object"?saved.people:{};
   this.history=Array.isArray(saved.history)?saved.history.slice(-100):[];
@@ -36,7 +36,8 @@ export class CatLifeExperienceSystems{
    if(this.dreams.length>20)this.dreams.shift();
   }
   const object=String(input.objectId||"object");
-  if(input.manipulation){const old=this.interactions[object]||{touches:0,success:0};old.touches=Math.min(10000,old.touches+1);old.success=clamp(old.success+(clamp(input.manipulationSuccess)-old.success)*r);this.interactions[object]=old;}
+  if(input.manipulation&&!this.lastManipulation){const old=this.interactions[object]||{touches:0,success:0};old.touches=Math.min(10000,old.touches+1);old.success=clamp(old.success+(clamp(input.manipulationSuccess)-old.success)*r);this.interactions[object]=old;}
+  this.lastManipulation=!!input.manipulation;
   s.objectManipulation=clamp(Object.values(this.interactions).reduce((n,v)=>n+Math.min(v.touches,5),0)/20);
   const comm=clamp(input.communicationResponse);
   s.communicationLoop=smooth(s.communicationLoop,comm,r);
@@ -45,7 +46,8 @@ export class CatLifeExperienceSystems{
   const person=String(input.personId||"unknown");
   if(person!=="unknown"&&(input.personPresent||input.personEvent)){
    const p=this.people[person]||{encounters:0,familiarity:0,lastEvent:""};
-   if(input.personPresent)p.encounters=Math.min(10000,p.encounters+1);
+   if(input.personPresent&&this.lastPerson!==person)p.encounters=Math.min(10000,p.encounters+1);
+   if(input.personPresent)this.lastPerson=person;else if(this.lastPerson===person)this.lastPerson="";
    p.familiarity=smooth(p.familiarity,clamp(input.personFamiliarity??(p.encounters/10)),r);
    if(input.personEvent)p.lastEvent=String(input.personEvent);
    this.people[person]=p;
