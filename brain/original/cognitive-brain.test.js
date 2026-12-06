@@ -379,3 +379,17 @@ test("integrated brain exposes life experience systems and persists them on rewa
   assert.ok(saved.lifeExperience);
   assert.equal(saved.lifeExperience.routines.rest.count,1);
 });
+
+
+test("brain reload restores saved life experience and routines",()=>{
+  let stored=null;
+  globalThis.localStorage={getItem:()=>stored,setItem:(key,value)=>{stored=value;}};
+  const first=new CognitiveCatBrain();
+  first.step(.05,{hunger:20,energy:80,curiosity:50,stress:5},{hour:18,routineEvent:"play",lifeEvent:"toy-play"});
+  first.learn("play",.7);
+  const second=new CognitiveCatBrain();
+  const restored=second.snapshot().lifeExperience;
+  assert.equal(restored.routines.play.count,1);
+  assert.equal(restored.recentHistory.length,1);
+  assert.equal(restored.recentHistory[0].event,"toy-play");
+});
