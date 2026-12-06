@@ -61,3 +61,24 @@ test("population metrics remain finite during repeated simulation steps",()=>{
     assert.ok(Number.isFinite(snap.spikes[action]));
   }
 });
+
+import { CAT_NEURON_ATLAS, getVirtualNeuronCount } from "./cat-neuron-atlas.js";
+
+test("cat neuron atlas keeps sourced counts and scaled virtual populations",()=>{
+  assert.equal(CAT_NEURON_ATLAS.totalBrainNeurons.value,1_200_000_000);
+  assert.equal(CAT_NEURON_ATLAS.regions.cerebral_cortex.neurons,250_000_000);
+  assert.equal(getVirtualNeuronCount("cerebral_cortex"),250);
+  assert.equal(getVirtualNeuronCount("cerebellum"),950);
+  assert.equal(getVirtualNeuronCount("hippocampus"),null);
+  const b=brain();
+  const atlas=b.snapshot().neuronAtlas;
+  assert.equal(atlas.species,"Felis catus");
+  assert.equal(b.snapshot().virtualNeuronCounts.cerebellum,950);
+});
+
+test("unpublished regional neuron counts are never fabricated as zero",()=>{
+  for(const key of ["olfactory_bulb","hippocampus","amygdala","hypothalamus","thalamus","basal_ganglia","brainstem"]){
+    assert.equal(CAT_NEURON_ATLAS.regions[key].neurons,null);
+    assert.equal(CAT_NEURON_ATLAS.regions[key].confidence,"not_separately_quantified");
+  }
+});
