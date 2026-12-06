@@ -25,6 +25,14 @@ export class CognitiveCatBrain {
     this.regions=Object.fromEntries(Object.keys(REGION_LABELS).map(k=>[k,0]));
     this.neuronAtlas=CAT_NEURON_ATLAS;
     this.virtualNeuronCounts=Object.fromEntries(Object.keys(CAT_NEURON_ATLAS.regions).map(region=>[region,getVirtualNeuronCount(region)]));
+    // A virtual unit represents up to one million biological neurons.
+    // The final unit in each region may represent a smaller remainder.
+    this.anatomicalPopulations=Object.fromEntries(Object.entries(CAT_NEURON_ATLAS.regions)
+      .filter(([,data])=>Number.isFinite(data.neurons))
+      .map(([region,data])=>[region,Array.from({length:Math.ceil(data.neurons/CAT_NEURON_ATLAS.scale.neuronsPerVirtualUnit)},(_,i)=>({
+        representedNeurons:Math.min(CAT_NEURON_ATLAS.scale.neuronsPerVirtualUnit,data.neurons-i*CAT_NEURON_ATLAS.scale.neuronsPerVirtualUnit),
+        activation:0,spikes:0
+      }))]));
     this.lastAction="explore";this.lastReward=0;this.lastPredictionError=0;
     this.lastFeatures={};this.featuresByAction={};this.memories=[];this.stimuli={visual:0,sound:0,touch:0,smell:0};
     this.homeostasis={thirst:0,sleepPressure:0};this.t=0;
@@ -77,6 +85,19 @@ export class CognitiveCatBrain {
     this.lastAction=best;this.featuresByAction[best]={...f};this.regions.basal_ganglia=clamp(scores[best]/2);
     this.regions.motor_cortex=this.regions.basal_ganglia;this.regions.brainstem=Math.max(f.stress,f.lowEnergy*.2);
     this.regions.sleep_system=f.sleepPressure;
+    const anatomicalSignals={
+      cerebral_cortex:Math.max(this.regions.visual_cortex,this.regions.auditory_cortex,this.regions.somatosensory_cortex,this.regions.prefrontal_cortex,this.regions.motor_cortex),
+      hippocampus:this.regions.hippocampus,
+      cerebellum:this.regions.motor_cortex,
+      rest_of_brain:Math.max(this.regions.hypothalamus,this.regions.amygdala,this.regions.brainstem)
+    };
+    for(const [region,units] of Object.entries(this.anatomicalPopulations)){
+      const signal=clamp(anatomicalSignals[region]||0);
+      for(const unit of units){
+        unit.activation=clamp(unit.activation*.88+signal*.12);
+        if(unit.activation>=.72){unit.spikes++;unit.activation=.2;}
+      }
+    }
     this.memories.push({action:best,features:{...f},at:this.t});this.memories=this.memories.slice(-80);
     return best;
   }
@@ -96,7 +117,7 @@ export class CognitiveCatBrain {
     if(Object.prototype.hasOwnProperty.call(this.stimuli,kind))this.stimuli[kind]=clamp(this.stimuli[kind]+intensity);
   }
   consolidateSleep(){this.memories=this.memories.slice(-80);return this.memories.length;}
-  snapshot(){return {regions:{...this.regions},neuronAtlas:this.neuronAtlas,virtualNeuronCounts:{...this.virtualNeuronCounts},activity:{...this.activity},
+  snapshot(){return {regions:{...this.regions},neuronAtlas:this.neuronAtlas,virtualNeuronCounts:{...this.virtualNeuronCounts},anatomicalPopulationUnits:Object.fromEntries(Object.entries(this.anatomicalPopulations).map(([k,v])=>[k,v.length])),activity:{...this.activity},
     rates:{...this.rates},spikes:{...this.spikes},
     memories:this.memories.length,traces:this.memories.length,replayed:0,action:this.lastAction,
     reward:this.lastReward,predictionError:this.lastPredictionError,personality:{},habits:0,
