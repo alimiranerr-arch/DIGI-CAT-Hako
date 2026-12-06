@@ -95,6 +95,9 @@ class CognitiveBrain:
         self.weights = {a.value: {f: self._initial_weight(a, f) for f in self.FEATURES}
                         for a in self.ACTIONS}
         self.values = {a.value: 0.0 for a in self.ACTIONS}
+        # Slowly adapting temperament traits (0..1), not fixed labels.
+        self.personality = {"playful": .50, "curious": .55, "calm": .50, "cautious": .25}
+        self.personality_rate = .015
         self.short_term: list[dict[str, Any]] = []
         self.long_term: list[dict[str, Any]] = []
         self.last_features: dict[str, float] = {}
@@ -232,6 +235,29 @@ class CognitiveBrain:
         total = sum(similarity ** 2 for similarity, _ in nearest)
         return sum((similarity ** 2) * emotion for similarity, emotion in nearest) / total
 
+    def _personality_bias(self, action: str) -> float:
+        p = self.personality
+        biases = {
+            Intent.PLAY.value: (p["playful"] - .5) * .22 - p["cautious"] * .04,
+            Intent.EXPLORE.value: (p["curious"] - .5) * .22 - p["cautious"] * .06,
+            Intent.REST.value: (p["calm"] - .5) * .16 + p["cautious"] * .025,
+            Intent.EAT.value: 0.0,
+        }
+        return biases.get(action, 0.0)
+
+    def _adapt_personality(self, action: str, reward: float) -> None:
+        """Davranışların sonuçlarına göre mizacı küçük adımlarla güncelle."""
+        rate = self.personality_rate
+        if action == Intent.PLAY.value:
+            self.personality["playful"] += rate * reward
+        elif action == Intent.EXPLORE.value:
+            self.personality["curious"] += rate * reward
+        elif action == Intent.REST.value:
+            self.personality["calm"] += rate * reward
+        self.personality["cautious"] += rate * (-reward)
+        for trait in self.personality:
+            self.personality[trait] = max(0.0, min(1.0, self.personality[trait]))
+
     def decide(self, obs: Observation) -> Intent:
         self.update_homeostasis(.5)
         f = self._encode(obs)
@@ -243,7 +269,7 @@ class CognitiveBrain:
             associative = sum(self.weights[action.value][k] * v for k, v in f.items())
             remembered = self._recall_value(f, action.value)
             emotional = self._recall_emotion(f, action.value)
-            currents[action] = max(0.0, .12 + associative + .18 * learned + .22 * remembered + .10 * emotional)
+            currents[action] = max(0.0, .12 + associative + .18 * learned + .22 * remembered + .10 * emotional + self._personality_bias(action.value))
         spikes = {a: 0 for a in self.ACTIONS}
         for _ in range(50):
             for action, cells in self.populations.items():
@@ -279,6 +305,7 @@ class CognitiveBrain:
         prediction = self.values[action]
         prediction_error = max(-1.0, min(1.0, reward - prediction))
         self.last_prediction_error = prediction_error
+        self._adapt_personality(action, prediction_error)
         # Prefer the trace captured when this action episode was active.
         # Falling back to last_features keeps the standalone learn() API useful.
         features = self.pending_traces.pop(action, None) or self.last_features or {}
@@ -337,7 +364,8 @@ class CognitiveBrain:
         if not self.state_path:
             return
         data = {"version": 1, "weights": self.weights, "values": self.values,
-                "long_term": self.long_term[-512:], "consolidations": self.consolidations}
+                "long_term": self.long_term[-512:], "consolidations": self.consolidations,
+                "personality": dict(self.personality)}
         temp = self.state_path + ".tmp"
         with open(temp, "w", encoding="utf-8") as handle:
             json.dump(data, handle, ensure_ascii=False)
@@ -360,6 +388,9 @@ class CognitiveBrain:
                     self.values[key] = max(-1.0, min(1.0, float(data.get("values", {}).get(key, 0.0))))
             self.long_term = list(data.get("long_term", []))[-512:]
             self.consolidations = max(0, int(data.get("consolidations", 0)))
+            for trait in self.personality:
+                if trait in data.get("personality", {}):
+                    self.personality[trait] = max(0.0, min(1.0, float(data["personality"][trait])))
         except (OSError, ValueError, TypeError, KeyError) as exc:
             self.load_error = str(exc)
             try:
@@ -381,4 +412,5 @@ class CognitiveBrain:
             "last_prediction_error": self.last_prediction_error,
             "positive_memories": sum(1 for m in self.long_term if float(m.get("emotion", m.get("value", 0.0))) > .1),
             "negative_memories": sum(1 for m in self.long_term if float(m.get("emotion", m.get("value", 0.0))) < -.1),
+            "personality": dict(self.personality),
         }
