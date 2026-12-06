@@ -4,6 +4,7 @@ import { CAT_REGION_ATLAS } from "./cat-region-atlas.js";
 import { CatSynapseNetwork } from "./cat-synapse-network.js";
 import { CatSensorySystem } from "./cat-sensory-system.js";
 import { CatMemorySystem } from "./cat-memory-system.js";
+import { CatEmotionNeedsSystem } from "./cat-emotion-needs-system.js";
 // DIGI-CAT Original Brain v1 — deliberately small baseline.
 // A lightweight needs-and-reward model, not a biological brain simulation.
 export const REGION_LABELS = {
@@ -46,7 +47,7 @@ export class CognitiveCatBrain {
         activation:0,spikes:0
       }))]));
     this.lastAction="explore";this.lastReward=0;this.lastPredictionError=0;
-    this.lastFeatures={};this.featuresByAction={};this.memorySystem=new CatMemorySystem();this.memories=this.memorySystem.episodes;this.stimuli={visual:0,sound:0,touch:0,smell:0,balance:0};
+    this.lastFeatures={};this.featuresByAction={};this.memorySystem=new CatMemorySystem();this.memories=this.memorySystem.episodes;this.emotionNeeds=new CatEmotionNeedsSystem();this.emotionState=this.emotionNeeds.snapshot();this.stimuli={visual:0,sound:0,touch:0,smell:0,balance:0};
     this.homeostasis={thirst:0,sleepPressure:0};this.t=0;
     try{const saved=JSON.parse(localStorage.getItem("digicat-original-brain")||"null");
       if(saved?.version===1){for(const a of ACTIONS){this.values[a]=clamp(saved.values?.[a],-1,1);
@@ -60,8 +61,18 @@ export class CognitiveCatBrain {
     this.homeostasis.thirst=clamp(this.homeostasis.thirst+.00022*delta);
     this.homeostasis.sleepPressure=clamp(this.homeostasis.sleepPressure+.00013*delta);
     if(this.lastAction==="rest")this.homeostasis.sleepPressure=clamp(this.homeostasis.sleepPressure-.00048*delta);
-    const f={hunger:clamp((state.hunger||0)/100),lowEnergy:1-clamp((state.energy||0)/100),
-      curiosity:clamp((state.curiosity||0)/100),stress:clamp((state.stress||0)/100),
+    this.emotionState=this.emotionNeeds.update({
+      hunger:clamp((state.hunger||0)/100),energy:clamp((state.energy||0)/100),
+      novelty:clamp(near.novelty??.12),threat:clamp(near.threat),
+      safe:clamp(near.safe??.65),thirst:this.homeostasis.thirst,
+      externalStress:clamp((state.stress||0)/100),playNeed:clamp(near.playNeed??.25),
+      socialNeed:clamp(near.socialNeed??.2),blockedGoal:clamp(near.blockedGoal)
+    },delta);
+    const f={hunger:this.emotionState.hunger,lowEnergy:1-this.emotionState.energy,
+      curiosity:this.emotionState.curiosity,stress:this.emotionState.stress,
+      fear:this.emotionState.fear,comfort:this.emotionState.comfort,
+      safety:this.emotionState.safety,frustration:this.emotionState.frustration,
+      playNeed:this.emotionState.playNeed,socialNeed:this.emotionState.socialNeed,
       food:clamp(near.food),toy:clamp(near.toy),rest:clamp(near.rest),
       novelty:clamp(near.novelty??.12),thirst:this.homeostasis.thirst,
       sleepPressure:this.homeostasis.sleepPressure};
@@ -149,6 +160,6 @@ export class CognitiveCatBrain {
   snapshot(){return {regions:{...this.regions},neuronAtlas:this.neuronAtlas,cellAtlas:this.cellAtlas,regionAtlas:this.regionAtlas,synapses:this.synapseNetwork.snapshot(),sensory:this.sensorySystem.snapshot(),virtualNeuronCounts:{...this.virtualNeuronCounts},anatomicalPopulationUnits:Object.fromEntries(Object.entries(this.anatomicalPopulations).map(([k,v])=>[k,v.length])),activity:{...this.activity},
     rates:{...this.rates},spikes:{...this.spikes},
     memories:this.memories.length,traces:this.memories.length,replayed:0,memory:this.memorySystem.snapshot(),action:this.lastAction,
-    reward:this.lastReward,predictionError:this.lastPredictionError,personality:{},habits:{...this.memorySystem.habits},
+    reward:this.lastReward,predictionError:this.lastPredictionError,emotions:this.emotionNeeds.snapshot(),personality:{},habits:{...this.memorySystem.habits},
     positiveMemories:this.memorySystem.snapshot().positive,negativeMemories:this.memorySystem.snapshot().negative};}
 }
