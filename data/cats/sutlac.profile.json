@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "profileId": "sutlac",
+  "displayName": "Sütlaç",
+  "species": "Felis catus",
+  "profileType": "individual-cat-reference",
+  "projectRole": "DIGI-CAT individual profile",
+  "profileData": {
+    "appearance": null,
+    "age": null,
+    "sex": null,
+    "knownBehaviors": [],
+    "preferences": [],
+    "voiceSamples": [],
+    "photos": [],
+    "videos": []
+  },
+  "provenance": {
+    "status": "awaiting-user-provided-observations",
+    "note": "Unknown traits are intentionally null or empty. Do not invent Sütlaç's appearance, personality, health, preferences, or behavior."
+  },
+  "privacy": {
+    "containsPersonalOwnerData": false,
+    "shareMediaPubliclyWithoutPermission": false
+  }
+}
