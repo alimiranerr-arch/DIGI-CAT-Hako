@@ -207,3 +207,14 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 - Uyarıcı bağlantılarda glutamat/AMPA-benzeri, baskılayıcı bağlantılarda GABA/GABA-A-benzeri iletim tanımlanır. Vezikül havuzu, olasılıksal olmayan sabit salım vekili, sinaptik aralıkta nörotransmitter birikimi, temizlenme/geri alım ve havuz yenilenmesi izlenir.
 - `snapshot().neuronalDynamics` artık hücre tipi adetlerini, Na/K kapılarını, miyelinli akson sayısını, kuyruktaki sinaptik olayları, salınan/temizlenen nörotransmitter miktarlarını ve vezikül havuzunu raporlar.
 - Bilimsel sınır: Bu model tam Hodgkin–Huxley denklemlerinin kalibre edilmiş çözümü, gerçek kediden ölçülmüş kanal kinetikleri, gerçek nörotransmitter konsantrasyonları veya akson çapı/segment uzunluğu anatomisi değildir. Sayısal parametreler kararlı ve hızlı bir davranış simülasyonu için temsili seçilmiştir.
+
+
+## Part 2 — Aşama 3: Reseptör dinamikleri ve gelişmiş sinaptik plastisite
+
+- original/cat-biophysical-neurons.js uyarıcı sinapslarda AMPA ve NMDA-benzeri, baskılayıcı sinapslarda GABA-A ve yavaş GABA-B-benzeri reseptör durumlarını ayrı zaman sabitleriyle izler.
+- NMDA akımı, membran voltajına bağlı magnezyum blokajının indirgenmiş bir fonksiyonuyla modüle edilir. Bu, tam reseptör biyofiziği veya iyon çözeltisi simülasyonu değildir.
+- Her sinapsın presinaptik ve postsinaptik zaman izi bulunur. Önce presinaptik, ardından postsinaptik etkinlik LTP-benzeri güçlenme; ters sıra LTD-benzeri zayıflama oluşturur. Ağırlıklar 0–0.4 aralığında tutulur.
+- Kalsiyum-benzeri iz ve sınırlı eligibility izi, ödül sinyalinin yalnızca yakın zamanda etkinleşmiş bağlantıları küçük miktarda modüle etmesini sağlar. Nötr ödül kendi başına sürekli ağırlık artışı üretmez.
+- Vezikül havuzları salım sonrası azalır ve etkinlik azaldığında zaman sabitli biçimde yenilenir; kısa süreli kolaylaşma/depresyon vekilleri de izlenir.
+- snapshot().neuronalDynamics.synapticTransmission reseptör sınıflarını, ortalama kalsiyum-benzeri izi ve eligibility düzeyini raporlar. nmdaVoltageBlock() ve applySynapticPlasticity() test edilebilir yardımcı fonksiyonlardır.
+- Bilimsel sınır: AMPA/NMDA/GABA reseptörleri ve LTP/LTD mekanizmaları biyolojiden esinlenen hesaplamalı vekillerdir. Gerçek kediden ölçülmüş kinetik, hücre tipine özgü sinaptik parametreler veya birebir biyolojik plastisite değildir.
