@@ -1,6 +1,7 @@
 import { CAT_NEURON_ATLAS, getVirtualNeuronCount } from "./cat-neuron-atlas.js";
 import { CAT_CELL_ATLAS } from "./cat-cell-atlas.js";
 import { CAT_REGION_ATLAS } from "./cat-region-atlas.js";
+import { CatSynapseNetwork } from "./cat-synapse-network.js";
 // DIGI-CAT Original Brain v1 — deliberately small baseline.
 // A lightweight needs-and-reward model, not a biological brain simulation.
 export const REGION_LABELS = {
@@ -9,7 +10,8 @@ export const REGION_LABELS = {
   hippocampus:"Basit hafıza", amygdala:"Duygusal önem",
   hypothalamus:"İhtiyaçlar", prefrontal_cortex:"Karar hazırlığı",
   basal_ganglia:"Davranış seçimi", motor_cortex:"Hareket kararı",
-  brainstem:"Temel tepkiler", sleep_system:"Dinlenme"
+  brainstem:"Temel tepkiler", sleep_system:"Dinlenme",
+  thalamus:"Duyusal aktarım", cerebellum:"Hareket koordinasyonu"
 };
 const ACTIONS=["eat","play","rest","explore"];
 const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(max,Number(v)||0));
@@ -28,6 +30,8 @@ export class CognitiveCatBrain {
     this.neuronAtlas=CAT_NEURON_ATLAS;
     this.cellAtlas=CAT_CELL_ATLAS;
     this.regionAtlas=CAT_REGION_ATLAS;
+    this.synapseNetwork=new CatSynapseNetwork();
+    this.synapseActivity=this.synapseNetwork.snapshot().activity;
     this.virtualNeuronCounts=Object.fromEntries(Object.keys(CAT_NEURON_ATLAS.regions).map(region=>[region,getVirtualNeuronCount(region)]));
     // A virtual unit represents up to one million biological neurons.
     // The final unit in each region may represent a smaller remainder.
@@ -67,10 +71,17 @@ export class CognitiveCatBrain {
     this.regions.hippocampus=this.memories.length?Math.min(1,this.memories.length/20):0;
     this.regions.prefrontal_cortex=f.curiosity;
     this.stimuli={visual:this.stimuli.visual*.6,sound:this.stimuli.sound*.6,touch:this.stimuli.touch*.6,smell:this.stimuli.smell*.6};
+    this.synapseActivity=this.synapseNetwork.step(this.regions,delta);
+    const networkBias={
+      eat:this.synapseActivity.hypothalamus||0,
+      play:this.synapseActivity.prefrontal_cortex||0,
+      rest:Math.max(this.synapseActivity.hypothalamus||0,this.regions.sleep_system),
+      explore:Math.max(this.synapseActivity.visual_cortex||0,this.synapseActivity.olfactory_bulb||0,this.synapseActivity.hippocampus||0)
+    };
     const scores={};
     for(const a of ACTIONS){
       const association=Object.entries(f).reduce((sum,[k,v])=>sum+(this.weights[a][k]||0)*v,0);
-      scores[a]=association+this.values[a]*.15;
+      scores[a]=association+this.values[a]*.15+networkBias[a]*.12;
     }
     const best=ACTIONS.reduce((a,b)=>scores[b]>scores[a]?b:a,"explore");
     // Turn action scores into bounded population activity and update simple leaky cells.
@@ -121,7 +132,7 @@ export class CognitiveCatBrain {
     if(Object.prototype.hasOwnProperty.call(this.stimuli,kind))this.stimuli[kind]=clamp(this.stimuli[kind]+intensity);
   }
   consolidateSleep(){this.memories=this.memories.slice(-80);return this.memories.length;}
-  snapshot(){return {regions:{...this.regions},neuronAtlas:this.neuronAtlas,cellAtlas:this.cellAtlas,regionAtlas:this.regionAtlas,virtualNeuronCounts:{...this.virtualNeuronCounts},anatomicalPopulationUnits:Object.fromEntries(Object.entries(this.anatomicalPopulations).map(([k,v])=>[k,v.length])),activity:{...this.activity},
+  snapshot(){return {regions:{...this.regions},neuronAtlas:this.neuronAtlas,cellAtlas:this.cellAtlas,regionAtlas:this.regionAtlas,synapses:this.synapseNetwork.snapshot(),virtualNeuronCounts:{...this.virtualNeuronCounts},anatomicalPopulationUnits:Object.fromEntries(Object.entries(this.anatomicalPopulations).map(([k,v])=>[k,v.length])),activity:{...this.activity},
     rates:{...this.rates},spikes:{...this.spikes},
     memories:this.memories.length,traces:this.memories.length,replayed:0,action:this.lastAction,
     reward:this.lastReward,predictionError:this.lastPredictionError,personality:{},habits:0,
