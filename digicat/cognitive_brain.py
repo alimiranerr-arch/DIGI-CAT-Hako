@@ -242,7 +242,30 @@ class CognitiveBrain:
         return action + "|" + self._context_key(features)
 
     def _habit_bias(self, features: dict[str, float], action: str) -> float:
-        return .18 * self.habits.get(self._habit_key(features, action), 0.0)
+        """Yakın bağlamlardaki alışkanlıkları da benzerlik oranında kullan."""
+        current = [min(3, int(features[key] * 4)) for key in
+                   ("hunger", "low_energy", "curiosity", "stress",
+                    "food_visible", "toy_visible")]
+        candidates: list[tuple[float, float]] = []
+        for key, strength in self.habits.items():
+            parts = key.split("|")
+            if len(parts) != 7 or parts[0] != action:
+                continue
+            try:
+                stored = [int(value) for value in parts[1:]]
+            except ValueError:
+                continue
+            if any(value < 0 or value > 3 for value in stored):
+                continue
+            distance = sum(abs(a - b) for a, b in zip(current, stored)) / 18.0
+            similarity = max(0.0, 1.0 - distance)
+            if similarity >= .55 and strength > 0:
+                candidates.append((similarity, strength))
+        nearest = sorted(candidates, key=lambda item: item[0], reverse=True)[:12]
+        total = sum(similarity ** 2 for similarity, _ in nearest)
+        recalled = (sum(similarity ** 2 * strength for similarity, strength in nearest) / total
+                    if total else 0.0)
+        return .18 * recalled
 
     def _update_habit(self, features: dict[str, float], action: str, reward: float) -> None:
         key = self._habit_key(features, action)
