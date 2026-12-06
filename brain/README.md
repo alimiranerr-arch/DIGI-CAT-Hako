@@ -127,8 +127,18 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 - Ana beyin bu çıktıları `snapshot().worldLearning` ve `snapshot().personality` alanlarında sunar. 3D laboratuvar paneli dünya modeli, öğrenme sinyalleri ve kişilik göstergelerini canlı gösterir.
 - Oyun dışı sosyal öğrenme, gerçek insan jestleri veya gerçek nesne algısı sağlanmadığında bunlar yalnızca mevcut sahneden türetilen yaklaşık girdilerle temsil edilir. Sistem bilinç veya biyolojik öğrenme kanıtı değildir.
 
+## Part 41–50 — Yaşam deneyimi, rutin ve davranış dizileri
+
+- `original/cat-life-experience-systems.js` on yeni davranış göstergesi ekler: uyku sırasında deneyimlerden rüya benzeri kayıt üretimi, zaman algısı, günlük rutin öğrenme, nesne etkileşimleri, iletişim geri bildirimi, güvenli keşif stratejisi, stres toparlanması, kişi/olay bağlamı, davranış zincirleri ve gelişim geçmişi.
+- Oyun saati ve eylem geçişleri rutin girdilerini oluşturur. Aynı eylem her karede tekrar sayılmaz; yalnızca rutin olayı değiştiğinde yeni örnek kaydedilir.
+- Uyku sırasında son deneyimlerden sınırlı rüya benzeri kayıtlar çıkarılır. Bunlar rüya içeriğinin veya REM uykusunun biyolojik modeli değildir.
+- Nesne etkileşimi, oyuncakla temasın başlangıcında sayılır; aynı temasın her karede tekrar tekrar öğrenilmesi engellenir. Sosyal tanışma sayacı da kişi yakınlığının başlangıcında güncellenir.
+- Rutinler, kişi bağlamı, nesne etkileşimleri, son deneyimler ve rüya benzeri kayıtlar sınırlı boyutta tutulur. `learn()` ödül kaydı sırasında `localStorage` içine `lifeExperience` olarak yazılır ve sonraki açılışta yüklenir.
+- Ana beyin çıktısı `snapshot().lifeExperience` alanındadır. 3D laboratuvarında yaşam deneyimi, rutin, zaman, rüya benzeri kayıt ve gelişim göstergeleri için canlı panel bulunur.
+- Saat, kişi, oyuncak, uyku ve sosyal geri bildirim verileri oyun sahnesinden gelen yaklaşık ipuçlarıdır. Sistem gerçek kedi rüyası, bilinç, biyolojik zaman algısı veya klinik davranış değerlendirmesi değildir.
+
 ## Projenin kapsamı ve doğrulama durumu
 
-- Parçalar 1–40 kaynak kodda tamamlanmış prototip modülleridir. Gerçek kedi beyninin birebir kopyası, biyolojik sinir ağı veya veterinerlik simülatörü değildir.
-- Kaynak modüller JavaScript çalışma ortamında yüklenip çalıştırılarak doğrulandı; mevcut `cognitive-brain.test.js` içindeki 23 testin tamamı geçti (23/23). Ek olarak 1.200 adımlık uzun simülasyon, içgüdüsel/bilişsel/dünya-öğrenme sinyallerinin sonlu kalması, `site/three-lab.js` sözdizimi, beyin-animasyon bağlantıları ve canlı biliş/dünya modeli/kişilik panelleri kontrol edildi.
-- Bu ortamda depo klonlanamadığı için yerel `node --test` komutu ve gerçek tarayıcı/WebGL uçtan uca testi çalıştırılamadı. Bu nedenle 23/23 sonucu kaynak kodun test senaryolarının izole JavaScript doğrulamasıdır; gerçek tarayıcı testi yerine geçmez.
+- Parçalar 1–50 kaynak kodda tamamlanmış prototip modülleridir. Gerçek kedi beyninin birebir kopyası, biyolojik sinir ağı veya veterinerlik simülatörü değildir.
+- Kaynak modüller JavaScript çalışma ortamında yüklenip çalıştırılarak doğrulandı; mevcut `cognitive-brain.test.js` içindeki 31 testin tamamı geçti (31/31). Ek olarak 2.400 adımlık uzun simülasyon, içgüdüsel/bilişsel/dünya-öğrenme/yaşam-deneyimi sinyallerinin sonlu kalması, `site/three-lab.js` sözdizimi, beyin-animasyon bağlantıları ve canlı biliş/dünya modeli/kişilik/yaşam deneyimi panelleri kontrol edildi.
+- Bu ortamda depo klonlanamadığı için yerel `node --test` komutu ve gerçek tarayıcı/WebGL uçtan uca testi çalıştırılamadı. Bu nedenle 31/31 sonucu kaynak kodun test senaryolarının izole JavaScript doğrulamasıdır; gerçek tarayıcı testi yerine geçmez.
