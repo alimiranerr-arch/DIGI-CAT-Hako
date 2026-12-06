@@ -106,6 +106,7 @@ class CognitiveBrain:
         self.last_spikes: dict[str, int] = {}
         self.last_action: Intent | None = None
         self.last_reward = 0.0
+        self.last_prediction_error = 0.0
         # Sensory buffers retain brief stimuli and decay over time instead of
         # being overwritten by the next decision cycle.
         self.sensory_inputs = {
@@ -224,14 +225,19 @@ class CognitiveBrain:
             return
         reward = max(-1.0, min(1.0, float(experience.reward)))
         self.last_reward = reward
+        # Dopamine-like reward prediction error: learn what was better or
+        # worse than expected, rather than reinforcing every positive outcome.
+        prediction = self.values[action]
+        prediction_error = max(-1.0, min(1.0, reward - prediction))
+        self.last_prediction_error = prediction_error
         # Prefer the trace captured when this action episode was active.
         # Falling back to last_features keeps the standalone learn() API useful.
         features = self.pending_traces.pop(action, None) or self.last_features or {}
         for name, value in features.items():
             old = self.weights[action].get(name, 0.0)
-            delta = self.learning_rate * reward * value
+            delta = self.learning_rate * prediction_error * value
             self.weights[action][name] = max(-1.0, min(1.5, old + delta))
-        self.values[action] = max(-1.0, min(1.0, .92 * self.values[action] + .08 * reward))
+        self.values[action] = max(-1.0, min(1.0, prediction + .08 * prediction_error))
         record = {"context": self._context_key(features) if features else "",
                   "action": action, "value": reward, "features": dict(features)}
         self.long_term.append(record)
@@ -321,4 +327,5 @@ class CognitiveBrain:
             "consolidations": self.consolidations,
             "last_action": self.last_action.value if self.last_action else None,
             "last_reward": self.last_reward,
+            "last_prediction_error": self.last_prediction_error,
         }
