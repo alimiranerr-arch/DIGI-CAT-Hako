@@ -51,3 +51,12 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 - `stimulate("balance", intensity)` ile denge kanalı da uyarılabilir; mevcut `visual`, `sound`, `touch` ve `smell` uyarıları korunur.
 - `snapshot().sensory` kanal etkinliklerini ve giriş sayacını verir.
 - Bu katman oyun tarafından sağlanan normalize girdileri işler; gerçek kamera, mikrofon veya biyolojik reseptör verisi üretmez.
+
+## Part 5 — Hafıza, öğrenme ve alışkanlıklar
+
+- `original/cat-memory-system.js` deneyimleri olay anısı olarak tutar; aynı davranışta her karede yeni kayıt açmak yerine kayıtları zamana ve davranış değişimine göre sınırlar.
+- Benzer ihtiyaç/çevre durumlarında geçmiş olayları geri çağırır ve seçime küçük bir hatırlama katkısı verir.
+- `learn(action, reward)` ödül veya olumsuz geri bildirimle ilgili anıyı işaretler; davranış alışkanlıklarını kademeli güçlendirir veya zayıflatır.
+- `consolidateSleep()` kayıtları sınırlar ve alışkanlıkları hafifçe dengeler. Öğrenilen ağırlıklar, anılar ve alışkanlıklar mevcut tarayıcı depolama kaydına yazılır.
+- `snapshot().memory` olay sayısını, alışkanlık düzeylerini, son hatırlamayı ve olumlu/olumsuz anı sayılarını sunar.
+- Bu, sınırlı ve açıklanabilir bir yazılım hafızasıdır; kedinin gerçek hipokampusunun veya biyolojik öğrenmesinin birebir modeli değildir.
