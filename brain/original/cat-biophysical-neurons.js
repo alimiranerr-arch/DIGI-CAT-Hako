@@ -1,6 +1,15 @@
 // DIGI-CAT: reduced conductance-based, multi-compartment neuron population.
 // HH-inspired channel gates and synaptic transmission proxies; not a calibrated feline cell model.
 const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(max,Number.isFinite(v)?v:0));
+export const nmdaVoltageBlock=(voltage)=>1/(1+.28*Math.exp(-.062*voltage));
+export function applySynapticPlasticity(syn,{preSpike=false,postSpike=false,reward=0,dt=.0025}={}){
+  if(preSpike){syn.weight=clamp(syn.weight-.0018*syn.postTrace,0,.4);syn.preTrace+=1;syn.calciumTrace+=.12;}
+  if(postSpike){syn.weight=clamp(syn.weight+.0022*syn.preTrace,0,.4);syn.postTrace+=1;syn.calciumTrace+=.16;}
+  syn.eligibility=clamp(syn.eligibility+syn.calciumTrace*dt,0,2);
+  const r=clamp(reward,-1,1);
+  if(r!==0&&syn.eligibility>0){syn.weight=clamp(syn.weight+r*.00008*syn.eligibility,0,.4);syn.eligibility*=.995;}
+  return syn.weight;
+}
 const GROUPS=["eat","play","rest","explore"],N_PER_GROUP=24,REST=-65,THRESHOLD=-50;
 const sigmoid=(v,mid,slope)=>1/(1+Math.exp(Math.max(-60,Math.min(60,(mid-v)/slope))));
 const TYPES={
@@ -74,7 +83,7 @@ export class CatBiophysicalNeuronNetwork {
         cell.sodiumCurrent=spec.gNa*Math.pow(cell.m,3)*cell.h*(55-v);
         cell.potassiumCurrent=spec.gK*Math.pow(cell.n,4)*(-90-v);
         const dendriticCurrent=(cell.dendriteApical-REST)*.18+(cell.dendriteBasal-REST)*.12;
-        const nmdaDrive=incoming.nmda[cell.id]/(1+.28*Math.exp(-.062*v));
+        const nmdaDrive=incoming.nmda[cell.id]*nmdaVoltageBlock(v);
         const synapticCurrent=incoming.ampa[cell.id]*(0-v)+nmdaDrive*(0-v)+incoming.gabaA[cell.id]*(-75-v)+incoming.gabaB[cell.id]*(-90-v);
         const channelCurrent=(cell.sodiumCurrent+cell.potassiumCurrent)*.00045;
         const leak=-(v-REST),injected=drive*22+dendriticCurrent*.3+synapticCurrent*.12+channelCurrent-cell.adaptation;
@@ -92,11 +101,8 @@ export class CatBiophysicalNeuronNetwork {
         cell.preTrace*=Math.exp(-h/.020);cell.postTrace*=Math.exp(-h/.020);
         cell.rate=cell.rate*.96+(cell.spikesThisSubstep?40:0)*.04;
       }
-      if(this.plasticity){const r=clamp(reward,-1,1);for(const syn of this.synapses){const pre=this.neurons[syn.source],post=this.neurons[syn.target];
-        if(pre.spikesThisSubstep){syn.weight=clamp(syn.weight-.0018*syn.postTrace,0,.4);syn.preTrace+=1;syn.calciumTrace+=.12;}
-        if(post.spikesThisSubstep){syn.weight=clamp(syn.weight+.0022*syn.preTrace,0,.4);syn.postTrace+=1;syn.calciumTrace+=.16;}
-        syn.eligibility=clamp(syn.eligibility+syn.calciumTrace*h,0,2);
-        if(r!==0&&syn.eligibility>0){syn.weight=clamp(syn.weight+r*.00008*syn.eligibility,0,.4);syn.eligibility*=.995;}
+      if(this.plasticity){for(const syn of this.synapses){const pre=this.neurons[syn.source],post=this.neurons[syn.target];
+        applySynapticPlasticity(syn,{preSpike:pre.spikesThisSubstep,postSpike:post.spikesThisSubstep,reward,dt:h});
       }}
     }
     this.time+=delta;const groups={};
