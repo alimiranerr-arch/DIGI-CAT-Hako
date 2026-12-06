@@ -104,4 +104,5 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 ## Projenin kapsamı ve doğrulama durumu
 
 - Parçalar 1–10 kaynak kodda tamamlanmış prototip modülleridir. Gerçek kedi beyninin birebir kopyası, biyolojik sinir ağı veya veterinerlik simülatörü değildir.
-- Bu geliştirme turunda test komutları çalıştırılmadı. Son doğrulama, kullanıcı açıkça `test et` dediğinde yapılacaktır.
+- Kaynak modüller JavaScript çalışma ortamında yüklenip çalıştırılarak doğrulandı; mevcut `cognitive-brain.test.js` içindeki 17 testin tamamı geçti (17/17). Ek olarak 1.200 adımlık uzun simülasyon ve `site/three-lab.js` sözdizimi/geriye dönük `step()` bağlantısı kontrol edildi.
+- Bu ortamda depo klonlanamadığı için yerel `node --test` komutu ve gerçek tarayıcı/WebGL uçtan uca testi çalıştırılamadı. Bu nedenle 17/17 sonucu kaynak kodun test senaryolarının izole JavaScript doğrulamasıdır; gerçek tarayıcı testi yerine geçmez.
