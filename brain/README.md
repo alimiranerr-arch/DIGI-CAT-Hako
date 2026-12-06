@@ -309,3 +309,12 @@ The converter is offline and makes no network requests. It does not download or 
 - `site/cat-pose-brain-bridge.js` exposes `CatPoseBrainBridge`. It accepts temporal records and sends a bounded visual stimulus to a brain object exposing `stimulate("visual", intensity)`. It tracks each subject separately and rejects missing timestamps/centers.
 - The bridge is a reusable integration module and is not yet wired into the main game UI. It does not set motor commands or infer emotion/intent. 2D motion may include camera movement and perspective effects.
 - Tests cover per-subject separation, speed/direction, timestamp requirements, gap handling, invalid inputs, bounded sensory stimulation, and reset behavior.
+
+
+## Pose track quality audit
+
+- `tools/audit_pose_tracks.py` denetlenmiş pose JSON dosyasında kedi kimliği başına kayıtları ayırır.
+- Aynı kedi/aynı kare tekrarlarını ve olağandışı büyük 2D merkez sıçramalarını raporlar; kayıtları otomatik birleştirmez, kimlikleri değiştirmez.
+- Örnek: `python tools/audit_pose_tracks.py digicat-pose-features.json --output digicat-track-audit.json`
+- Büyük sıçrama gerçek hızlı hareket, kamera hareketi, sahne kesmesi veya kimlik karışması olabilir. Bu nedenle uyarı tek başına kimlik değişimini kanıtlamaz.
+- Temiz rapor da kedinin kimliğinin kesin doğru takip edildiğini kanıtlamaz; doğrulanmış bir takipçi ve insan kontrolü gerekir.
