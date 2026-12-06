@@ -1,4 +1,6 @@
 import unittest
+import os
+import tempfile
 from types import SimpleNamespace
 
 from digicat.cognitive_brain import CognitiveBrain, REGIONS
@@ -43,6 +45,18 @@ class CognitiveBrainTests(unittest.TestCase):
     def test_stimulus_reaches_sensory_region(self):
         self.brain.stimulate("sound", .7)
         self.assertGreaterEqual(self.brain.regions["auditory_cortex"], .7)
+
+    def test_learned_weights_persist_across_sessions(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "brain.json")
+            brain = CognitiveBrain(seed=4, state_path=path)
+            brain.decide(self.obs)
+            brain.learn("eat", 1.0)
+            learned = brain.weights["eat"]["hunger"]
+            brain.save_state()
+            restored = CognitiveBrain(seed=4, state_path=path)
+            self.assertAlmostEqual(restored.weights["eat"]["hunger"], learned)
+            self.assertGreater(len(restored.long_term), 0)
 
     def test_homeostasis_is_bounded(self):
         self.brain.update_homeostasis(100000)
