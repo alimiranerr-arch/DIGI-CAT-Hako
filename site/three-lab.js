@@ -278,6 +278,7 @@ function neural(dt){
   bodyAwareness:clamp(catRoot.position.length()/12),problemSolving:clamp((toyDistance>2.8&&toyDistance<4.5)? .35:0),
   attention:{toy:Math.max(0,1-toyDistance/5),food:Math.max(0,1-foodDistance/5),owner:ownerDistance<4?1-ownerDistance/4:0,novelty:.16},
   humanGesture:ownerDistance<3?1-ownerDistance/3:0,preference:Math.max(0,...Object.values(cognitiveBrain.values).map(v=>(v+1)/2)),
+  objectId:"play-toy",objectVisible:Math.max(0,1-toyDistance/5),objectDistance:toyDistance/12,positionX:catRoot.position.x,positionZ:catRoot.position.z,mapConfidence:.72,targetVelocity:.35,similarTaskSuccess:Math.max(0,1-toyDistance/6),socialResponse:ownerDistance<3?1-ownerDistance/3:0,uncertainty:toyDistance>5?.7:.25,play:state.curiosity/100,
   expectation:Math.abs(cognitiveBrain.lastPredictionError),socialObservation:0,impulseControl:1-clamp(state.stress/100)*.55
  };
  const best=cognitiveBrain.step(dt,state,near,brainStimuli);
@@ -413,6 +414,19 @@ function updateBrain(){
  }
  Object.entries(snap.cognition||{}).forEach(([key,value])=>{if(typeof value==="number"){const bar=document.getElementById("cognition-"+key);if(bar)bar.style.width=(value*100)+"%";}});
  const focus=document.getElementById("cognitionFocus");if(focus&&snap.cognition)focus.textContent="Odak: "+snap.cognition.focus;
+ if(card&&!document.getElementById("worldLearningMap")){
+  const panel=document.createElement("div");panel.className="region-panel";panel.innerHTML='<div class="region-head"><b>DÜNYA MODELİ VE ÖĞRENME</b><small id="worldEvents">Olay: —</small></div><div class="cognition-map" id="worldLearningMap"></div><div class="region-head" style="margin-top:12px"><b>KİŞİLİK PROFİLİ</b><small id="worldMapInfo">Harita: —</small></div><div class="cognition-map" id="personalityMap"></div>';
+  card.appendChild(panel);
+  const names={objectPermanence:"Nesne devamlılığı",causeEffectLearning:"Neden-sonuç",generalization:"Genelleme",worldModel:"Dünya modeli",motionPrediction:"Hareket tahmini",socialFeedback:"Sosyal geri bildirim",multisensoryFusion:"Çoklu duyu",uncertainty:"Belirsizlik",habitStrength:"Alışkanlık gücü"};
+  const make=(root,items,prefix)=>Object.entries(items).forEach(([key,name])=>{const e=document.createElement("div");e.className="cognition-cell";e.innerHTML='<span>'+name+'</span><i><b id="'+prefix+key+'"></b></i>';document.getElementById(root).appendChild(e);});
+  make("worldLearningMap",names,"world-");
+  make("personalityMap",{curiosity:"Merak",courage:"Cesaret",playfulness:"Oyunculuk",sociability:"Sosyallik",caution:"Temkinlilik"},"personality-");
+ }
+ const world=snap.worldLearning||{};
+ Object.entries(world).forEach(([key,value])=>{if(typeof value==="number"){const bar=document.getElementById("world-"+key);if(bar)bar.style.width=(value*100)+"%";}});
+ Object.entries(world.personality||{}).forEach(([key,value])=>{const bar=document.getElementById("personality-"+key);if(bar)bar.style.width=(value*100)+"%";});
+ const worldEvents=document.getElementById("worldEvents");if(worldEvents)worldEvents.textContent="Olay: "+((world.events||[]).join(", ")||"—");
+ const mapInfo=document.getElementById("worldMapInfo");if(mapInfo&&world.map)mapInfo.textContent="Harita güveni: "+Math.round(world.map.confidence*100)+"%";
 }
 function updateCamera(moving){
  if(cameraMode==="free"){orbit.update();return;}
