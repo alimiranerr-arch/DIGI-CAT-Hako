@@ -751,5 +751,6 @@ test("Cat Royale action adapter maps only defensible labels and requires measure
   assert.ok(adapted.excluded.some(x=>x.action==="Staring"));
   const missingFeatures=adaptCrCdActionAnnotation(annotation,{});
   assert.equal(missingFeatures.records.length,0);
-  assert.ok(missingFeatures.excluded.every(x=>x.reason.includes("features")));
+  assert.ok(missingFeatures.excluded.some(x=>x.reason.includes("features")));
+  assert.ok(missingFeatures.excluded.some(x=>x.reason.includes("mapping")));
 });
