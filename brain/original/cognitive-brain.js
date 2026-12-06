@@ -51,7 +51,8 @@ export class CognitiveCatBrain {
     try{const saved=JSON.parse(localStorage.getItem("digicat-original-brain")||"null");
       if(saved?.version===1){for(const a of ACTIONS){this.values[a]=clamp(saved.values?.[a],-1,1);
         for(const k of Object.keys(this.weights[a]))if(Number.isFinite(saved.weights?.[a]?.[k]))this.weights[a][k]=clamp(saved.weights[a][k],-1,2);}
-        this.memories=Array.isArray(saved.memories)?saved.memories.slice(-80):[];this.memorySystem.episodes=this.memories;\n        if(saved.habits&&typeof saved.habits==="object")for(const a of ACTIONS)this.memorySystem.habits[a]=clamp(saved.habits[a]);}
+        this.memories=Array.isArray(saved.memories)?saved.memories.slice(-80):[];this.memorySystem.episodes=this.memories;
+        if(saved.habits&&typeof saved.habits==="object")for(const a of ACTIONS)this.memorySystem.habits[a]=clamp(saved.habits[a]);}
     }catch(_){}
   }
   step(dt,state,near={},stimuli={}){
@@ -89,10 +90,12 @@ export class CognitiveCatBrain {
       rest:Math.max(this.synapseActivity.hypothalamus||0,this.regions.sleep_system),
       explore:Math.max(this.synapseActivity.visual_cortex||0,this.synapseActivity.olfactory_bulb||0,this.synapseActivity.hippocampus||0)
     };
+    const recalled=this.memorySystem.recall(f);
     const scores={};
     for(const a of ACTIONS){
       const association=Object.entries(f).reduce((sum,[k,v])=>sum+(this.weights[a][k]||0)*v,0);
-      const recallBias=recalled?.action===a?recalled.similarity*.10:0;\n      scores[a]=association+this.values[a]*.15+networkBias[a]*.12+this.memorySystem.habits[a]*.08+recallBias;
+      const recallBias=recalled?.action===a?recalled.similarity*.10:0;
+      scores[a]=association+this.values[a]*.15+networkBias[a]*.12+this.memorySystem.habits[a]*.08+recallBias;
     }
     const best=ACTIONS.reduce((a,b)=>scores[b]>scores[a]?b:a,"explore");
     // Turn action scores into bounded population activity and update simple leaky cells.
@@ -124,7 +127,6 @@ export class CognitiveCatBrain {
         if(unit.activation>=.72){unit.spikes++;unit.activation=.2;}
       }
     }
-    this.memories.push({action:best,features:{...f},at:this.t});this.memories=this.memories.slice(-80);
     return best;
   }
   learn(action,reward){
@@ -137,6 +139,7 @@ export class CognitiveCatBrain {
       if(Object.prototype.hasOwnProperty.call(this.weights[action],key))
         this.weights[action][key]=clamp(this.weights[action][key]+.02*error*value,-1,2);
     this.values[action]=clamp(this.values[action]+.08*error,-1,1);
+    this.memorySystem.reinforce(action,r,features);
     try{localStorage.setItem("digicat-original-brain",JSON.stringify({version:1,weights:this.weights,values:this.values,memories:this.memories.slice(-80),habits:this.memorySystem.habits}));}catch(_){}
   }
   stimulate(kind,intensity=.6){
