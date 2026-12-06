@@ -383,8 +383,7 @@ class CognitiveBrain:
             return
         data = {"version": 1, "weights": self.weights, "values": self.values,
                 "long_term": self.long_term[-512:], "consolidations": self.consolidations,
-                "personality": dict(self.personality),
-            "habits": len(self.habits), "habits": dict(self.habits)}
+                "personality": dict(self.personality), "habits": dict(self.habits)}
         temp = self.state_path + ".tmp"
         with open(temp, "w", encoding="utf-8") as handle:
             json.dump(data, handle, ensure_ascii=False)
@@ -435,4 +434,5 @@ class CognitiveBrain:
             "positive_memories": sum(1 for m in self.long_term if float(m.get("emotion", m.get("value", 0.0))) > .1),
             "negative_memories": sum(1 for m in self.long_term if float(m.get("emotion", m.get("value", 0.0))) < -.1),
             "personality": dict(self.personality),
+            "habits": len(self.habits),
         }
