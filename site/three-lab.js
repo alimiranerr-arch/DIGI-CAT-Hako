@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { CognitiveCatBrain, REGION_LABELS } from "./cognitive-brain.js";
+import { CognitiveCatBrain, REGION_LABELS } from "../brain/original/cognitive-brain.js";
 
 const $=id=>document.getElementById(id), clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
 const body=document.body;
