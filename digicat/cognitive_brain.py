@@ -101,6 +101,14 @@ class CognitiveBrain:
         self.last_spikes: dict[str, int] = {}
         self.last_action: Intent | None = None
         self.last_reward = 0.0
+        # Sensory buffers retain brief stimuli and decay over time instead of
+        # being overwritten by the next decision cycle.
+        self.sensory_inputs = {
+            "visual_cortex": 0.0,
+            "auditory_cortex": 0.0,
+            "somatosensory_cortex": 0.0,
+            "olfactory_bulb": 0.0,
+        }
         self.learning_rate = .035
         self.consolidations = 0
         self.state_path = state_path
@@ -141,10 +149,10 @@ class CognitiveBrain:
 
     def _propagate_regions(self, f: dict[str, float]) -> None:
         sensory = {
-            "visual_cortex": max(f["food_visible"], f["toy_visible"], f["rest_visible"], f["novelty"]),
-            "auditory_cortex": self.regions["auditory_cortex"] * .82,
-            "somatosensory_cortex": self.regions["somatosensory_cortex"] * .82,
-            "olfactory_bulb": f["food_visible"] * .75,
+            "visual_cortex": max(f["food_visible"], f["toy_visible"], f["rest_visible"], f["novelty"], self.sensory_inputs["visual_cortex"]),
+            "auditory_cortex": max(self.regions["auditory_cortex"] * .82, self.sensory_inputs["auditory_cortex"]),
+            "somatosensory_cortex": max(self.regions["somatosensory_cortex"] * .82, self.sensory_inputs["somatosensory_cortex"]),
+            "olfactory_bulb": max(f["food_visible"] * .75, self.sensory_inputs["olfactory_bulb"]),
             "hippocampus": self.regions["hippocampus"] * .88,
             "amygdala": max(f["stress"], f["novelty"] * .35),
             "hypothalamus": max(f["hunger"], f["thirst"], f["low_energy"]),
@@ -159,6 +167,8 @@ class CognitiveBrain:
             for dst, weight in links.items():
                 next_values[dst] = next_values.get(dst, 0.0) + self.regions[src] * weight * .18
         self.regions = {k: max(0.0, min(1.0, v)) for k, v in next_values.items()}
+        for key in self.sensory_inputs:
+            self.sensory_inputs[key] *= .72
 
     def _context_key(self, f: dict[str, float]) -> str:
         # Coarse bins allow generalization rather than memorizing exact floats.
@@ -220,6 +230,7 @@ class CognitiveBrain:
         target = {"visual": "visual_cortex", "sound": "auditory_cortex",
                   "touch": "somatosensory_cortex", "smell": "olfactory_bulb"}.get(channel)
         if target:
+            self.sensory_inputs[target] = min(1.0, self.sensory_inputs[target] + v)
             self.regions[target] = min(1.0, self.regions[target] + v)
 
     def update_homeostasis(self, dt: float, active: bool = True, sleeping: bool = False) -> None:
