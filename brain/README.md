@@ -99,12 +99,27 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 - Yeni `stepDetailed(dt, state, near, stimuli)` arayüzü aynı adımı çalıştırıp eylem, karar puanları, güven göstergesi, hareket komutu ve tam beyin anlık görüntüsünü tek nesnede sunar.
 - `getMotorCommand()` yalnızca en güncel motor çıktısını verir. `snapshot()` sürüm, etkin modül listesi, bölge etkinlikleri, duyular, sinapslar, hafıza, duygular, hareket, uyku ve homeostaz durumunu bir arada sunar.
 - Karar güveni, en yüksek ve ikinci en yüksek eylem puanları arasındaki farktan türetilen normalize bir göstergedir; istatistiksel olasılık veya doğruluk garantisi değildir.
-- Ana oyunun mevcut `step()` çağrısının dönüş biçimi değiştirilmedi. Yeni ayrıntılı arayüz isteğe bağlıdır; mevcut 3D sahne, kedi modeli, sahip modeli, kamera ve animasyon dosyalarına müdahale edilmedi.
+- Ana oyunun mevcut `step()` çağrısının dönüş biçimi değiştirilmedi. Yeni ayrıntılı arayüz isteğe bağlıdır; 3D sahne, kedi modeli ve animasyon katmanı beyin çıktılarıyla bağlantı kurar.
 
-## Part 11–20 — Kediye özgü içgüdüler ve ileri davranış sistemleri\n\n- `original/cat-instinct-systems.js` on davranış alanını tek bir modülde toplar: avlanma/takip, bıyık-yakınlık, ses yönelimi, temizlenme, sosyal tanıma/bağ, iletişim sinyalleri, koku ipuçları, uzamsal harita/zıplama hazırlığı, bölge davranışları ve ağrı/tehditten kaçınma.\n- `near` girdisinden `prey`, `proximity`, `soundDirection`, `ownerRecognized`, `foodScent`, `mapConfidence`, `pain` gibi normalize oyun ipuçları alınır. Verilmeyen girdiler sıfır/güvenli varsayılanlarla çalışır.\n- Sistemler karar puanlarına küçük içgüdü katkıları verir; yakınlık ve tehdit sinyalleri motor engel-kaçınma girdisini de etkiler. Mevcut `step()` dönüşü aynen korunur. Ayrıntılar `snapshot().instincts` içindedir.
+## Part 11–20 — Kediye özgü içgüdüler ve ileri davranış sistemleri
+
+- `original/cat-instinct-systems.js` on davranış alanını tek bir modülde toplar: avlanma/takip, bıyık-yakınlık, ses yönelimi, temizlenme, sosyal tanıma/bağ, iletişim sinyalleri, koku ipuçları, uzamsal harita/zıplama hazırlığı, bölge davranışları ve ağrı/tehditten kaçınma.
+- `near` girdisinden `prey`, `proximity`, `soundDirection`, `ownerRecognized`, `foodScent`, `mapConfidence`, `pain` gibi normalize oyun ipuçları alınır. Verilmeyen girdiler sıfır/güvenli varsayılanlarla çalışır.
+- Sistemler karar puanlarına küçük içgüdü katkıları verir; yakınlık ve tehdit sinyalleri motor engel-kaçınma girdisini de etkiler. Mevcut `step()` dönüşü aynen korunur. Ayrıntılar `snapshot().instincts` içindedir.
 - `site/three-lab.js`, oyuncak/mama yakınlığı, sahibin yakınlığı ve oyun içi ses ipuçlarını beyne verir. Beyinden dönen avlanma, ses yönelimi, tehdit ve bakım sinyalleri prosedürel kedinin baş/kulak/kuyruk/bacak animasyonlarına ve isimleri uygun olan GLB rig kemiklerine aktarılır. Prosedürel modelde bıyık çizgileri de bulunur.
-- Bu bağlantı gerçek mikrofon/kamera/bıyık sensörü kullanmaz; ses, konum ve tanıma ipuçları mevcut oyun sahnesinden türetilen yaklaşık değerlerdir. GLB animasyonlarının görünmesi modelin kemik adlarına/rig yapısına bağlıdır.\n- Bu modüller gerçek bıyık reseptörleri, mikrofon/koku sensörü, biyolojik avlanma devresi veya veteriner ağrı ölçümü değildir; oyunun sağladığı normalize sinyallerle çalışan davranış prototipleridir.\n\n## Projenin kapsamı ve doğrulama durumu
+- Bu bağlantı gerçek mikrofon/kamera/bıyık sensörü kullanmaz; ses, konum ve tanıma ipuçları mevcut oyun sahnesinden türetilen yaklaşık değerlerdir. GLB animasyonlarının görünmesi modelin kemik adlarına/rig yapısına bağlıdır.
+- Bu modüller gerçek bıyık reseptörleri, mikrofon/koku sensörü, biyolojik avlanma devresi veya veteriner ağrı ölçümü değildir; oyunun sağladığı normalize sinyallerle çalışan davranış prototipleridir.
 
-- Parçalar 1–10 kaynak kodda tamamlanmış prototip modülleridir. Gerçek kedi beyninin birebir kopyası, biyolojik sinir ağı veya veterinerlik simülatörü değildir.
-- Kaynak modüller JavaScript çalışma ortamında yüklenip çalıştırılarak doğrulandı; mevcut `cognitive-brain.test.js` içindeki 19 testin tamamı geçti (19/19). Ek olarak 1.200 adımlık uzun simülasyon, yeni içgüdü sinyallerinin sonlu kalması, `site/three-lab.js` sözdizimi ve beyin çıktılarının prosedürel/rig animasyonlarına bağlandığı kontrol edildi.
-- Bu ortamda depo klonlanamadığı için yerel `node --test` komutu ve gerçek tarayıcı/WebGL uçtan uca testi çalıştırılamadı. Bu nedenle 19/19 sonucu kaynak kodun test senaryolarının izole JavaScript doğrulamasıdır; gerçek tarayıcı testi yerine geçmez.
+## Part 21–30 — İleri bilişsel davranış sistemleri
+
+- `original/cat-cognition-systems.js` beden farkındalığı, problem çözme, dikkat/odak, uzun süreli hafıza göstergesi, merak, insan hareketi ipuçlarını yorumlama, tercih, beklenti/sürpriz, sosyal gözlemle öğrenme ve dürtü kontrolü alanlarını işler.
+- `cognitive-brain.js` bu sinyalleri karar puanlarına küçük katkılar olarak bağlar; `snapshot().cognition` ve `snapshot().systems` üzerinden görünür.
+- Uzun süreli hafıza göstergesi mevcut olay hafızasının büyüklüğünden türetilir; ayrı ve sınırsız bir hafıza deposu değildir. Sosyal öğrenme ve insan hareketi girdileri oyun tarafından sağlanmadığında varsayılan/temkinli değerlerle kalır.
+- `site/three-lab.js` içindeki beyin paneline canlı bilişsel göstergeler ve o anki odak etiketi eklendi. Böylece işlevsel beyin bölgeleriyle birlikte on bilişsel sinyal de izlenebilir.
+- Girdiler sahne konumu, oyuncak/mama yakınlığı, sahip yakınlığı ve mevcut oyun değişkenlerinden türetilen yaklaşık değerlerdir. Bu göstergeler gerçek bilinç, öznel deneyim veya biyolojik zekâ ölçümü değildir.
+
+## Projenin kapsamı ve doğrulama durumu
+
+- Parçalar 1–30 kaynak kodda tamamlanmış prototip modülleridir. Gerçek kedi beyninin birebir kopyası, biyolojik sinir ağı veya veterinerlik simülatörü değildir.
+- Kaynak modüller JavaScript çalışma ortamında yüklenip çalıştırılarak doğrulandı; mevcut `cognitive-brain.test.js` içindeki 21 testin tamamı geçti (21/21). Ek olarak 1.200 adımlık uzun simülasyon, içgüdü ve bilişsel sinyallerin sonlu kalması, `site/three-lab.js` sözdizimi, beyin çıktılarının prosedürel/rig animasyonlarına bağlanması ve canlı biliş paneli kontrol edildi.
+- Bu ortamda depo klonlanamadığı için yerel `node --test` komutu ve gerçek tarayıcı/WebGL uçtan uca testi çalıştırılamadı. Bu nedenle 21/21 sonucu kaynak kodun test senaryolarının izole JavaScript doğrulamasıdır; gerçek tarayıcı testi yerine geçmez.
