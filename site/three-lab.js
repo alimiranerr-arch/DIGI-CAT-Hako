@@ -278,7 +278,7 @@ function neural(dt){
   bodyAwareness:clamp(catRoot.position.length()/12),problemSolving:clamp((toyDistance>2.8&&toyDistance<4.5)? .35:0),
   attention:{toy:Math.max(0,1-toyDistance/5),food:Math.max(0,1-foodDistance/5),owner:ownerDistance<4?1-ownerDistance/4:0,novelty:.16},
   humanGesture:ownerDistance<3?1-ownerDistance/3:0,preference:Math.max(0,...Object.values(cognitiveBrain.values).map(v=>(v+1)/2)),
-  objectId:"play-toy",objectVisible:Math.max(0,1-toyDistance/5),objectDistance:toyDistance/12,positionX:catRoot.position.x,positionZ:catRoot.position.z,mapConfidence:.72,targetVelocity:.35,similarTaskSuccess:Math.max(0,1-toyDistance/6),socialResponse:ownerDistance<3?1-ownerDistance/3:0,uncertainty:toyDistance>5?.7:.25,play:state.curiosity/100,
+  objectId:"play-toy",objectVisible:Math.max(0,1-toyDistance/5),objectDistance:toyDistance/12,positionX:catRoot.position.x,positionZ:catRoot.position.z,mapConfidence:.72,targetVelocity:.35,similarTaskSuccess:Math.max(0,1-toyDistance/6),socialResponse:ownerDistance<3?1-ownerDistance/3:0,uncertainty:toyDistance>5?.7:.25,play:state.curiosity/100,hour:new Date().getHours()+new Date().getMinutes()/60,routineEvent:cognitiveBrain.lastAction,lifeEvent:cognitiveBrain.lastAction,sleeping:cognitiveBrain.lastAction==="rest"&&state.energy<35,sleepDepth:cognitiveBrain.snapshot().sleep.pressure,manipulatedObject:"play-toy",manipulation:toyDistance<1.15,manipulationSuccess:toyDistance<.75?1:0,communicationResponse:ownerDistance<3?1-ownerDistance/3:0,safeExploration:.72,personId:"owner",personEvent:ownerDistance<2?"owner-nearby":"",
   expectation:Math.abs(cognitiveBrain.lastPredictionError),socialObservation:0,impulseControl:1-clamp(state.stress/100)*.55
  };
  const best=cognitiveBrain.step(dt,state,near,brainStimuli);
@@ -427,6 +427,17 @@ function updateBrain(){
  Object.entries(world.personality||{}).forEach(([key,value])=>{const bar=document.getElementById("personality-"+key);if(bar)bar.style.width=(value*100)+"%";});
  const worldEvents=document.getElementById("worldEvents");if(worldEvents)worldEvents.textContent="Olay: "+((world.events||[]).join(", ")||"—");
  const mapInfo=document.getElementById("worldMapInfo");if(mapInfo&&world.map)mapInfo.textContent="Harita güveni: "+Math.round(world.map.confidence*100)+"%";
+ if(card&&!document.getElementById("lifeExperienceMap")){
+  const panel=document.createElement("div");panel.className="region-panel";panel.innerHTML='<div class="region-head"><b>YAŞAM DENEYİMİ VE GÜNLÜK RUTİN</b><small id="lifePhase">—</small></div><div class="cognition-map" id="lifeExperienceMap"></div><div class="region-head" style="margin-top:12px"><b>GEÇMİŞ DENEYİMLER</b><small id="lifeHistory">0 kayıt</small></div><p class="region-foot" id="lifeDreams">Rüya benzeri kayıt: 0</p>';
+  card.appendChild(panel);
+  const names={dreamActivity:"Rüya simülasyonu",timeAwareness:"Zaman algısı",routineLearning:"Günlük rutin",objectManipulation:"Nesne etkileşimi",communicationLoop:"İletişim döngüsü",explorationStrategy:"Keşif stratejisi",stressRecovery:"Stres toparlanması",personContext:"Kişi bağlamı",behaviorChaining:"Davranış zinciri",development:"Gelişim geçmişi"};
+  Object.entries(names).forEach(([key,name])=>{const e=document.createElement("div");e.className="cognition-cell";e.innerHTML='<span>'+name+'</span><i><b id="life-'+key+'"></b></i>';document.getElementById("lifeExperienceMap").appendChild(e);});
+ }
+ const life=snap.lifeExperience||{};
+ Object.entries(life).forEach(([key,value])=>{if(typeof value==="number"){const bar=document.getElementById("life-"+key);if(bar)bar.style.width=(value*100)+"%";}});
+ const phase=document.getElementById("lifePhase");if(phase)phase.textContent=(life.dayPhase||"—")+" · "+Math.floor(life.hour||0)+":00";
+ const history=document.getElementById("lifeHistory");if(history)history.textContent=(life.recentHistory||[]).length+" kayıt · "+Object.keys(life.people||{}).length+" kişi";
+ const dreams=document.getElementById("lifeDreams");if(dreams)dreams.textContent="Rüya benzeri kayıt: "+(life.dreams||[]).length+" · Nesne etkileşimi: "+(life.interactionCount||0);
 }
 function updateCamera(moving){
  if(cameraMode==="free"){orbit.update();return;}
