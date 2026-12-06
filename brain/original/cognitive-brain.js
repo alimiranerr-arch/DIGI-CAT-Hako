@@ -164,7 +164,9 @@ export class CognitiveCatBrain {
     if(Object.prototype.hasOwnProperty.call(this.stimuli,kind))this.stimuli[kind]=clamp(this.stimuli[kind]+intensity);
   }
   consolidateSleep(){const count=this.memorySystem.consolidate();this.memories=this.memorySystem.episodes;return count;}
-  snapshot(){return {regions:{...this.regions},neuronAtlas:this.neuronAtlas,cellAtlas:this.cellAtlas,regionAtlas:this.regionAtlas,synapses:this.synapseNetwork.snapshot(),sensory:this.sensorySystem.snapshot(),virtualNeuronCounts:{...this.virtualNeuronCounts},anatomicalPopulationUnits:Object.fromEntries(Object.entries(this.anatomicalPopulations).map(([k,v])=>[k,v.length])),activity:{...this.activity},
+  stepDetailed(dt,state,near={},stimuli={}){const action=this.step(dt,state,near,stimuli);return {action,confidence:this.lastConfidence,scores:{...this.lastScores},movement:this.motorSystem.snapshot(),state:this.snapshot()};}
+  getMotorCommand(){return this.motorSystem.snapshot();}
+  snapshot(){return {version:"DIGI-CAT-Brain-1.0",systems:{cells:true,regions:true,synapses:true,sensory:true,memory:true,emotions:true,movement:true,sleep:true,homeostasis:true},regions:{...this.regions},neuronAtlas:this.neuronAtlas,cellAtlas:this.cellAtlas,regionAtlas:this.regionAtlas,synapses:this.synapseNetwork.snapshot(),sensory:this.sensorySystem.snapshot(),virtualNeuronCounts:{...this.virtualNeuronCounts},anatomicalPopulationUnits:Object.fromEntries(Object.entries(this.anatomicalPopulations).map(([k,v])=>[k,v.length])),activity:{...this.activity},
     rates:{...this.rates},spikes:{...this.spikes},
     memories:this.memories.length,traces:this.memories.length,replayed:0,memory:this.memorySystem.snapshot(),action:this.lastAction,
     reward:this.lastReward,predictionError:this.lastPredictionError,scores:{...this.lastScores},confidence:this.lastConfidence,emotions:this.emotionNeeds.snapshot(),movement:this.motorSystem.snapshot(),sleep:this.sleepSystem.snapshot(),homeostasis:this.homeostasisSystem.snapshot(),personality:{},habits:{...this.memorySystem.habits},
