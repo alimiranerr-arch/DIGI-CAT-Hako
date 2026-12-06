@@ -1,0 +1,51 @@
+{
+  "blender_version": "5.0.1",
+  "source_file": "cat.blend",
+  "objects": [
+    {
+      "name": "cat",
+      "type": "MESH",
+      "parent": null,
+      "has_animation_data": false,
+      "action": null,
+      "dimensions": [
+        0.37347,
+        0.41458,
+        0.5
+      ],
+      "location": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "vertices": 404297,
+      "polygons": 765012,
+      "materials": [
+        "Material_0"
+      ],
+      "vertex_groups": []
+    }
+  ],
+  "actions": [],
+  "images": [
+    {
+      "name": "Image_0",
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "name": "Image_1",
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "name": "Image_2",
+      "packed": true,
+      "filepath": ""
+    }
+  ],
+  "has_armature": false,
+  "has_actions": false,
+  "exported_glb": true,
+  "glb_bytes": 30508548
+}
