@@ -92,7 +92,7 @@ def extract_behavior_sequences(payload, fps=None, max_gap=0.5,
                       sum(p[1] for p in body_points) / len(body_points)) if body_points else None
 
             if previous is not None:
-                prev_t, prev_center, prev_target_dist, prev_paws, prev_shoulder, prev_record = previous
+                prev_t, prev_center, prev_target_dist, prev_paws, prev_shoulder, prev_record, prev_target = previous
                 dt = timestamp - prev_t
                 if 0 < dt <= max_gap:
                     current_target_dist = _distance(center, target) if center and target else None
@@ -150,8 +150,7 @@ def extract_behavior_sequences(payload, fps=None, max_gap=0.5,
 
             paw_points = {paw: _point(points.get(paw)) for paw in PAWS}
             target_dist = _distance(center, target) if center and target else None
-            previous = (timestamp, center, target_dist, paw_points, shoulder, record)
-            previous_target = target
+            previous = (timestamp, center, target_dist, paw_points, shoulder, record, target)
 
         # The target from the previous frame is needed for paw-to-target displacement.
         # Keep it attached to the previous state in a second pass below.
