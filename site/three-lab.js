@@ -111,7 +111,7 @@ function collectRig(root){
 }
 function animateRig(rig,t,walking,playful=false){
  if(!rig)return;
- if(rig.head){rig.head.rotation.x+=Math.sin(t*1.25)*.035;rig.head.rotation.y+=Math.sin(t*.7)*.045;}
+ if(rig.head){const base=rig.bones.find(b=>b.bone===rig.head)?.base||new THREE.Euler();rig.head.rotation.x=base.x+Math.sin(t*1.25)*.035;rig.head.rotation.y=base.y+Math.sin(t*.7)*.045;}
  rig.arms.forEach((b,i)=>{const side=/left|_l|\.l/.test(b.name)?-1:1;const swing=walking?Math.sin(t*7+i*Math.PI)*.42:Math.sin(t*1.8+i)*.035;b.bone.rotation.x=b.base.x+swing;if(/shoulder|upperarm|arm/.test(b.name))b.bone.rotation.z=b.base.z+(playful?Math.sin(t*5+i)*.12:side*.025);});
  rig.legs.forEach((b,i)=>{const swing=walking?Math.sin(t*7+i*Math.PI)*.48:playful?Math.sin(t*6+i)*.08:0;b.bone.rotation.x=b.base.x+swing;});
 }
