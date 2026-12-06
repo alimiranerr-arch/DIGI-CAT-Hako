@@ -263,3 +263,14 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 - CRCD action labels alone do not provide hunger, energy, curiosity, stress or sensory inputs required by the current cognitive model. The adapter therefore requires separately measured/annotated `featuresByClip`; without those features, labelled clips are reported as excluded and are not counted as successful model comparisons.
 - The published ethogram study's original 55.31 hours of video is available from its authors upon reasonable request, not as a public raw-video download. See Kappel et al. (2024), https://www.mdpi.com/2813-9372/1/3/21.
 - No CRCD video or action-label records have been bundled into this repository. Automated adapter tests use explicitly synthetic fixtures only; empirical accuracy remains unmeasured until real clip-level features are supplied and evaluated on a held-out split.
+
+
+## Video-derived sensory input (offline and browser paths)
+
+- `tools/analyze_cat_video.py` samples a local video with OpenCV and exports per-sample frame-to-frame luminance difference as a bounded visual-motion proxy plus scene brightness. It runs locally, does not upload frames, and requires `pip install opencv-python`.
+- Example: `python tools/analyze_cat_video.py ./cat-video.mp4 --sample-fps 2 --output digicat-video-features.json`.
+- `site/cat-video-sensor-bridge.js` provides `CatVideoSensorBridge` for a user-selected HTML video element. Call `bridge.sample(videoElement)` after the video has decoded a frame; it measures downsampled luminance change and calls `brain.stimulate("visual", value)`. It is a reusable integration component and does not automatically attach itself to the game UI.
+- Only visual scene-change input is measured. Camera movement, lighting changes and other moving objects also affect the signal. This is not a cat detector, pose estimator, action recognition model or emotion detector.
+- Audio, touch, smell, balance, hunger, energy, stress and curiosity remain unknown unless independently measured. The extractor writes null for unmeasured sensory channels and never invents internal states. CRCD action labels may be evaluated separately; they are not inferred from motion magnitude.
+- CRCD contains expert-labelled action clips, segmentation and pose annotations, but the dataset record lists very large video archives and a non-commercial/no-derivatives licence. Obtain access and review the dataset licence/terms before downloading or modifying video. The extractor accepts a local video supplied by the user; it does not automatically download restricted/copyrighted footage.
+- Browser bridge and Python feature tests are software tests only. Real CRCD video analysis and empirical model accuracy remain pending until an authorized clip is locally supplied and processed.
