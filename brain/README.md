@@ -13,8 +13,9 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 ## Kedi nöron atlası
 
 - `original/cat-neuron-atlas.js` kaynaklı yaklaşık nöron sayılarını ve ölçek dönüşümünü tutar.
-- Literatürde incelenen bir evcil kedi için yaklaşık 1,2 milyar toplam nöron ve 250 milyon serebral korteks nöronu raporlanmıştır.
-- Beyincik değeri, raporlanan yaklaşık 3,8:1 beyincik/korteks oranından türetilmiş yaklaşık 950 milyon olarak gösterilir.
+- Jardim-Messeder ve arkadaşlarının 2017 çalışması bir evcil kedinin iki beyin yarımküresinde, koku soğancığı hariç toplam **1.215.21 milyon** nöron tahmin etmiştir.
+- Aynı tabloda korteks+hipokampus 249.83 milyon, hipokampus ayrı olarak 8.05 milyon, beyincik 942.90 milyon ve diğer beyin bölümleri toplu olarak 22.47 milyon verilmiştir. Korteksin hipokampus hariç değeri bu nedenle 241.78 milyon olarak hesaplanır.
 - Bir sanal birim 1 milyon biyolojik nöronu temsil eder. Bunlar tek tek simüle edilen hücreler değildir; sıkıştırılmış popülasyon ölçeğidir.
-- Koku soğancığı, hipokampus, amigdala, hipotalamus, talamus, bazal gangliyonlar ve beyin sapı için aynı kaynaklarda güvenilir ayrı hücre sayıları verilmediğinden `null` tutulur. Bilinmeyen sayılar sıfır veya uydurma tahmin olarak gösterilmez.
-- Kaynak: Jardim-Messeder et al. (2017), DOI 10.3389/fnana.2017.00118; ayrıca 2023 connectome derlemesinin evcil kedi bölümü.
+- Talamus, hipotalamus, bazal gangliyonlar, orta beyin, pons ve omurilik soğanı “diğer beyin” toplamının içinde yer alır; kaynak bunların her biri için ayrı sayı vermez. Koku soğancığı bu örnekte ölçülmemiştir. Bilinmeyen sayılar uydurulmaz.
+- Önemli sınır: çalışma yalnızca bir kedi örneğini ölçtüğünden rakamlar her kedi için sabit biyolojik gerçekler değildir.
+- Kaynak: Jardim-Messeder et al. (2017), *Frontiers in Neuroanatomy*, Table 1, DOI 10.3389/fnana.2017.00118.
