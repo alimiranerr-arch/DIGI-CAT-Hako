@@ -252,3 +252,14 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 - `data/behavior-observations-template.csv` is an empty header-only template. It contains no invented or synthetic animal observations. The test fixture in the automated suite is explicitly labelled as a hand-authored software fixture and must never be reported as empirical evidence.
 - To produce a real benchmark, independently annotate a legally usable feline video or published supplementary dataset, document the sampling protocol and observer, and map only observable behavior labels to the four model actions. Model inputs must be recorded or operationally defined before evaluating; do not infer hunger, stress or internal state from video unless the annotation protocol supports it.
 - Metrics describe agreement on the supplied sample only. They are not population-level estimates without an appropriate sampling design, inter-rater reliability, uncertainty intervals and held-out evaluation. This pipeline does not download or claim to contain a real cat video dataset.
+
+
+### External real-observation candidate: Cat Royale Comprehensive Dataset
+
+- Primary source: Hartley et al. (2026), *Cat Royale Comprehensive Dataset*, Zenodo v1.1, DOI [10.5281/zenodo.24133446](https://doi.org/10.5281/zenodo.24133446).
+- The record describes more than 500 hours of video from three cats, with 813 CRCD-act clips and 1,442 labelled cat instances. The CRCD-act annotations include expert-labelled ethogram actions and per-frame bounding boxes; train/validation/test splits are supplied.
+- Dataset files and annotations are available from [the Zenodo record](https://zenodo.org/records/24133446). Licence: CC BY-NC-ND 4.0. DIGI-CAT does not copy or redistribute the dataset files.
+- `adaptCrCdActionAnnotation()` maps only six labels with defensible broad correspondences: Eating → eat; Object play/Locomotor play → play; both Resting labels → rest; Exploring the area or objects → explore. Other labels (for example staring, grooming, hunting and social behaviours) remain excluded rather than being forced into an incorrect class.
+- CRCD action labels alone do not provide hunger, energy, curiosity, stress or sensory inputs required by the current cognitive model. The adapter therefore requires separately measured/annotated `featuresByClip`; without those features, labelled clips are reported as excluded and are not counted as successful model comparisons.
+- The published ethogram study's original 55.31 hours of video is available from its authors upon reasonable request, not as a public raw-video download. See Kappel et al. (2024), https://www.mdpi.com/2813-9372/1/3/21.
+- No CRCD video or action-label records have been bundled into this repository. Automated adapter tests use explicitly synthetic fixtures only; empirical accuracy remains unmeasured until real clip-level features are supplied and evaluated on a held-out split.
