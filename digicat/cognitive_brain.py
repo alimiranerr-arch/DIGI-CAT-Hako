@@ -98,6 +98,9 @@ class CognitiveBrain:
         # Slowly adapting temperament traits (0..1), not fixed labels.
         self.personality = {"playful": .50, "curious": .55, "calm": .50, "cautious": .25}
         self.personality_rate = .015
+        # Context-specific habits grow with repeated rewarding outcomes.
+        self.habits: dict[str, float] = {}
+        self.habit_rate = .12
         self.short_term: list[dict[str, Any]] = []
         self.long_term: list[dict[str, Any]] = []
         self.last_features: dict[str, float] = {}
@@ -235,7 +238,21 @@ class CognitiveBrain:
         total = sum(similarity ** 2 for similarity, _ in nearest)
         return sum((similarity ** 2) * emotion for similarity, emotion in nearest) / total
 
-    def _personality_bias(self, action: str) -> float:
+    def _habit_key(self, features: dict[str, float], action: str) -> str:
+        return action + "|" + self._context_key(features)
+
+    def _habit_bias(self, features: dict[str, float], action: str) -> float:
+        return .18 * self.habits.get(self._habit_key(features, action), 0.0)
+
+    def _update_habit(self, features: dict[str, float], action: str, reward: float) -> None:
+        key = self._habit_key(features, action)
+        old = self.habits.get(key, 0.0)
+        self.habits[key] = max(0.0, min(1.0, old + self.habit_rate * reward))
+        if len(self.habits) > 256:
+            weakest = min(self.habits, key=self.habits.get)
+            del self.habits[weakest]
+
+    def _personality_bias(self, action: str):
         p = self.personality
         biases = {
             Intent.PLAY.value: (p["playful"] - .5) * .22 - p["cautious"] * .04,
@@ -269,7 +286,7 @@ class CognitiveBrain:
             associative = sum(self.weights[action.value][k] * v for k, v in f.items())
             remembered = self._recall_value(f, action.value)
             emotional = self._recall_emotion(f, action.value)
-            currents[action] = max(0.0, .12 + associative + .18 * learned + .22 * remembered + .10 * emotional + self._personality_bias(action.value))
+            currents[action] = max(0.0, .12 + associative + .18 * learned + .22 * remembered + .10 * emotional + self._personality_bias(action.value) + self._habit_bias(f, action.value))
         spikes = {a: 0 for a in self.ACTIONS}
         for _ in range(50):
             for action, cells in self.populations.items():
@@ -309,6 +326,7 @@ class CognitiveBrain:
         # Prefer the trace captured when this action episode was active.
         # Falling back to last_features keeps the standalone learn() API useful.
         features = self.pending_traces.pop(action, None) or self.last_features or {}
+        self._update_habit(features, action, prediction_error)
         for name, value in features.items():
             old = self.weights[action].get(name, 0.0)
             delta = self.learning_rate * prediction_error * value
@@ -365,7 +383,8 @@ class CognitiveBrain:
             return
         data = {"version": 1, "weights": self.weights, "values": self.values,
                 "long_term": self.long_term[-512:], "consolidations": self.consolidations,
-                "personality": dict(self.personality)}
+                "personality": dict(self.personality),
+            "habits": len(self.habits), "habits": dict(self.habits)}
         temp = self.state_path + ".tmp"
         with open(temp, "w", encoding="utf-8") as handle:
             json.dump(data, handle, ensure_ascii=False)
@@ -391,6 +410,9 @@ class CognitiveBrain:
             for trait in self.personality:
                 if trait in data.get("personality", {}):
                     self.personality[trait] = max(0.0, min(1.0, float(data["personality"][trait])))
+            self.habits = {str(k): max(0.0, min(1.0, float(v)))
+                           for k, v in data.get("habits", {}).items() if isinstance(v, (int, float))} 
+            self.habits = dict(sorted(self.habits.items(), key=lambda item: item[1], reverse=True)[:256])
         except (OSError, ValueError, TypeError, KeyError) as exc:
             self.load_error = str(exc)
             try:
