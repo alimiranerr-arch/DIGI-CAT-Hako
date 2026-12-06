@@ -35,6 +35,23 @@ class CognitiveBrainTests(unittest.TestCase):
         self.brain.learn(SimpleNamespace(intent="eat", reward=1.0))
         self.assertGreater(self.brain.weights["eat"]["hunger"], before)
 
+    def test_reward_uses_features_from_the_action_episode_not_next_decision(self):
+        first_action = self.brain.decide(self.obs)
+        first_hunger = self.brain.last_features["hunger"]
+        next_obs = Observation(
+            position=(0.0, 0.0),
+            state={"hunger": .05, "energy": .2, "curiosity": .95, "stress": .8},
+            percepts=(Percept(2, ObjectKind.TOY, 1, 0, 1),),
+        )
+        self.brain.decide(next_obs)
+        expected = self.brain.weights[first_action.value]["hunger"] + (
+            self.brain.learning_rate * first_hunger
+        )
+        self.brain.learn(SimpleNamespace(intent=first_action.value, reward=1.0))
+        self.assertAlmostEqual(
+            self.brain.weights[first_action.value]["hunger"], expected
+        )
+
     def test_sleep_consolidates_recent_traces(self):
         self.brain.decide(self.obs)
         self.brain.decide(self.obs)
