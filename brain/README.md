@@ -68,3 +68,26 @@ Orijinal beyin küçük tutulmuştur: ihtiyaçlara göre karar verir, ödül ger
 - Tehdit, güvenli çevre, yenilik ve engellenmiş hedef gibi çevre ipuçları `near` girdisinden alınabilir. Sağlanmayan ipuçları güvenli varsayılanlarla çalışır.
 - Bu sinyaller karar özelliklerine eklenir; `snapshot().emotions` güncel durumu dışarı verir.
 - Bunlar oyunun davranışını yönlendiren sayısal vekil değişkenlerdir. Kedinin öznel duygular yaşadığını veya biyolojik hormon/duygu süreçlerinin birebir modellendiğini göstermez.
+
+## Part 7–9 — Hareket, uyku ve homeostaz (birleştirilmiş)
+
+### Hareket ve motor koordinasyon
+
+- `original/cat-motor-system.js` seçilen davranışa, enerjiye, korkuya, strese, dengeye ve engel ipuçlarına göre hareket çıktısı üretir.
+- Yürüyüş/hız kademesi, dönüş yönü, denge, koordinasyon ve refleks etiketi (`avoid-obstacle`, `recover-balance`, `freeze-or-retreat`) hesaplanır.
+- Çıktı `snapshot().movement` alanındadır. Bu modül 3D modeli kendisi hareket ettirmez; oyun/animasyon katmanının kullanabileceği motor komutları sağlar.
+
+### Uyku ve hafıza pekiştirme
+
+- `original/cat-sleep-system.js` uyanıklık, dinlenme süresi, uyku baskısı ve basitleştirilmiş dinlenme evreleri üretir.
+- Dinlenme uzadığında periyodik hafıza pekiştirme tetiklenir; mevcut hafıza sistemi sınırlandırılmış kayıtlarını düzenler.
+- Çıktı `snapshot().sleep` alanındadır. Evre isimleri davranış prototipidir; gerçek EEG/REM evresi ölçümü değildir.
+
+### Homeostaz ve hormon benzeri sinyaller
+
+- `original/cat-homeostasis-system.js` hidrasyon, enerji rezervi, günlük ritim ve sıcaklık göstergesini takip eder.
+- Kortizol-benzeri, melatonin-benzeri, adrenalin-benzeri ve oreksin-benzeri sayısal sinyaller stres, korku, aktivite, yorgunluk ve ritim ipuçlarından türetilir.
+- Bu göstergeler biyolojik hormon ölçümü veya veterinerlik modeli değildir; davranış kararlarına bağlanabilen soyut yazılım sinyalleridir.
+- Çıktı `snapshot().homeostasis` alanındadır. Mevcut oyun enerji/açlık durumlarıyla çakışmaması için bu katman ek iç denge göstergeleri tutar.
+
+Üç modül `original/cognitive-brain.js` içinde birlikte çalışır ve ana beyin anlık görüntüsünde `movement`, `sleep` ve `homeostasis` alanlarıyla sunulur.
