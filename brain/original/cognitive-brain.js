@@ -1,3 +1,4 @@
+import { CAT_NEURON_ATLAS, getVirtualNeuronCount } from "./cat-neuron-atlas.js";
 // DIGI-CAT Original Brain v1 — deliberately small baseline.
 // A lightweight needs-and-reward model, not a biological brain simulation.
 export const REGION_LABELS = {
@@ -22,6 +23,8 @@ export class CognitiveCatBrain {
     this.rates={eat:0,play:0,rest:0,explore:0};
     this.spikes={eat:0,play:0,rest:0,explore:0};
     this.regions=Object.fromEntries(Object.keys(REGION_LABELS).map(k=>[k,0]));
+    this.neuronAtlas=CAT_NEURON_ATLAS;
+    this.virtualNeuronCounts={cerebral_cortex:getVirtualNeuronCount("cerebral_cortex"),cerebellum:getVirtualNeuronCount("cerebellum")};
     this.lastAction="explore";this.lastReward=0;this.lastPredictionError=0;
     this.lastFeatures={};this.featuresByAction={};this.memories=[];this.stimuli={visual:0,sound:0,touch:0,smell:0};
     this.homeostasis={thirst:0,sleepPressure:0};this.t=0;
@@ -93,7 +96,7 @@ export class CognitiveCatBrain {
     if(Object.prototype.hasOwnProperty.call(this.stimuli,kind))this.stimuli[kind]=clamp(this.stimuli[kind]+intensity);
   }
   consolidateSleep(){this.memories=this.memories.slice(-80);return this.memories.length;}
-  snapshot(){return {regions:{...this.regions},activity:{...this.activity},
+  snapshot(){return {regions:{...this.regions},neuronAtlas:this.neuronAtlas,virtualNeuronCounts:{...this.virtualNeuronCounts},activity:{...this.activity},
     rates:{...this.rates},spikes:{...this.spikes},
     memories:this.memories.length,traces:this.memories.length,replayed:0,action:this.lastAction,
     reward:this.lastReward,predictionError:this.lastPredictionError,personality:{},habits:0,
