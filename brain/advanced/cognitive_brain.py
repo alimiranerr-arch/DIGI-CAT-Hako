@@ -265,7 +265,7 @@ class CognitiveBrain:
         total = sum(similarity ** 2 for similarity, _ in nearest)
         recalled = (sum(similarity ** 2 * strength for similarity, strength in nearest) / total
                     if total else 0.0)
-        return .18 * recalled
+        return .18 * recalled * (nearest[0][0] if nearest else 0.0)
 
     def _update_habit(self, features: dict[str, float], action: str, reward: float) -> None:
         key = self._habit_key(features, action)
