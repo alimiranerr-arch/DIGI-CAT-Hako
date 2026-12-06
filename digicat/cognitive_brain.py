@@ -7,8 +7,9 @@ araştırma amaçlı bir hesaplamalı modeldir.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-import math
+from dataclasses import dataclass
+import json
+import os
 import random
 from typing import Any
 
@@ -82,7 +83,7 @@ class CognitiveBrain:
     ACTIONS = (Intent.EAT, Intent.PLAY, Intent.REST, Intent.EXPLORE)
     DT = .01
 
-    def __init__(self, seed: int = 17, neurons_per_action: int = 16) -> None:
+    def __init__(self, seed: int = 17, neurons_per_action: int = 16, state_path: str | None = None) -> None:
         self.rng = random.Random(seed)
         self.state = BrainState()
         self.regions = {name: 0.0 for name in REGIONS}
@@ -102,6 +103,10 @@ class CognitiveBrain:
         self.last_reward = 0.0
         self.learning_rate = .035
         self.consolidations = 0
+        self.state_path = state_path
+        self.load_error: str | None = None
+        if self.state_path:
+            self.load_state()
 
     FEATURES = ("hunger", "thirst", "low_energy", "curiosity", "stress",
                 "food_visible", "toy_visible", "rest_visible", "novelty", "social", "sleep_pressure")
@@ -244,6 +249,41 @@ class CognitiveBrain:
             for key, value in action_weights.items():
                 action_weights[key] = value * .999
         return len(selected)
+
+    def save_state(self) -> None:
+        """Öğrenilmiş ağırlıkları ve uzun süreli izleri sürümlü JSON'a kaydet."""
+        if not self.state_path:
+            return
+        data = {"version": 1, "weights": self.weights, "values": self.values,
+                "long_term": self.long_term[-512:], "consolidations": self.consolidations}
+        temp = self.state_path + ".tmp"
+        with open(temp, "w", encoding="utf-8") as handle:
+            json.dump(data, handle, ensure_ascii=False)
+        os.replace(temp, self.state_path)
+
+    def load_state(self) -> None:
+        if not self.state_path or not os.path.exists(self.state_path):
+            return
+        try:
+            with open(self.state_path, encoding="utf-8") as handle:
+                data = json.load(handle)
+            if data.get("version") != 1:
+                raise ValueError("desteklenmeyen beyin durumu sürümü")
+            for action in self.ACTIONS:
+                key = action.value
+                if key in data.get("weights", {}):
+                    for feature in self.FEATURES:
+                        value = float(data["weights"][key].get(feature, self.weights[key][feature]))
+                        self.weights[key][feature] = max(-1.0, min(1.5, value))
+                    self.values[key] = max(-1.0, min(1.0, float(data.get("values", {}).get(key, 0.0))))
+            self.long_term = list(data.get("long_term", []))[-512:]
+            self.consolidations = max(0, int(data.get("consolidations", 0)))
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            self.load_error = str(exc)
+            try:
+                os.replace(self.state_path, self.state_path + ".corrupt")
+            except OSError:
+                pass
 
     def snapshot(self) -> dict[str, Any]:
         return {
