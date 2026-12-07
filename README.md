@@ -203,3 +203,23 @@ python tools/attach_observation_provenance.py digicat-behavior-sequences.json di
 - `annotation_confidence` kaynak anotasyonunun verdiği puandır; `pose_mean_confidence` anahtar nokta/model puanıdır. İkisi de davranış etiketinin biyolojik olarak doğru olduğunu kanıtlamaz.
 - Zaman eşleşmesi `subject_id` ve zaman damgası ile yapılır. Aynı kedide aynı zaman damgasına sahip birden fazla kayıt varsa son eşleşme seçilir ve bu belirsizlik çıktı sınırlamalarında açıklanır.
 - Kaynak izi eklemek lisans izni sağlamaz; veri kümesinin erişim, atıf ve yeniden kullanım koşulları ayrıca kontrol edilmelidir.
+
+
+## Etap 20 — kaynak kare kimliğiyle kısmi tekrar koruması
+
+Etap 20, yalnızca bütün dosyanın aynı olup olmadığını değil, iki farklı veri partisinin aynı kaynak kareleri tekrar kullanıp kullanmadığını da denetler.
+
+- `gate_behavior_observations.py`, farklı diziler arasında aynı `dataset_id + source_record_id` veya `dataset_id + video_id/video_filename + frame_index` kimliğini bulursa ilgili dizileri `overlapping_source_records` uyarısıyla insan incelemesine ayırır.
+- `learn_behavior_patterns.py`, güvenilir kaynak kimliklerini hem kedi hafızasında hem de üst seviye hafıza kaydında saklar.
+- `reinforce_behavior_memory.py`, yeni parti mevcut hafızayla en az bir kaynak kareyi paylaşıyorsa birleştirmeyi durdurur; böylece kısmi tekrarlar gözlem sayılarını şişirmez.
+- Farklı kedilerin kayıtları birbirine karıştırılmaz.
+- Kaynak kimliği bulunmayan eski veriler için kısmi tekrar tespiti yapılamaz; tam parti SHA-256 kontrolü çalışmaya devam eder.
+- Kaynak kimliği benzersiz değilse veya yanlış atanmışsa otomatik tespit de yanılabilir. Bu kontrol veri kökeni eşleşmesini denetler; davranışın biyolojik doğruluğunu kanıtlamaz.
+
+Önerilen akış:
+```bash
+python tools/attach_observation_provenance.py digicat-behavior-sequences.json digicat-pose-records.json --output digicat-provenance-sequences.json
+python tools/gate_behavior_observations.py digicat-provenance-sequences.json --output digicat-quality-gate-report.json --accepted-output digicat-approved-behavior-sequences.json
+python tools/learn_behavior_patterns.py digicat-approved-behavior-sequences.json --output digicat-observed-pattern-memory.json
+python tools/reinforce_behavior_memory.py digicat-observed-pattern-memory.json yeni-hafiza-partisi.json --output digicat-reinforced-memory.json
+```
