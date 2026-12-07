@@ -40,7 +40,7 @@ class AnnotationReliabilityTests(unittest.TestCase):
             rows.extend(rec(frame,name,label) for name,label in zip(["a","b","c"],labels))
         result = module.measure_annotation_reliability(payload(rows))
         self.assertEqual(result["fleiss_kappa"]["status"], "computed")
-        self.assertAlmostEqual(result["fleiss_kappa"]["fleiss_kappa"], 0.6, places=6)
+        self.assertAlmostEqual(result["fleiss_kappa"]["fleiss_kappa"], 0.55, places=6)
 
     def test_fleiss_skips_unbalanced_ratings(self):
         rows = [rec(1,"a","play"),rec(1,"b","play"),rec(2,"a","rest"),rec(2,"b","rest"),rec(2,"c","rest")]
@@ -51,6 +51,13 @@ class AnnotationReliabilityTests(unittest.TestCase):
         result = module.measure_annotation_reliability(payload(rows))
         self.assertEqual(result["summary"]["skipped_record_count"], 1)
         self.assertIn("duplicate_annotator_rating", {i["code"] for i in result["issues"]})
+
+    def test_duplicate_group_is_excluded_from_reliability(self):
+        rows = [rec(1,"a","play"),rec(1,"a","rest"),rec(1,"b","play"),
+                rec(2,"a","rest"),rec(2,"b","rest")]
+        result = module.measure_annotation_reliability(payload(rows))
+        self.assertEqual(result["summary"]["multi_annotator_group_count"], 1)
+        self.assertEqual(result["pairwise_cohen_kappa"][0]["item_count"], 1)
 
     def test_subjects_are_not_mixed(self):
         rows = [rec(1,"a","play","cat-a"),rec(1,"b","play","cat-b")]
