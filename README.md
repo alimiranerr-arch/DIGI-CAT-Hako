@@ -611,4 +611,5 @@ console.log(analyzeCatNeuronQualityReportHistory(history));
 - Her rapor önce Etap 39 ile kendi kaynak paketine karşı doğrulanır.
 - Yalnızca aynı deney yapılandırmasına sahip ardışık kayıtlar karşılaştırılır; ayarlar değişmişse sayısal fark üretilmez.
 - Raporlanan farklar yalnızca yazılım kalite kontrol sayaçlarıdır; biyolojik gelişme, öğrenme veya davranış değişimi anlamına gelmez.
+- Bu modül kalite raporlarını saklamaz veya otomatik zaman damgası eklemez; geçmiş kayıtlarını çağıran uygulama sağlamalıdır.
 - Tarih ve kayıt kimlikleri veri sağlayıcı tarafından verilmelidir; kaynak kayıtlar değiştirilmez.
