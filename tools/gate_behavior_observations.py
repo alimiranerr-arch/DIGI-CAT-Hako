@@ -37,6 +37,7 @@ def gate_behavior_sequences(payload, minimum_score=90.0):
     fingerprint_counts = {}
     fingerprints = []
     subject_intervals = {}
+    source_owners = {}
     for index, sequence in enumerate(payload["sequences"]):
         fingerprint = _fingerprint(sequence)
         fingerprints.append(fingerprint)
@@ -44,6 +45,25 @@ def gate_behavior_sequences(payload, minimum_score=90.0):
         if not isinstance(sequence, dict):
             continue
         subject = sequence.get("subject_id")
+        events_for_sources = sequence.get("events", [])
+        if isinstance(subject, str) and isinstance(events_for_sources, list):
+            for event in events_for_sources:
+                provenance = event.get("source_provenance") if isinstance(event, dict) else None
+                frames = provenance.get("source_frames", []) if isinstance(provenance, dict) else []
+                for frame in frames:
+                    if not isinstance(frame, dict):
+                        continue
+                    dataset = frame.get("dataset_id", "")
+                    video = frame.get("video_id") or frame.get("video_filename") or ""
+                    record_id = frame.get("source_record_id")
+                    frame_index = frame.get("frame_index")
+                    if record_id is not None:
+                        identity = (subject, dataset, "record", str(record_id))
+                    elif video and isinstance(frame_index, int) and not isinstance(frame_index, bool):
+                        identity = (subject, dataset, "frame", str(video), frame_index)
+                    else:
+                        continue
+                    source_owners.setdefault(identity, set()).add(index)
         events = sequence.get("events")
         if not isinstance(subject, str) or not subject.strip() or not isinstance(events, list):
             continue
@@ -59,6 +79,9 @@ def gate_behavior_sequences(payload, minimum_score=90.0):
             subject_intervals.setdefault(subject, []).append((min(times), max(times), index))
 
     overlapping_indices = set()
+    for owners in source_owners.values():
+        if len(owners) > 1:
+            overlapping_indices.update(owners)
     for intervals in subject_intervals.values():
         intervals.sort()
         furthest_end = None
@@ -83,6 +106,9 @@ def gate_behavior_sequences(payload, minimum_score=90.0):
             if index in overlapping_indices:
                 warnings += 1
                 reasons.append("overlapping_subject_time_ranges")
+            if index in overlapping_indices:
+                warnings += 1
+                reasons.append("overlapping_source_records")
             if fingerprint_counts[fingerprints[index]] > 1:
                 warnings += 1
                 reasons.append("duplicate_sequence_in_batch")
@@ -138,6 +164,7 @@ def gate_behavior_sequences(payload, minimum_score=90.0):
             "The default policy accepts only sequences with no audit warnings or errors.",
             "Quarantined sequences are preserved for human review and are not silently deleted.",
             "Time-overlap checks compare each subject's valid timestamp ranges; missing or invalid timestamps cannot be checked.",
+            "Source overlap checks use stable source_record_id values or dataset/video/frame tuples; missing identifiers cannot be checked.",
             "Accepted sequences remain descriptive annotations, not evidence of emotion, intention, or neural state."
         ]
     }
