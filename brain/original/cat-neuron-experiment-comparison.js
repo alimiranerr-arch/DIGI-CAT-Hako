@@ -32,7 +32,7 @@ function validateResult(result, label) {
   }
   let previous = -Infinity;
   for (const [index, row] of result.trace.entries()) {
-    if (!row || !finite(row.time) || row.time <= previous ||
+    if (!row || !finite(row.time) || row.time < 0 || row.time <= previous ||
         !finite(row.totalSpikes) || !row.groups) {
       throw new TypeError(label + ".trace[" + index + "] is invalid or unordered");
     }
