@@ -409,3 +409,23 @@ console.log(report.runs.map(run => ({
 - Farkların küçük olması tek başına sayısal yakınsamayı kanıtlamaz. Bu araç yakınsama kararı, istatistiksel anlamlılık veya biyolojik doğrulama iddiasında bulunmaz.
 - Tüm sonuçlar yazılım modelinin sayısal hassasiyet tanımlamasıdır; gerçek kedi fizyolojisi veya davranışı ölçümü değildir.
 
+## Etap 30 — sinir ağı deney çıktısı bütünlük denetimi
+
+`brain/original/cat-neuron-experiment-result-audit.js`, Etap 27 deney sonuçlarını araştırma karşılaştırmalarında kullanmadan önce iç tutarlılık açısından denetler.
+
+Örnek:
+```js
+import { runCatNeuronExperiment } from "./brain/original/cat-neuron-experiment-protocols.js";
+import { auditCatNeuronExperimentResult } from "./brain/original/cat-neuron-experiment-result-audit.js";
+
+const result = runCatNeuronExperiment("brief_play_drive");
+const audit = auditCatNeuronExperimentResult(result);
+console.log(audit.valid, audit.errors);
+```
+
+- Zaman damgalarının sırasını ve protokol süresini kontrol eder.
+- Kümülatif spike sayaçlarını, grup ölçümlerini ve son özetleri çapraz denetler.
+- Sinaptik ağırlık, kuyruk sayısı, sürüş girdileri ve sayısal değerler için yazılım sınırlarını denetler.
+- Bozulmuş veya elle değiştirilmiş sonuçları hata kodlarıyla işaretler; kaynak sonucu değiştirmez.
+- Bu denetim yazılım çıktısının iç tutarlılığını kontrol eder. Kedi fizyolojisinin doğruluğunu veya biyolojik gerçekçiliği kanıtlamaz.
+
