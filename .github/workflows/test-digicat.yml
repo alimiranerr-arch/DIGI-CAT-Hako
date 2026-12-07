@@ -32,7 +32,8 @@ jobs:
           node --input-type=module --check < brain/original/cognitive-brain.js
           node --input-type=module --check < brain/original/cat-biophysical-neurons.js
           node --input-type=module --check < brain/original/cat-neuron-model-audit.js
-          node --input-type=module --check < brain/original/cat-feline-firing-reference.js\n          node --input-type=module --check < brain/original/cat-neuron-evidence-mapping.js
+          node --input-type=module --check < brain/original/cat-feline-firing-reference.js
+          node --input-type=module --check < brain/original/cat-neuron-evidence-mapping.js
           node --input-type=module --check < brain/original/cat-network-integration.js
           node --input-type=module --check < brain/original/cat-behavior-validation.js
           node --input-type=module --check < brain/advanced/cognitive-brain.js
