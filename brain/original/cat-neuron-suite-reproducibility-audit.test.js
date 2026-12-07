@@ -31,7 +31,7 @@ test("tampered protocol provenance is blocked for that protocol", () => {
 
 test("changed experiment output is reported as a mismatch, not silently accepted", () => {
   const suite = runCatNeuronExperimentSuite({ protocolIds: ["baseline"], includeSensitivity: false });
-  suite.results.baseline.trace[0].totalSpikes += 1;
+  suite.results.baseline.trace[0].groups.play.meanVoltage += 0.001;
   const report = auditCatNeuronSuiteReproducibility(suite);
   assert.equal(report.valid, true);
   assert.equal(report.reproducible, false);
