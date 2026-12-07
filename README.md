@@ -314,3 +314,20 @@ Testler: `brain/original/cat-feline-firing-reference.test.js`; GitHub Actions ta
 - Bu etap simülatör dinamiklerini değiştirmez. Parametre kalibrasyonu için bölge/katman bazlı kedi ölçümleri ve uygun deney koşulları gerekir.
 
 Test: `brain/original/cat-neuron-evidence-mapping.test.js`; CI içine eklendi.
+
+
+## Etap 26 — nöron parametreleri için kaynak ve varsayım kaydı
+
+`brain/original/cat-neuron-parameter-register.js`, mevcut hesaplamalı nöron modelinde kullanılan seçilmiş sabitleri ve hücre tipi varsayımlarını açık bir kayıtta toplar.
+
+- Her sayısal sabit `illustrative_not_feline_fitted` olarak işaretlenir; biyolojik ölçüm değildir ve kaynak makale ataması yapılmaz.
+- Hücre tipi başına sodyum/potasyum iletkenliği ve miyelin proxy bilgisi kayıtla karşılaştırılır.
+- Denetim, kayıt ile çalışan simülatör arasında seçilmiş parametre ailelerinde sapma olup olmadığını bulur.
+- `biologicalValidation: not_performed` ve `calibrationStatus: not_calibrated_to_feline_measurements` değerleri özellikle korunur.
+- Bir denetimin geçmesi yalnızca kayıt bütünlüğünü ve kod-kayıt eşleşmesini gösterir; kedinin fizyolojisine benzerliği kanıtlamaz.
+
+Testler ayrıca biyolojik ölçüm iddiası eklenmesini, yinelenen parametre kimliklerini ve kayıt-kod uyuşmazlığını yakalar. Gelecekte gerçek kalibrasyon için her parametrenin kedi türü, beyin bölgesi, deney hazırlığı, ölçüm birimi, belirsizliği ve doğrudan kaynak yayını ayrı ayrı belgelenmelidir.
+
+```bash
+node --experimental-default-type=module --test brain/original/cat-neuron-parameter-register.test.js
+```
