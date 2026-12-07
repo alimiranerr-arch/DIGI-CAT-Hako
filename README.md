@@ -463,3 +463,23 @@ console.log(audit.valid, audit.errors);
 - Sonradan değiştirilmiş veya eklenmiş girdiler hata olarak işaretlenir.
 - Denetim kaynak deney sonucunu değiştirmez.
 - Bu kontrol kayıtlı yazılım girdilerinin izlenebilirliğini doğrular; protokolün biyolojik olarak doğru olduğunu veya kedi davranışını temsil ettiğini kanıtlamaz. Biyolojik doğrulama yapılmamıştır.
+
+
+## Etap 34 — deterministik deney tekrar üretilebilirliği denetimi
+
+`brain/original/cat-neuron-reproducibility-audit.js`, kayıtlı protokol girdileri önce Etap 33 denetiminden geçtikten sonra aynı protokolü, zaman adımını, örnekleme aralığını ve plastisite ayarını yeniden çalıştırır. İlk sonuç ile yeni çalışmanın kanonik içerikleri karşılaştırılır; farklı alanlar sınırlı bir fark listesiyle raporlanır.
+
+Örnek:
+```js
+import { runCatNeuronExperiment } from "./brain/original/cat-neuron-experiment-protocols.js";
+import { verifyCatNeuronExperimentReproducibility } from "./brain/original/cat-neuron-reproducibility-audit.js";
+
+const result = runCatNeuronExperiment("brief_play_drive");
+const audit = verifyCatNeuronExperimentReproducibility(result);
+console.log(audit.reproducible, audit.differences);
+```
+
+- Kayıtlı protokol girdisi değişmişse tekrar çalıştırma engellenir.
+- Aynı ayarlarla yeni bir yazılım simülasyonu çalıştırılır ve tam sonuç karşılaştırılır.
+- FNV-1a 32-bit özeti yalnızca hızlı, çakışma olasılığı bulunan ve kriptografik olmayan bir kontrol toplamıdır; güvenlik veya dosya kimliği kanıtı değildir.
+- Tam eşleşme yalnızca bu yazılım uygulamasının aynı ayarlarla deterministik tekrarını gösterir. Biyolojik tekrar üretilebilirlik, kedi fizyolojisi, davranış veya bilinç doğrulaması değildir.
