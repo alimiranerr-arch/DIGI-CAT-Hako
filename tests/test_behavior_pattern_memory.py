@@ -24,6 +24,8 @@ class BehaviorPatternMemoryTests(unittest.TestCase):
             "from_event": "approach_candidate",
             "to_event": "paw_reach_candidate",
             "observed_count": 2,
+            "first_observed_at": 1.0,
+            "last_observed_at": 3.0,
             "support_threshold": 2,
             "status": "repeated_observation"
         }, memory["repeated_transitions"])
