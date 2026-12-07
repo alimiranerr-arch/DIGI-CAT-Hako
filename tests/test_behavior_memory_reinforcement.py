@@ -41,6 +41,25 @@ class ReinforceBehaviorMemoryTests(unittest.TestCase):
         result = module.reinforce_behavior_memory(old, incoming)
         self.assertEqual(result["source_batch_fingerprints"], ["a" * 64, "b" * 64])
 
+    def test_partial_source_overlap_is_rejected(self):
+        old = batch(2, 1, 3)
+        incoming = batch(3, 5, 8)
+        old["source_record_keys"] = ['{"subject_id":"cat-a","dataset_id":"D","source_record_id":"r1"}']
+        incoming["source_record_keys"] = [
+            '{"subject_id":"cat-a","dataset_id":"D","source_record_id":"r1"}',
+            '{"subject_id":"cat-a","dataset_id":"D","source_record_id":"r2"}'
+        ]
+        with self.assertRaisesRegex(ValueError, "partial duplicate evidence"):
+            module.reinforce_behavior_memory(old, incoming)
+
+    def test_disjoint_source_keys_are_combined(self):
+        old = batch(2, 1, 3)
+        incoming = batch(3, 5, 8)
+        old["source_record_keys"] = ["frame-a"]
+        incoming["source_record_keys"] = ["frame-b"]
+        result = module.reinforce_behavior_memory(old, incoming)
+        self.assertEqual(result["source_record_keys"], ["frame-a", "frame-b"])
+
     def test_subjects_are_kept_separate(self):
         result = module.reinforce_behavior_memory(batch(2, 1, 3), batch(2, 1, 3, subject="cat-b"))
         self.assertEqual({m["subject_id"] for m in result["memories"]}, {"cat-a", "cat-b"})
