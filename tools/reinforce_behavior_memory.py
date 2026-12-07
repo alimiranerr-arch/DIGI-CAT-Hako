@@ -40,7 +40,7 @@ def reinforce_behavior_memory(existing, new_batch):
         raise ValueError("This observation batch has already been applied; duplicate evidence was not counted")
     combined_fingerprints = sorted(existing_fingerprints.union(incoming_fingerprints))
 
-    combined = {
+    combined = {}
     for payload in (existing, new_batch):
         for memory in payload["memories"]:
             if not isinstance(memory, dict):
