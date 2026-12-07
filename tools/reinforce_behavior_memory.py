@@ -2,9 +2,29 @@
 """Reinforce an observed pattern memory with a NEW, non-overlapping observation batch."""
 from __future__ import annotations
 import argparse
+import hashlib
 import json
 import math
 from pathlib import Path
+
+
+def _payload_fingerprint(payload):
+    canonical = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _source_fingerprints(payload):
+    values = payload.get("source_batch_fingerprints")
+    if values is None:
+        # Backward compatibility: old memories have no source provenance.
+        return {_payload_fingerprint(payload)}
+    if not isinstance(values, list) or any(
+        not isinstance(value, str) or len(value) != 64 or
+        any(char not in "0123456789abcdef" for char in value)
+        for value in values
+    ):
+        raise ValueError("source_batch_fingerprints must contain SHA-256 hex digests")
+    return set(values)
 
 
 def reinforce_behavior_memory(existing, new_batch):
@@ -13,7 +33,14 @@ def reinforce_behavior_memory(existing, new_batch):
         if not isinstance(payload, dict) or payload.get("schema") != schema or not isinstance(payload.get("memories"), list):
             raise ValueError(f"{label} must be a valid {schema} object")
 
-    combined = {}
+    existing_fingerprints = _source_fingerprints(existing)
+    incoming_fingerprints = _source_fingerprints(new_batch)
+    duplicates = existing_fingerprints.intersection(incoming_fingerprints)
+    if duplicates:
+        raise ValueError("This observation batch has already been applied; duplicate evidence was not counted")
+    combined_fingerprints = sorted(existing_fingerprints.union(incoming_fingerprints))
+
+    combined = {
     for payload in (existing, new_batch):
         for memory in payload["memories"]:
             if not isinstance(memory, dict):
@@ -85,10 +112,13 @@ def reinforce_behavior_memory(existing, new_batch):
         })
     return {
         "schema": schema, "memory_type": "per-subject descriptive transition counts with reinforced evidence",
+        "source_batch_fingerprints": combined_fingerprints,
         "minimum_repetitions": min(existing.get("minimum_repetitions", 1), new_batch.get("minimum_repetitions", 1)),
         "subject_count": len(memories), "memories": memories,
         "limitations": [
-            "Only genuinely new, non-overlapping observation batches should be added; repeating a batch double-counts evidence.",
+            "SHA-256 source-batch fingerprints reject exact repeated batches before counts are combined.",
+            "Legacy memories without source fingerprints can only be checked against an identical legacy payload; earlier partial overlaps cannot be detected.",
+            "Only genuinely new, non-overlapping observation batches should be added; distinct overlapping batches are not automatically deduplicated.",
             "This reinforces annotation counts, not a cat's biological memory or neural connections.",
             "Transition frequencies are descriptive and do not establish causation or guarantee future behavior.",
             "Subjects remain separate; source identity errors can still contaminate a subject's record.",
