@@ -160,8 +160,8 @@ python tools/audit_behavior_observations.py digicat-behavior-sequences.json --ou
 
 Örnek:
 ```bash
-python tools/gate_behavior_observations.py digicat-behavior-sequences.json --output digicat-quality-gate-report.json
-python tools/learn_behavior_patterns.py digicat-quality-gate-report.json
+python tools/gate_behavior_observations.py digicat-behavior-sequences.json --output digicat-quality-gate-report.json --accepted-output digicat-approved-behavior-sequences.json
+python tools/learn_behavior_patterns.py digicat-approved-behavior-sequences.json
 ```
 
-Not: İkinci komutta doğrudan rapor dosyası değil, rapordaki `accepted_for_descriptive_memory` nesnesi ayrı bir JSON dosyasına çıkarılmalıdır. Kapı raporu kaynak gözlemleri silmez veya otomatik düzeltmez.
+Kapı raporu ile kabul edilen kayıtların ayrı dosyaları oluşturulur. Kabul edilen dosya doğrudan örüntü hafızası aracına verilebilir. Kaynak gözlemler silinmez veya otomatik düzeltilmez.
