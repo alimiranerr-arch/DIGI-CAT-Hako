@@ -54,7 +54,7 @@ test("tampered protocol provenance blocks comparison before pairwise results", (
   const report = compareCatNeuronExperimentSuites(reference, candidate);
   assert.equal(report.valid, false);
   assert.equal(report.blocked, true);
-  assert.ok(report.errors.some(item => item.code === "suite_integrity_failed"));
+  assert.ok(report.errors.some(item => item.code === "suite_reproducibility_failed"));
 });
 
 test("comparison does not mutate either source suite", () => {
