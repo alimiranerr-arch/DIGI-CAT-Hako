@@ -429,3 +429,10 @@ console.log(audit.valid, audit.errors);
 - Bozulmuş veya elle değiştirilmiş sonuçları hata kodlarıyla işaretler; kaynak sonucu değiştirmez.
 - Bu denetim yazılım çıktısının iç tutarlılığını kontrol eder. Kedi fizyolojisinin doğruluğunu veya biyolojik gerçekçiliği kanıtlamaz.
 
+
+
+## Etap 31 — birleşik deney doğrulama paketi
+
+`brain/original/cat-neuron-experiment-suite.js`, kayıtlı yazılım deneylerini tek çağrıda çalıştırır. Her deneyin çıktısı Etap 30 bütünlük denetiminden geçirilir; sürülen protokoller ortak zaman penceresinde temel protokolle karşılaştırılır; isteğe bağlı olarak her protokol için Etap 29 zaman-adımı duyarlılık denetimi üretilir. Varsayılan paket dört protokolü ve her protokolün üç alternatif zaman-adımını kapsar.
+
+Bu paket tekrar üretilebilir yazılım kalite kontrolüdür. Duyarlılık sonuçları yakınsama kanıtı değildir; karşılaştırmalar istatistiksel anlamlılık testi değildir. Hiçbir çıktı gerçek kedi fizyolojisi, davranışı, öğrenmesi veya bilinci hakkında doğrulama sayılmaz. Biyolojik doğrulama yapılmamıştır ve parametreler kedi ölçümlerine kalibre edilmemiştir.
