@@ -28,7 +28,7 @@ jobs:
           node-version: "22"
       - name: Check ES module syntax
         run: |
-          node --experimental-default-type=module --test brain/original/cognitive-brain.test.js brain/original/cat-neuron-model-audit.test.js brain/original/cat-feline-firing-reference.test.js brain/original/cat-neuron-evidence-mapping.test.js brain/original/cat-neuron-parameter-register.test.js brain/original/cat-neuron-experiment-protocols.test.js brain/original/cat-neuron-experiment-comparison.test.js brain/original/cat-neuron-timestep-sensitivity.test.js brain/original/cat-neuron-experiment-result-audit.test.js brain/original/cat-neuron-experiment-suite.test.js brain/original/cat-neuron-experiment-suite-audit.test.js site/cat-pose-brain-bridge.test.js
+          node --experimental-default-type=module --test brain/original/cognitive-brain.test.js brain/original/cat-neuron-model-audit.test.js brain/original/cat-feline-firing-reference.test.js brain/original/cat-neuron-evidence-mapping.test.js brain/original/cat-neuron-parameter-register.test.js brain/original/cat-neuron-experiment-protocols.test.js brain/original/cat-neuron-experiment-comparison.test.js brain/original/cat-neuron-timestep-sensitivity.test.js brain/original/cat-neuron-experiment-result-audit.test.js brain/original/cat-neuron-experiment-suite.test.js brain/original/cat-neuron-experiment-suite-audit.test.js brain/original/cat-neuron-protocol-provenance-audit.test.js site/cat-pose-brain-bridge.test.js
           node --input-type=module --check < brain/original/cognitive-brain.js
           node --input-type=module --check < brain/original/cat-biophysical-neurons.js
           node --input-type=module --check < brain/original/cat-neuron-model-audit.js
@@ -41,6 +41,7 @@ jobs:
           node --input-type=module --check < brain/original/cat-neuron-experiment-result-audit.js
           node --input-type=module --check < brain/original/cat-neuron-experiment-suite.js
           node --input-type=module --check < brain/original/cat-neuron-experiment-suite-audit.js
+          node --input-type=module --check < brain/original/cat-neuron-protocol-provenance-audit.js
           node --input-type=module --check < brain/original/cat-network-integration.js
           node --input-type=module --check < brain/original/cat-behavior-validation.js
           node --input-type=module --check < brain/advanced/cognitive-brain.js
