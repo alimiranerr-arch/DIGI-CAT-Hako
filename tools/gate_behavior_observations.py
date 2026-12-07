@@ -105,12 +105,16 @@ def main():
     parser.add_argument("input", type=Path)
     parser.add_argument("--output", type=Path, default=Path("digicat-quality-gate-report.json"))
     parser.add_argument("--minimum-score", type=float, default=90.0)
+    parser.add_argument("--accepted-output", type=Path, default=None,
+                        help="Optional JSON path for the accepted sequences only, ready for learn_behavior_patterns.py")
     args = parser.parse_args()
     report = gate_behavior_sequences(
         json.loads(args.input.read_text(encoding="utf-8")),
         minimum_score=args.minimum_score
     )
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    if args.accepted_output is not None:
+        args.accepted_output.write_text(json.dumps(report["accepted_for_descriptive_memory"], ensure_ascii=False, indent=2), encoding="utf-8")
     print("Accepted: {} | Quarantined: {} -> {}".format(
         report["summary"]["accepted_sequence_count"],
         report["summary"]["quarantined_sequence_count"], args.output))
