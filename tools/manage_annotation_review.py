@@ -28,8 +28,14 @@ def build_review_queue(audit, prior_decisions=None):
     if not isinstance(comparisons, list):
         raise ValueError("audit must contain comparisons")
     prior_decisions = prior_decisions or []
+    if isinstance(prior_decisions, dict) and prior_decisions.get("schema") == QUEUE_SCHEMA:
+        prior_decisions = [
+            {"item_id": item.get("item_id"), **decision}
+            for item in prior_decisions.get("items", [])
+            for decision in item.get("decision_history", [])
+        ]
     if not isinstance(prior_decisions, list):
-        raise ValueError("prior_decisions must be a list")
+        raise ValueError("prior_decisions must be a list or a prior review queue")
     by_item = {}
     for decision in prior_decisions:
         if not isinstance(decision, dict) or not isinstance(decision.get("item_id"), str):
@@ -82,7 +88,7 @@ def build_review_queue(audit, prior_decisions=None):
     }
 
 
-def append_review_decision(queue, item_id, decision, reviewer_id, note="", reviewed_at=None):
+def append_review_decision(queue, item_id, decision, reviewer_id, note="", reviewed_at=None, selected_label=None):
     if not isinstance(queue, dict) or queue.get("schema") != QUEUE_SCHEMA:
         raise ValueError(f"queue must be {QUEUE_SCHEMA}")
     if decision not in DECISIONS:
@@ -99,8 +105,14 @@ def append_review_decision(queue, item_id, decision, reviewer_id, note="", revie
     target = next((item for item in updated["items"] if item.get("item_id") == item_id), None)
     if target is None:
         raise ValueError(f"unknown review item: {item_id}")
+    if decision == "accepted_label":
+        if not isinstance(selected_label, str) or selected_label not in target.get("labels", []):
+            raise ValueError("accepted_label requires selected_label matching one of the compared labels")
+    elif selected_label is not None:
+        raise ValueError("selected_label is only valid with accepted_label")
     entry = {
-        "decision": decision, "reviewer_id": reviewer_id,
+        "decision": decision, "selected_label": selected_label,
+        "reviewer_id": reviewer_id,
         "note": note, "reviewed_at": reviewed_at,
         "decision_number": len(target["decision_history"]) + 1
     }
@@ -124,6 +136,7 @@ def main():
     decide.add_argument("--decision", required=True, choices=sorted(DECISIONS))
     decide.add_argument("--reviewer", required=True)
     decide.add_argument("--note", default="")
+    decide.add_argument("--selected-label", default=None)
     decide.add_argument("--reviewed-at", default=None)
     decide.add_argument("--output", type=Path, default=Path("digicat-annotation-review-queue.json"))
     args = parser.parse_args()
@@ -134,7 +147,7 @@ def main():
         source = json.loads(args.queue.read_text(encoding="utf-8"))
         result = append_review_decision(
             source, args.item_id, args.decision, args.reviewer,
-            args.note, args.reviewed_at
+            args.note, args.reviewed_at, args.selected_label
         )
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("Review items: {} | pending: {} | recorded: {} -> {}".format(
