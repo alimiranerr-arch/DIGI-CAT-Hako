@@ -64,6 +64,27 @@ class BehaviorPatternMemoryTests(unittest.TestCase):
         self.assertEqual(memory["event_counts"], {"a": 1, "b": 2, "c": 1})
         self.assertEqual(memory["last_observed_event"], "c")
 
+    def test_source_frame_keys_are_preserved(self):
+        payload = {"sequences": [{"subject_id": "cat-a", "events": [
+            {**event(1, "approach_candidate"), "source_provenance": {
+                "status": "linked", "source_frames": [
+                    {"dataset_id": "D", "source_record_id": "r-1"},
+                    {"dataset_id": "D", "video_id": "v1", "frame_index": 12}
+                ]}}
+        ]}]}
+        result = module.learn_behavior_patterns(payload)
+        memory = result["memories"][0]
+        self.assertEqual(len(memory["source_record_keys"]), 2)
+        self.assertEqual(result["source_record_keys"], memory["source_record_keys"])
+
+    def test_missing_source_ids_are_not_fabricated(self):
+        payload = {"sequences": [{"subject_id": "cat-a", "events": [
+            {**event(1, "approach_candidate"), "source_provenance": {
+                "status": "missing", "source_frames": []}}
+        ]}]}
+        result = module.learn_behavior_patterns(payload)
+        self.assertEqual(result["source_record_keys"], [])
+
     def test_invalid_input_and_threshold_rejected(self):
         with self.assertRaises(ValueError):
             module.learn_behavior_patterns({"records": []})
