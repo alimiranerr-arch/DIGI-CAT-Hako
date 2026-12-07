@@ -106,6 +106,15 @@ python tools/decay_behavior_memory.py digicat-observed-pattern-memory.json --out
 ```
 
 
+## Etap 14 — gözlem partisi tekilleştirme ve kaynak izi
+
+`tools/learn_behavior_patterns.py` artık kaynak gözlem verisinin kanonik JSON SHA-256 parmak izini hafızaya yazar. `tools/reinforce_behavior_memory.py` gelen partinin parmak izini mevcut hafızayla karşılaştırır; aynı parti daha önce eklenmişse birleştirmeyi durdurur ve çift sayımı engeller.
+
+- Birleştirilen hafıza, uygulanan kaynak parti parmak izlerini taşır.
+- Eski sürüm hafızalarında parmak izi yoksa, yalnızca tamamen aynı eski hafıza girdisi tanınabilir; geçmişteki kısmi veri örtüşmeleri otomatik bulunamaz.
+- Farklı ama kısmen örtüşen veri partileri otomatik tekilleştirilmez; kaynak kayıt kimliğiyle daha ileri tekilleştirme ayrı bir geliştirmedir.
+- SHA-256 parmak izi kaynak verinin kendisi değildir; veri bütünlüğünü/aynı girdiyi tanımaya yarayan özet değerdir.
+
 ## Etap 13 — yeni gözlemlerle örüntüleri yeniden güçlendirme
 
 `tools/reinforce_behavior_memory.py`, önceki örüntü hafızasını yeni ve **çakışmayan** gözlem partisiyle birleştirir. Aynı kediye ait aynı olay geçişleri birleştirilir; gözlem sayısı artar, ilk/son gözlem zamanları güncellenir. Kediler birbirine karıştırılmaz.
