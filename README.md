@@ -483,3 +483,13 @@ console.log(audit.reproducible, audit.differences);
 - Aynı ayarlarla yeni bir yazılım simülasyonu çalıştırılır ve tam sonuç karşılaştırılır.
 - FNV-1a 32-bit özeti yalnızca hızlı, çakışma olasılığı bulunan ve kriptografik olmayan bir kontrol toplamıdır; güvenlik veya dosya kimliği kanıtı değildir.
 - Tam eşleşme yalnızca bu yazılım uygulamasının aynı ayarlarla deterministik tekrarını gösterir. Biyolojik tekrar üretilebilirlik, kedi fizyolojisi, davranış veya bilinç doğrulaması değildir.
+
+## Etap 35 — deney paketinin tamamında deterministik tekrar denetimi
+
+`brain/original/cat-neuron-suite-reproducibility-audit.js`, Etap 31 deney paketinin bütünlüğünü önce Etap 32 denetiminden geçirir. Paket geçerliyse her kayıtlı protokolü, kendi kayıtlı zaman adımı, örnekleme aralığı ve plastisite ayarlarıyla yeniden çalıştırıp Etap 34 denetimini uygular.
+
+- Paket bütünlük denetimi başarısızsa hiçbir protokol yeniden çalıştırılmaz; rapor bunu engellenmiş olarak belirtir.
+- Her protokol için tekrar eşleşmesi, çıktı uyuşmazlığı veya kaynak/protokol nedeniyle engellenme ayrı raporlanır.
+- Özet sayaçları toplam protokol, tam eşleşme, uyuşmazlık ve engellenen çalışmaları gösterir.
+- Kaynak deney paketi değiştirilmez.
+- Bu, yazılım uygulamasının deterministik tekrar edilebilirlik kontrolüdür. Kedi beyninin biyolojik doğruluğunu, gerçek davranışı, öğrenmeyi, bilinci veya biyolojik tekrar üretilebilirliği kanıtlamaz. Biyolojik doğrulama yapılmamıştır.
