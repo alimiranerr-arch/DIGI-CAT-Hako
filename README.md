@@ -165,3 +165,14 @@ python tools/learn_behavior_patterns.py digicat-approved-behavior-sequences.json
 ```
 
 Kapı raporu ile kabul edilen kayıtların ayrı dosyaları oluşturulur. Kabul edilen dosya doğrudan örüntü hafızası aracına verilebilir. Kaynak gözlemler silinmez veya otomatik düzeltilmez.
+
+
+## Etap 17 — boş ve yinelenen gözlem koruması
+
+Etap 15 denetimi artık olay içermeyen dizileri `empty_event_sequence` uyarısıyla işaretler. Etap 16 kalite kapısı ayrıca aynı parti içindeki yinelenen `subject_id` dizilerini ve birebir aynı dizi parmak izlerini tespit eder.
+
+- Boş diziler varsayılan eşikte araştırma hafızasına aktarılmaz.
+- Aynı kediye ait birden fazla dizi, tek kayıt/tek kedi varsayımı altında insan incelemesine ayrılır; farklı zaman parçalarıysa önce bilinçli biçimde birleştirilmelidir.
+- Birebir aynı diziler parmak iziyle yakalanır ve çift sayım önlenir.
+- Eşik düşürülürse uyarı puanı politikasına göre kabul mümkün olabilir; varsayılan 90 puan bu kayıtları karantinaya alır.
+- Bu kontroller veri yapısını ve olası tekrarları denetler; biyolojik doğruluğu doğrulamaz.
