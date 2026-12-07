@@ -34,16 +34,41 @@ def gate_behavior_sequences(payload, minimum_score=90.0):
         raise ValueError("minimum_score must be between 0 and 100")
 
     accepted, quarantined = [], []
-    subject_counts = {}
     fingerprint_counts = {}
     fingerprints = []
-    for sequence in payload["sequences"]:
-        subject = sequence.get("subject_id") if isinstance(sequence, dict) else None
-        if isinstance(subject, str) and subject.strip():
-            subject_counts[subject] = subject_counts.get(subject, 0) + 1
+    subject_intervals = {}
+    for index, sequence in enumerate(payload["sequences"]):
         fingerprint = _fingerprint(sequence)
         fingerprints.append(fingerprint)
         fingerprint_counts[fingerprint] = fingerprint_counts.get(fingerprint, 0) + 1
+        if not isinstance(sequence, dict):
+            continue
+        subject = sequence.get("subject_id")
+        events = sequence.get("events")
+        if not isinstance(subject, str) or not subject.strip() or not isinstance(events, list):
+            continue
+        times = [
+            event.get("timestamp_seconds") for event in events
+            if isinstance(event, dict)
+            and isinstance(event.get("timestamp_seconds"), (int, float))
+            and not isinstance(event.get("timestamp_seconds"), bool)
+            and math.isfinite(event.get("timestamp_seconds"))
+            and event.get("timestamp_seconds") >= 0
+        ]
+        if times:
+            subject_intervals.setdefault(subject, []).append((min(times), max(times), index))
+
+    overlapping_indices = set()
+    for intervals in subject_intervals.values():
+        intervals.sort()
+        furthest_end = None
+        furthest_index = None
+        for start, end, index in intervals:
+            if furthest_end is not None and start <= furthest_end:
+                overlapping_indices.add(index)
+                overlapping_indices.add(furthest_index)
+            if furthest_end is None or end > furthest_end:
+                furthest_end, furthest_index = end, index
 
     for index, sequence in enumerate(payload["sequences"]):
         one = {"schema": INPUT_SCHEMA, "sequences": [sequence]}
@@ -55,10 +80,9 @@ def gate_behavior_sequences(payload, minimum_score=90.0):
             # Transparent deterministic score: errors are severe; warnings reduce confidence.
             score = max(0.0, 100.0 - errors * 50.0 - warnings * 15.0)
             reasons = [item["code"] for item in issues]
-            subject = sequence.get("subject_id") if isinstance(sequence, dict) else None
-            if isinstance(subject, str) and subject_counts.get(subject, 0) > 1:
+            if index in overlapping_indices:
                 warnings += 1
-                reasons.append("duplicate_subject_sequence_in_batch")
+                reasons.append("overlapping_subject_time_ranges")
             if fingerprint_counts[fingerprints[index]] > 1:
                 warnings += 1
                 reasons.append("duplicate_sequence_in_batch")
@@ -113,7 +137,7 @@ def gate_behavior_sequences(payload, minimum_score=90.0):
             "A high score means structural checks passed; it does not prove biological truth.",
             "The default policy accepts only sequences with no audit warnings or errors.",
             "Quarantined sequences are preserved for human review and are not silently deleted.",
-            "Distinct overlapping source batches are not deduplicated by this gate.",
+            "Time-overlap checks compare each subject's valid timestamp ranges; missing or invalid timestamps cannot be checked.",
             "Accepted sequences remain descriptive annotations, not evidence of emotion, intention, or neural state."
         ]
     }
