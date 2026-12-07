@@ -145,3 +145,23 @@ python tools/decay_behavior_memory.py guclenmis-hafiza.json --output guncel-hafi
 ```bash
 python tools/audit_behavior_observations.py digicat-behavior-sequences.json --output digicat-behavior-quality-audit.json
 ```
+
+
+## Etap 16 — kalite kapısı ve insan incelemesi
+
+`tools/gate_behavior_observations.py`, gözlem dizilerini Etap 15 denetiminden geçirir ve araştırma hafızasına girebilecek yapısal kayıtları ayırır.
+
+- Varsayılan puan 100'dür; her hata 50, her uyarı 15 puan düşürür.
+- Hata içeren kayıtlar eşik ne olursa olsun otomatik kabul edilmez.
+- Varsayılan eşik 90 olduğundan uyarılı kayıtlar inceleme kuyruğuna ayrılır; yalnızca temiz kayıtlar hafıza girdisine geçer.
+- `--minimum-score` ile eşik değiştirilebilir; eşik düşürmek uyarılı kayıtların kabulüne izin verir.
+- Rapor kabul edilen kayıtları, karantinaya alınan kayıtları, neden kodlarını ve SHA-256 parmak izlerini korur.
+- Bu puan biyolojik doğruluk veya bilimsel gerçeklik puanı değildir; yalnızca biçimsel kalite göstergesidir.
+
+Örnek:
+```bash
+python tools/gate_behavior_observations.py digicat-behavior-sequences.json --output digicat-quality-gate-report.json
+python tools/learn_behavior_patterns.py digicat-quality-gate-report.json
+```
+
+Not: İkinci komutta doğrudan rapor dosyası değil, rapordaki `accepted_for_descriptive_memory` nesnesi ayrı bir JSON dosyasına çıkarılmalıdır. Kapı raporu kaynak gözlemleri silmez veya otomatik düzeltmez.
