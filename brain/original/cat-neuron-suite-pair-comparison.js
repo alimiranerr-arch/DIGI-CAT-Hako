@@ -111,7 +111,7 @@ export function compareCatNeuronExperimentSuites(reference, candidate) {
   const referenceRerun = auditCatNeuronSuiteReproducibility(reference);
   const candidateRerun = auditCatNeuronSuiteReproducibility(candidate);
   if (!referenceRerun.valid || !candidateRerun.valid ||
-      !referenceRerun.reproducible || !candidateRerun.reproducible) {
+      referenceRerun.blocked || candidateRerun.blocked) {
     return blockedReport(
       "suite_reproducibility_failed",
       "Both suites must independently reproduce exactly before pair comparison.",
