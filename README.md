@@ -104,3 +104,20 @@ Ayrıntılı durum: [ETAP1_PROGRESS.md](ETAP1_PROGRESS.md) ve [ETAP2_PROGRESS.md
 python tools/learn_behavior_patterns.py digicat-behavior-sequences.json --output digicat-observed-pattern-memory.json
 python tools/decay_behavior_memory.py digicat-observed-pattern-memory.json --output digicat-decayed-pattern-memory.json --half-life-seconds 86400
 ```
+
+
+## Etap 13 — yeni gözlemlerle örüntüleri yeniden güçlendirme
+
+`tools/reinforce_behavior_memory.py`, önceki örüntü hafızasını yeni ve **çakışmayan** gözlem partisiyle birleştirir. Aynı kediye ait aynı olay geçişleri birleştirilir; gözlem sayısı artar, ilk/son gözlem zamanları güncellenir. Kediler birbirine karıştırılmaz.
+
+- Eski ham gözlem sayıları korunarak yeni partinin sayıları eklenir.
+- Yeni gözlem daha güncelse son gözlem zamanı ve son olay güncellenir.
+- Güçlendirilmiş çıktı tekrar `decay_behavior_memory.py` aracına verilebilir.
+- **Önemli:** Aynı veri partisini iki kez ekleme; sistem kaynak kayıt kimlikleriyle otomatik tekilleştirme yapmaz ve sayıları çift sayar.
+- Bu, etiketlenmiş gözlem kanıtının yeniden ağırlıklandırılmasıdır; kedinin biyolojik öğrenmesini veya sinaptik bağlantılarını ölçmez.
+
+Örnek:
+```bash
+python tools/reinforce_behavior_memory.py eski-hafiza.json yeni-gozlemler.json --output guclenmis-hafiza.json
+python tools/decay_behavior_memory.py guclenmis-hafiza.json --output guncel-hafiza.json
+```
