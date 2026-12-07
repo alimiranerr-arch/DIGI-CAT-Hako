@@ -265,3 +265,20 @@ Karar seçenekleri: `accepted_label`, `needs_more_evidence`, `unresolved`, `anno
 - Kararlı öğe kimliği kaynak kimliğinden türetilir; böylece aynı kaynak olayının önceki incelemesi yeniden bağlanabilir.
 - Kuyruk önceliği biyolojik önem veya doğruluk puanı değildir. İnsan kararı da tek başına biyolojik gerçeği kanıtlamaz.
 - Orijinal anotasyon kayıtları değiştirilmez; karar geçmişi ayrıca saklanır. Dosyayı Git'e göndermeden önce kişisel anotatör bilgilerini paylaşma iznini kontrol et.
+
+
+## Etap 23 — anotatörler arası istatistiksel güvenilirlik
+
+`tools/measure_annotation_reliability.py`, Etap 21'in kaynak kimliğiyle eşleştirilmiş anotasyon kayıtlarından şansa bağlı uyumu hesaba katan istatistiksel ölçüler üretir.
+
+Örnek:
+```bash
+python tools/measure_annotation_reliability.py digicat-annotation-records.json --output digicat-annotation-reliability.json
+```
+
+- İki anotatörün ortak etiketlediği kaynak olayları için Cohen's kappa ayrı ayrı hesaplanır.
+- Aynı sayıda ve aynı tam anotatör grubunca puanlanmış olay alt kümesi varsa Fleiss' kappa hesaplanır. Eksik anotatörlü dengesiz gruplar Fleiss hesabına katılmaz.
+- Beklenen uyum 1 olduğunda kappa matematiksel olarak tanımsız raporlanır.
+- Aynı anotatörün aynı olaya yinelenen puanları istatistikten çıkarılır ve sorun olarak raporlanır.
+- Cohen/Fleiss kappa anotatör tutarlılığını şansa bağlı uyumun ötesinde ölçmeye çalışır; biyolojik doğruluğu veya bir etiketin gerçekliğini kanıtlamaz.
+- Küçük örneklem, dengesiz etiket dağılımı, ortak anotatör yanlılığı ve görüntü belirsizliği sonucu etkileyebilir. Araç hiçbir etiketi otomatik olarak doğru seçmez.
