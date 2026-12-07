@@ -514,3 +514,29 @@ console.log(report.identical, report.protocolComparisons);
 - Eşleşmeyen protokoller için farklı alan yolları raporlanır; rapor başına protokolde en fazla 50 fark gösterilir.
 - Kaynak paketler değiştirilmez.
 - Bu araç iki yazılım çıktısını karşılaştırır; biyolojik ölçüm, kedi davranışı, öğrenme, bilinç, istatistiksel anlamlılık veya biyolojik tekrar üretilebilirlik kanıtı değildir. Biyolojik doğrulama yapılmamıştır.
+
+## Etap 37 — kronolojik deney paketi geçmişi
+
+`brain/original/cat-neuron-suite-history-analysis.js`, farklı tarihlerde kaydedilmiş deney paketlerini kronolojik sırada ve komşu kayıtlar arasında karşılaştırır.
+
+Örnek kullanım:
+```js
+import { runCatNeuronExperimentSuite } from "./brain/original/cat-neuron-experiment-suite.js";
+import { analyzeCatNeuronSuiteHistory, CAT_NEURON_SUITE_HISTORY_SCHEMA } from "./brain/original/cat-neuron-suite-history-analysis.js";
+
+const history = {
+  schema: CAT_NEURON_SUITE_HISTORY_SCHEMA,
+  snapshots: [
+    { id: "run-1", recordedAt: "2026-12-01T10:00:00.000Z", suite: runCatNeuronExperimentSuite({ includeSensitivity: false }) },
+    { id: "run-2", recordedAt: "2026-12-02T10:00:00.000Z", suite: runCatNeuronExperimentSuite({ includeSensitivity: false }) }
+  ]
+};
+const report = analyzeCatNeuronSuiteHistory(history);
+console.log(report.summary, report.comparisons);
+```
+
+- Kayıt zamanları ve kimlikleri kullanıcı/veri sağlayıcı tarafından verilmelidir; araç zaman veya gözlem uydurmaz.
+- Zaman damgaları kanonik ISO 8601 UTC biçiminde ve artan sırada olmalıdır.
+- Her paket bütünlük denetiminden geçmelidir; komşu paketler Etap 36 karşılaştırmasına tabi tutulur.
+- Yapılandırma farkları karşılaştırmayı engeller; farklı ayarlar tek bir değişim serisi gibi yorumlanmaz.
+- Kaynak kayıtlar değiştirilmez. Sonuçlar yalnızca yazılım çıktılarının kronolojik karşılaştırmasıdır; biyolojik değişim, öğrenme, hafıza, davranış veya sağlık göstergesi değildir.
