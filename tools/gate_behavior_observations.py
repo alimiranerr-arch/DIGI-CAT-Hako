@@ -34,6 +34,17 @@ def gate_behavior_sequences(payload, minimum_score=90.0):
         raise ValueError("minimum_score must be between 0 and 100")
 
     accepted, quarantined = [], []
+    subject_counts = {}
+    fingerprint_counts = {}
+    fingerprints = []
+    for sequence in payload["sequences"]:
+        subject = sequence.get("subject_id") if isinstance(sequence, dict) else None
+        if isinstance(subject, str) and subject.strip():
+            subject_counts[subject] = subject_counts.get(subject, 0) + 1
+        fingerprint = _fingerprint(sequence)
+        fingerprints.append(fingerprint)
+        fingerprint_counts[fingerprint] = fingerprint_counts.get(fingerprint, 0) + 1
+
     for index, sequence in enumerate(payload["sequences"]):
         one = {"schema": INPUT_SCHEMA, "sequences": [sequence]}
         try:
@@ -44,6 +55,14 @@ def gate_behavior_sequences(payload, minimum_score=90.0):
             # Transparent deterministic score: errors are severe; warnings reduce confidence.
             score = max(0.0, 100.0 - errors * 50.0 - warnings * 15.0)
             reasons = [item["code"] for item in issues]
+            subject = sequence.get("subject_id") if isinstance(sequence, dict) else None
+            if isinstance(subject, str) and subject_counts.get(subject, 0) > 1:
+                warnings += 1
+                reasons.append("duplicate_subject_sequence_in_batch")
+            if fingerprint_counts[fingerprints[index]] > 1:
+                warnings += 1
+                reasons.append("duplicate_sequence_in_batch")
+            score = max(0.0, 100.0 - errors * 50.0 - warnings * 15.0)
             eligible = errors == 0 and score >= minimum_score
             record = {
                 "sequence_index": index,
