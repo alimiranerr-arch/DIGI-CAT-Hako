@@ -443,3 +443,23 @@ Bu paket tekrar üretilebilir yazılım kalite kontrolüdür. Duyarlılık sonu�
 `brain/original/cat-neuron-experiment-suite-audit.js`, Etap 31 paketini bir bütün olarak denetler: protokol manifesti, deney anahtarları ve gömülü kimlikler, kayıtlı sonuç denetimleri, ortak ayarlar, temel deney karşılaştırmaları, zaman-adımı raporları ve özet sayaçları çapraz kontrol edilir. Bozuk veya eksik alanlar hata kodlarıyla raporlanır; kaynak paket değiştirilmez.
 
 Bu denetim yalnızca yazılım paketinin iç tutarlılığını kontrol eder. Kedi biyolojisini, gerçek davranışı, öğrenmeyi, bilinci veya sayısal yakınsamayı doğrulamaz.
+
+
+## Etap 33 — kayıtlı deney girdisi ve protokol kaynak izi denetimi
+
+`brain/original/cat-neuron-protocol-provenance-audit.js`, her deney sonucundaki protokol kimliğini, başlığını, açıklamasını, süresini ve tüm uyarıcı aralıklarını kayıtlı protokol kataloğuyla karşılaştırır. Ayrıca çalıştırma zaman adımı, örnekleme aralığı, plastisite ayarı ve yazılım-only kanıt etiketlerini denetler.
+
+Örnek:
+```js
+import { runCatNeuronExperiment } from "./brain/original/cat-neuron-experiment-protocols.js";
+import { auditCatNeuronProtocolProvenance } from "./brain/original/cat-neuron-protocol-provenance-audit.js";
+
+const result = runCatNeuronExperiment("brief_play_drive");
+const audit = auditCatNeuronProtocolProvenance(result);
+console.log(audit.valid, audit.errors);
+```
+
+- Uyarıcıların başlangıç/bitiş zamanları, grup sürüşleri ve duyusal kanal değerleri kayıtlı protokolle birebir karşılaştırılır.
+- Sonradan değiştirilmiş veya eklenmiş girdiler hata olarak işaretlenir.
+- Denetim kaynak deney sonucunu değiştirmez.
+- Bu kontrol kayıtlı yazılım girdilerinin izlenebilirliğini doğrular; protokolün biyolojik olarak doğru olduğunu veya kedi davranışını temsil ettiğini kanıtlamaz. Biyolojik doğrulama yapılmamıştır.
