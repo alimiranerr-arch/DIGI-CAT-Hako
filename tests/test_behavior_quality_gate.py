@@ -68,13 +68,19 @@ class BehaviorQualityGateTests(unittest.TestCase):
         self.assertEqual(report["summary"]["accepted_sequence_count"], 0)
         self.assertIn("empty_event_sequence", report["quarantined_records"][0]["issue_codes"])
 
-    def test_duplicate_subject_sequences_quarantined(self):
-        first = sequence([event(timestamp=1)], "cat-a")
-        second = sequence([event(timestamp=2)], "cat-a")
+    def test_non_overlapping_segments_for_same_subject_are_accepted(self):
+        first = sequence([event(timestamp=1), event(timestamp=2)], "cat-a")
+        second = sequence([event(timestamp=3), event(timestamp=4)], "cat-a")
+        report = module.gate_behavior_sequences(data([first, second]))
+        self.assertEqual(report["summary"]["accepted_sequence_count"], 2)
+
+    def test_overlapping_time_ranges_for_same_subject_are_quarantined(self):
+        first = sequence([event(timestamp=1), event(timestamp=3)], "cat-a")
+        second = sequence([event(timestamp=2), event(timestamp=4)], "cat-a")
         report = module.gate_behavior_sequences(data([first, second]))
         self.assertEqual(report["summary"]["accepted_sequence_count"], 0)
         for item in report["quarantined_records"]:
-            self.assertIn("duplicate_subject_sequence_in_batch", item["issue_codes"])
+            self.assertIn("overlapping_subject_time_ranges", item["issue_codes"])
 
     def test_exact_duplicate_sequence_quarantined(self):
         repeated = sequence([event()])
