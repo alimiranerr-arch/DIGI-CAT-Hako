@@ -64,6 +64,13 @@ class BehaviorObservationAuditTests(unittest.TestCase):
         report = module.audit_behavior_sequences(payload([event(name="guess")]))
         self.assertIn("unknown_event_label", {i["code"] for i in report["issues"]})
 
+    def test_empty_event_sequence_is_warning(self):
+        data = {"schema": "digicat-behavior-sequences-1.0",
+                "sequences": [{"subject_id": "cat-a", "event_count": 0,
+                               "events": [], "ordered_event_names": []}]}
+        report = module.audit_behavior_sequences(data)
+        self.assertIn("empty_event_sequence", {i["code"] for i in report["issues"]})
+
     def test_wrong_schema_rejected(self):
         with self.assertRaises(ValueError):
             module.audit_behavior_sequences({"schema": "wrong", "sequences": []})
