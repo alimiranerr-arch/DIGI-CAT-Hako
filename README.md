@@ -87,3 +87,20 @@ Tarayıcı laboratuvarına `site/etap1-systems.js` ile hızlandırılmış yaşa
 Bu fizik sistemi henüz üretim kalitesinde genel amaçlı fizik motoru değildir. Gerçekçi çarpışma doğruluğu, karmaşık eklemler, kırılma ve sıvı fiziği sonraki geliştirme işidir. Kedi büyümesi hızlandırılmış bir görsel yaklaşımdır; biyolojik gelişimin birebir kopyası değildir. İnsan cinsiyet tercihi arayüzü eklenmiştir, ancak mevcut iki GLB adayının cinsiyet/rig özellikleri doğrulanmamıştır.
 
 Ayrıntılı durum: [ETAP1_PROGRESS.md](ETAP1_PROGRESS.md) ve [ETAP2_PROGRESS.md](ETAP2_PROGRESS.md).
+
+
+## Etap 12 — zamanla zayıflayan gözlem örüntüsü hafızası
+
+Önce `tools/learn_behavior_patterns.py`, tekrarlanan olay geçişlerini artık ilk ve son gözlem zamanlarıyla kaydeder. Ardından `tools/decay_behavior_memory.py`, her geçiş için üstel azalma modeliyle bir `effective_support` puanı hesaplar.
+
+- Varsayılan yarı ömür 86.400 saniyedir (1 gün); bu yalnızca yazılımın ayarlanabilir varsayılanıdır, biyolojik olarak ölçülmüş bir kedi parametresi değildir.
+- `active`, `fading` ve `forgotten_candidate` etiketleri eşiklere göre hesaplanır.
+- Ham gözlem sayıları ve zaman damgaları korunur; hiçbir kaynak gözlem silinmez.
+- Varsayılan değerlendirme zamanı her kedinin kendi son gözlemidir. `--as-of` ile ileri tarihli senaryo deterministik olarak denenebilir.
+- Bu, yazılımda kanıt ağırlığının zamanla azalmasıdır; kedinin gerçek unutma mekanizmasının modeli değildir.
+
+Örnek:
+```bash
+python tools/learn_behavior_patterns.py digicat-behavior-sequences.json --output digicat-observed-pattern-memory.json
+python tools/decay_behavior_memory.py digicat-observed-pattern-memory.json --output digicat-decayed-pattern-memory.json --half-life-seconds 86400
+```
