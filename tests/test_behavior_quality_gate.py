@@ -1,0 +1,75 @@
+import importlib.util
+import sys
+import unittest
+from pathlib import Path
+
+TOOLS = Path(__file__).resolve().parents[1] / "tools"
+sys.path.insert(0, str(TOOLS))
+MODULE_PATH = TOOLS / "gate_behavior_observations.py"
+spec = importlib.util.spec_from_file_location("behavior_quality_gate", MODULE_PATH)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+
+
+def event(name="approach_candidate", timestamp=1.0, evidence=True):
+    row = {"event_candidate": name, "timestamp_seconds": timestamp,
+           "subject_id": "cat-a"}
+    if evidence:
+        row["evidence"] = "Visible target distance decreased."
+    return row
+
+
+def data(sequences):
+    return {"schema": "digicat-behavior-sequences-1.0", "sequences": sequences}
+
+
+def sequence(events, subject="cat-a"):
+    return {"subject_id": subject, "event_count": len(events), "events": events,
+            "ordered_event_names": [e["event_candidate"] for e in events]}
+
+
+class BehaviorQualityGateTests(unittest.TestCase):
+    def test_clean_sequence_accepted(self):
+        report = module.gate_behavior_sequences(data([sequence([event()])]))
+        self.assertEqual(report["summary"]["accepted_sequence_count"], 1)
+        self.assertEqual(report["summary"]["quarantined_sequence_count"], 0)
+
+    def test_warning_sequence_quarantined_by_default(self):
+        report = module.gate_behavior_sequences(data([sequence([event(evidence=False)])]))
+        self.assertEqual(report["summary"]["accepted_sequence_count"], 0)
+        self.assertEqual(report["quarantined_records"][0]["issue_codes"], ["missing_evidence_note"])
+
+    def test_error_sequence_never_accepted_even_with_zero_threshold(self):
+        report = module.gate_behavior_sequences(data([sequence([event(timestamp=-1)])]), 0)
+        self.assertEqual(report["summary"]["accepted_sequence_count"], 0)
+
+    def test_mixed_sequences_are_separated(self):
+        good = sequence([event()], "cat-a")
+        bad = sequence([event(evidence=False)], "cat-b")
+        report = module.gate_behavior_sequences(data([good, bad]))
+        self.assertEqual(report["summary"]["accepted_sequence_count"], 1)
+        self.assertEqual(report["summary"]["quarantined_sequence_count"], 1)
+        self.assertEqual(report["accepted_for_descriptive_memory"]["sequences"], [good])
+
+    def test_custom_threshold_can_allow_reviewed_warning(self):
+        report = module.gate_behavior_sequences(
+            data([sequence([event(evidence=False)])]), minimum_score=80)
+        self.assertEqual(report["summary"]["accepted_sequence_count"], 1)
+
+    def test_score_and_fingerprint_are_reported(self):
+        report = module.gate_behavior_sequences(data([sequence([event()])]))
+        item = report["accepted_records"][0]
+        self.assertEqual(item["quality_score"], 100)
+        self.assertEqual(len(item["sequence_fingerprint"]), 64)
+
+    def test_invalid_threshold_rejected(self):
+        with self.assertRaises(ValueError):
+            module.gate_behavior_sequences(data([]), 101)
+
+    def test_invalid_schema_rejected(self):
+        with self.assertRaises(ValueError):
+            module.gate_behavior_sequences({"schema": "wrong", "sequences": []})
+
+
+if __name__ == "__main__":
+    unittest.main()
