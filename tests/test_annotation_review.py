@@ -57,7 +57,7 @@ class AnnotationReviewTests(unittest.TestCase):
         ]))
         item_id = queue["items"][0]["item_id"]
         first = module.append_review_decision(queue, item_id, "unresolved", "r1", reviewed_at="t1")
-        second = module.append_review_decision(first, item_id, "accepted_label", "r2", "Rechecked", "t2")
+        second = module.append_review_decision(first, item_id, "accepted_label", "r2", "Rechecked", "t2", "walk")
         self.assertEqual([x["decision_number"] for x in second["items"][0]["decision_history"]], [1, 2])
 
     def test_prior_decisions_are_reconnected_by_stable_item_id(self):
