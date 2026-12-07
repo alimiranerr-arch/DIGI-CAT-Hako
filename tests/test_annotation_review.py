@@ -72,6 +72,32 @@ class AnnotationReviewTests(unittest.TestCase):
         self.assertEqual(rebuilt["items"][0]["review_status"], "decision_recorded")
         self.assertEqual(len(rebuilt["items"][0]["decision_history"]), 1)
 
+
+    def test_accepted_label_requires_and_records_explicit_choice(self):
+        queue = module.build_review_queue(audit([
+            comparison("disagreement_requires_human_review", "r1", ["walk", "run"])
+        ]))
+        item_id = queue["items"][0]["item_id"]
+        with self.assertRaises(ValueError):
+            module.append_review_decision(queue, item_id, "accepted_label", "reviewer")
+        updated = module.append_review_decision(
+            queue, item_id, "accepted_label", "reviewer",
+            reviewed_at="t1", selected_label="walk"
+        )
+        self.assertEqual(updated["items"][0]["decision_history"][0]["selected_label"], "walk")
+
+    def test_prior_queue_can_be_reused_directly(self):
+        old = module.build_review_queue(audit([
+            comparison("disagreement_requires_human_review", "r1", ["walk", "run"])
+        ]))
+        item_id = old["items"][0]["item_id"]
+        old = module.append_review_decision(old, item_id, "unresolved", "reviewer", reviewed_at="t1")
+        rebuilt = module.build_review_queue(audit([
+            comparison("disagreement_requires_human_review", "r1", ["walk", "run"])
+        ]), old)
+        self.assertEqual(rebuilt["items"][0]["review_status"], "decision_recorded")
+        self.assertEqual(len(rebuilt["items"][0]["decision_history"]), 1)
+
     def test_invalid_decision_rejected(self):
         queue = module.build_review_queue(audit([
             comparison("disagreement_requires_human_review", "r1", ["walk", "run"])
