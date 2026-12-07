@@ -176,3 +176,14 @@ Etap 15 denetimi artık olay içermeyen dizileri `empty_event_sequence` uyarıs�
 - Birebir aynı diziler parmak iziyle yakalanır ve çift sayım önlenir.
 - Eşik düşürülürse uyarı puanı politikasına göre kabul mümkün olabilir; varsayılan 90 puan bu kayıtları karantinaya alır.
 - Bu kontroller veri yapısını ve olası tekrarları denetler; biyolojik doğruluğu doğrulamaz.
+
+
+## Etap 18 — aynı kedinin zaman parçalarını ayırt etme
+
+Kalite kapısı artık aynı `subject_id` değerini taşıyan her diziyi otomatik olarak kopya saymaz. Aynı kedinin birbirinden ayrı zaman aralıklarındaki kayıtları geçebilir; zaman aralıkları çakışan kayıtlar insan incelemesine ayrılır.
+
+- Her dizinin geçerli, negatif olmayan zaman damgalarından başlangıç/bitiş aralığı çıkarılır.
+- Aynı kediye ait aralıklar çakışıyorsa ilgili diziler `overlapping_subject_time_ranges` uyarısı alır.
+- Birebir aynı diziler SHA-256 parmak iziyle ayrıca yakalanır.
+- Zaman damgası bulunmayan veya geçersiz olan aralıklar için çakışma kararı verilemez.
+- Bu kontrol olası veri tekrarını bulmaya yardımcı olur; kayıtların gerçekten aynı olayı gösterdiğini tek başına kanıtlamaz.
