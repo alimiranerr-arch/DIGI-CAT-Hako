@@ -130,3 +130,18 @@ python tools/decay_behavior_memory.py digicat-observed-pattern-memory.json --out
 python tools/reinforce_behavior_memory.py eski-hafiza.json yeni-gozlemler.json --output guclenmis-hafiza.json
 python tools/decay_behavior_memory.py guclenmis-hafiza.json --output guncel-hafiza.json
 ```
+
+
+## Etap 15 — davranış gözlemi kalite denetimi
+
+`tools/audit_behavior_observations.py`, davranış dizisi çıktısını hafızaya eklemeden önce yapısal kalite açısından denetler.
+
+- Eksik/bozuk olay etiketleri ve zaman damgaları, negatif zamanlar ve olay-kedi kimliği uyuşmazlıkları hata olarak raporlanır.
+- Geriye giden zaman sırası, aynı zaman damgasındaki yinelenen olaylar, eksik kanıt notları ve tutarsız olay sayacı uyarı olarak raporlanır.
+- `structurally_clean` yalnızca denetlenen yapının tutarlı olduğunu belirtir; davranış etiketlerinin biyolojik olarak doğru olduğunu kanıtlamaz.
+- Kaynak veri değiştirilmez veya otomatik düzeltilmez; rapor insan incelemesi içindir.
+
+Örnek:
+```bash
+python tools/audit_behavior_observations.py digicat-behavior-sequences.json --output digicat-behavior-quality-audit.json
+```
