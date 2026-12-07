@@ -12,6 +12,33 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 
+def _source_record_keys(sequence):
+    """Return stable, subject-scoped source-frame keys when provenance exists."""
+    subject = str(sequence.get("subject_id", "unknown"))
+    keys = set()
+    events = sequence.get("events", [])
+    for event in events if isinstance(events, list) else []:
+        if not isinstance(event, dict):
+            continue
+        provenance = event.get("source_provenance")
+        frames = provenance.get("source_frames", []) if isinstance(provenance, dict) else []
+        for frame in frames:
+            if not isinstance(frame, dict):
+                continue
+            dataset = frame.get("dataset_id", "")
+            video = frame.get("video_id") or frame.get("video_filename") or ""
+            record_id = frame.get("source_record_id")
+            frame_index = frame.get("frame_index")
+            if record_id is not None:
+                identity = {"dataset_id": dataset, "source_record_id": record_id}
+            elif video and isinstance(frame_index, int) and not isinstance(frame_index, bool):
+                identity = {"dataset_id": dataset, "video": video, "frame_index": frame_index}
+            else:
+                continue
+            keys.add(json.dumps({"subject_id": subject, **identity}, sort_keys=True, ensure_ascii=False, separators=(",", ":")))
+    return keys
+
+
 def learn_behavior_patterns(payload, min_support=2):
     if not isinstance(payload, dict) or not isinstance(payload.get("sequences"), list):
         raise ValueError("payload must contain a sequences list")
@@ -19,10 +46,12 @@ def learn_behavior_patterns(payload, min_support=2):
         raise ValueError("min_support must be a positive integer")
 
     memories = []
+    all_source_keys = set()
     for sequence in payload["sequences"]:
         if not isinstance(sequence, dict):
             continue
         subject = str(sequence.get("subject_id", "unknown"))
+        all_source_keys.update(_source_record_keys(sequence))
         events = sequence.get("events", [])
         if not isinstance(events, list):
             continue
@@ -74,6 +103,7 @@ def learn_behavior_patterns(payload, min_support=2):
 
         memories.append({
             "subject_id": subject,
+            "source_record_keys": sorted(_source_record_keys(sequence)),
             "observation_count": len(ordered),
             "last_observation_at": ordered[-1][0] if ordered else None,
             "event_counts": dict(sorted(event_counts.items())),
@@ -89,6 +119,7 @@ def learn_behavior_patterns(payload, min_support=2):
     return {
         "schema": "digicat-observed-pattern-memory-1.0",
         "source_batch_fingerprints": [fingerprint],
+        "source_record_keys": sorted(all_source_keys),
         "memory_type": "per-subject descriptive transition counts",
         "minimum_repetitions": min_support,
         "subject_count": len(memories),
@@ -97,6 +128,7 @@ def learn_behavior_patterns(payload, min_support=2):
             "This summarizes repeated labels in the supplied annotations; it does not learn a cat's biological memory.",
             "A next-event candidate is a historical frequency, not a guaranteed prediction or causal rule.",
             "Candidate labels inherit the uncertainty and annotation quality of their source data.",
+            "Source-frame keys are retained when supplied; partial-overlap checks require stable source identifiers.",
             "Subjects are kept separate; identity errors in source tracking contaminate the corresponding memory.",
             "No emotions, intentions, needs, or neural states are inferred."
         ]
