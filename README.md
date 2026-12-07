@@ -242,3 +242,26 @@ Her kayıt `subject_id`, `dataset_id`, `annotator_id`, `behavior_label` ve karar
 - `annotation_confidence` 0–1 aralığında doğrulanır ama kalibre edilmiş olasılık veya biyolojik doğruluk kabul edilmez.
 - Sistem çoğunluk etiketi seçmez, kaynak gözlemleri değiştirmez ve anlaşmazlıkları otomatik çözmez. İnceleme için rapor üretir.
 - Uyum oranı yalnızca en az iki farklı anotatörün karşılaştırılabildiği, yinelenen anotatör kaydı olmayan kaynak gruplarından hesaplanır. Anotatörlerin aynı yanlılığı paylaşması hâlâ mümkündür.
+
+
+## Etap 22 — anotasyon insan inceleme kuyruğu ve karar geçmişi
+
+`tools/manage_annotation_review.py`, Etap 21 uyum raporundaki çözülmemiş kayıtları öncelikli bir inceleme kuyruğuna dönüştürür.
+
+Kuyruğu oluştur:
+```bash
+python tools/manage_annotation_review.py build digicat-annotation-agreement-audit.json --output digicat-annotation-review-queue.json
+```
+
+Bir kaydı incele ve karar ekle:
+```bash
+python tools/manage_annotation_review.py decide digicat-annotation-review-queue.json --item-id review-ITEMID --decision needs_more_evidence --reviewer reviewer-1 --note "Kaynak kare belirsiz" --output digicat-annotation-review-queue.json
+```
+
+Karar seçenekleri: `accepted_label`, `needs_more_evidence`, `unresolved`, `annotation_invalidated`. `accepted_label` seçilirse `--selected-label` ile karşılaştırılan etiketlerden biri açıkça belirtilmelidir. Karar veren kişinin kimliği, notu, zamanı ve sıra numarası geçmişe eklenir; yeni kararlar eski kararların üzerine yazılmaz.
+
+- Öncelik: etiket anlaşmazlığı yüksek, aynı anotatörün yinelenen kaydı orta, tek anotatörlü kayıt düşük.
+- `build --decisions onceki-kuyruk.json` ile eski karar geçmişi yeni denetim kuyruğuna taşınabilir.
+- Kararlı öğe kimliği kaynak kimliğinden türetilir; böylece aynı kaynak olayının önceki incelemesi yeniden bağlanabilir.
+- Kuyruk önceliği biyolojik önem veya doğruluk puanı değildir. İnsan kararı da tek başına biyolojik gerçeği kanıtlamaz.
+- Orijinal anotasyon kayıtları değiştirilmez; karar geçmişi ayrıca saklanır. Dosyayı Git'e göndermeden önce kişisel anotatör bilgilerini paylaşma iznini kontrol et.
