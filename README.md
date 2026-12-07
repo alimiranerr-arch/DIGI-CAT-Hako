@@ -582,3 +582,33 @@ console.log(audit.valid, audit.errors);
 - Biyolojik güvenilirlik puanının null kalması ve biyolojik doğrulamanın yapılmadığı etiketi ayrıca denetlenir.
 - Kaynak deney paketi ve rapor değiştirilmez.
 - Bu yalnızca yazılım kalite raporunun kaynak paketle tutarlılığını doğrular; biyolojik doğruluk kanıtı değildir.
+
+
+## Etap 40 — kalite raporlarının kronolojik geçmişi
+
+`brain/original/cat-neuron-quality-report-history.js`, farklı zamanlarda kaydedilmiş ve kaynak deney paketine karşı bütünlük denetiminden geçmiş kalite raporlarını karşılaştırır.
+
+Örnek:
+```js
+import { runCatNeuronExperimentSuite } from "./cat-neuron-experiment-suite.js";
+import { createCatNeuronExperimentQualityReport } from "./cat-neuron-experiment-quality-report.js";
+import { analyzeCatNeuronQualityReportHistory, CAT_NEURON_QUALITY_HISTORY_SCHEMA } from "./cat-neuron-quality-report-history.js";
+
+function snapshot(id, recordedAt) {
+  const suite = runCatNeuronExperimentSuite({ includeSensitivity: false });
+  return { id, recordedAt, suite, report: createCatNeuronExperimentQualityReport(suite) };
+}
+const history = {
+  schema: CAT_NEURON_QUALITY_HISTORY_SCHEMA,
+  snapshots: [
+    snapshot("run-1", "2026-12-01T10:00:00.000Z"),
+    snapshot("run-2", "2026-12-02T10:00:00.000Z")
+  ]
+};
+console.log(analyzeCatNeuronQualityReportHistory(history));
+```
+
+- Her rapor önce Etap 39 ile kendi kaynak paketine karşı doğrulanır.
+- Yalnızca aynı deney yapılandırmasına sahip ardışık kayıtlar karşılaştırılır; ayarlar değişmişse sayısal fark üretilmez.
+- Raporlanan farklar yalnızca yazılım kalite kontrol sayaçlarıdır; biyolojik gelişme, öğrenme veya davranış değişimi anlamına gelmez.
+- Tarih ve kayıt kimlikleri veri sağlayıcı tarafından verilmelidir; kaynak kayıtlar değiştirilmez.
