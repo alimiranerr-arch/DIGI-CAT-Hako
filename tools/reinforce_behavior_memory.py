@@ -40,6 +40,26 @@ def reinforce_behavior_memory(existing, new_batch):
         raise ValueError("This observation batch has already been applied; duplicate evidence was not counted")
     combined_fingerprints = sorted(existing_fingerprints.union(incoming_fingerprints))
 
+    def source_keys(payload):
+        values = payload.get("source_record_keys", [])
+        if not isinstance(values, list) or any(not isinstance(value, str) for value in values):
+            raise ValueError("source_record_keys must be a list of strings")
+        for memory in payload["memories"]:
+            if not isinstance(memory, dict):
+                continue
+            local = memory.get("source_record_keys", [])
+            if not isinstance(local, list) or any(not isinstance(value, str) for value in local):
+                raise ValueError("memory source_record_keys must be a list of strings")
+            values = values + local
+        return set(values)
+
+    existing_source_keys = source_keys(existing)
+    incoming_source_keys = source_keys(new_batch)
+    partial_overlap = existing_source_keys.intersection(incoming_source_keys)
+    if partial_overlap:
+        raise ValueError("Incoming batch reuses {} source frame(s) already in memory; partial duplicate evidence was not counted".format(len(partial_overlap)))
+    combined_source_keys = sorted(existing_source_keys.union(incoming_source_keys))
+
     combined = {}
     for payload in (existing, new_batch):
         for memory in payload["memories"]:
@@ -47,12 +67,13 @@ def reinforce_behavior_memory(existing, new_batch):
                 continue
             subject = str(memory.get("subject_id", "unknown"))
             target = combined.setdefault(subject, {
-                "subject_id": subject, "observation_count": 0, "last_observation_at": None,
+                "subject_id": subject, "source_record_keys": [], "observation_count": 0, "last_observation_at": None,
                 "event_counts": {}, "transitions": {}, "last_event": None
             })
             count = memory.get("observation_count", 0)
             if not isinstance(count, int) or isinstance(count, bool) or count < 0:
                 raise ValueError("observation_count must be a non-negative integer")
+            target["source_record_keys"] = sorted(set(target["source_record_keys"]).union(memory.get("source_record_keys", [])))
             target["observation_count"] += count
             last_at = memory.get("last_observation_at")
             if last_at is not None:
@@ -101,7 +122,8 @@ def reinforce_behavior_memory(existing, new_batch):
         candidates = [x for x in transitions if x["from_event"] == item["last_event"]]
         candidates.sort(key=lambda x: (-x["observed_count"], x["to_event"]))
         memories.append({
-            "subject_id": subject, "observation_count": item["observation_count"],
+            "subject_id": subject, "source_record_keys": item["source_record_keys"],
+            "observation_count": item["observation_count"],
             "last_observation_at": item["last_observation_at"],
             "event_counts": dict(sorted(item["event_counts"].items())),
             "repeated_transitions": transitions, "last_observed_event": item["last_event"],
@@ -113,12 +135,13 @@ def reinforce_behavior_memory(existing, new_batch):
     return {
         "schema": schema, "memory_type": "per-subject descriptive transition counts with reinforced evidence",
         "source_batch_fingerprints": combined_fingerprints,
+        "source_record_keys": combined_source_keys,
         "minimum_repetitions": min(existing.get("minimum_repetitions", 1), new_batch.get("minimum_repetitions", 1)),
         "subject_count": len(memories), "memories": memories,
         "limitations": [
             "SHA-256 source-batch fingerprints reject exact repeated batches before counts are combined.",
             "Legacy memories without source fingerprints can only be checked against an identical legacy payload; earlier partial overlaps cannot be detected.",
-            "Only genuinely new, non-overlapping observation batches should be added; distinct overlapping batches are not automatically deduplicated.",
+            "Stable source-frame keys detect partial overlap across batches; batches without such identifiers still rely on exact batch fingerprints.",
             "This reinforces annotation counts, not a cat's biological memory or neural connections.",
             "Transition frequencies are descriptive and do not establish causation or guarantee future behavior.",
             "Subjects remain separate; source identity errors can still contaminate a subject's record.",
