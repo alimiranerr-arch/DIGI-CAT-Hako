@@ -223,3 +223,22 @@ python tools/gate_behavior_observations.py digicat-provenance-sequences.json --o
 python tools/learn_behavior_patterns.py digicat-approved-behavior-sequences.json --output digicat-observed-pattern-memory.json
 python tools/reinforce_behavior_memory.py digicat-observed-pattern-memory.json yeni-hafiza-partisi.json --output digicat-reinforced-memory.json
 ```
+
+
+## Etap 21 — bağımsız anotatör uyum ve anlaşmazlık denetimi
+
+`tools/audit_annotation_agreement.py`, aynı kediye ve aynı kaynak kayıt/kareye ilişkin bağımsız anotasyonları karşılaştırır. Girdi biçimi `digicat-annotation-records-1.0` şemasıdır.
+
+Örnek:
+```bash
+python tools/audit_annotation_agreement.py digicat-annotation-records.json --output digicat-annotation-agreement-audit.json
+```
+
+Her kayıt `subject_id`, `dataset_id`, `annotator_id`, `behavior_label` ve kararlı kaynak kimliği (`source_record_id` veya `video_id + frame_index`) taşımalıdır. İsteğe bağlı `event_scope`, farklı davranış sorularının yanlışlıkla karşılaştırılmasını önler.
+
+- Aynı kaynak olayına farklı anotatörler aynı etiketi verdiyse `agreement`; farklı etiket verdiyse `disagreement_requires_human_review` raporlanır.
+- Aynı anotatörün aynı kaynak olayına birden fazla kayıt girmesi ayrıca işaretlenir; tek anotatörün tekrarı bağımsız uzlaşma sayılmaz.
+- Tek anotatörlü kayıtlar uyum oranına dahil edilmez.
+- `annotation_confidence` 0–1 aralığında doğrulanır ama kalibre edilmiş olasılık veya biyolojik doğruluk kabul edilmez.
+- Sistem çoğunluk etiketi seçmez, kaynak gözlemleri değiştirmez ve anlaşmazlıkları otomatik çözmez. İnceleme için rapor üretir.
+- Uyum oranı yalnızca en az iki farklı anotatörün karşılaştırılabildiği, yinelenen anotatör kaydı olmayan kaynak gruplarından hesaplanır. Anotatörlerin aynı yanlılığı paylaşması hâlâ mümkündür.
