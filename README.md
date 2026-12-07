@@ -384,3 +384,28 @@ console.log(comparison.differences);
 - Bu simülatör deterministik başlatıldığı için sonuçlar bağımsız biyolojik örnekler değildir. p-değeri, istatistiksel anlamlılık veya biyolojik etki tahmini üretilmez.
 - Çıktı yalnızca yazılım modelinin verilen iki girdi altındaki davranışını karşılaştırır; kedi beyninden ölçüm, davranış kanıtı veya bilinç göstergesi değildir.
 
+## Etap 29 — sayısal zaman-adımı hassasiyeti denetimi
+
+`brain/original/cat-neuron-timestep-sensitivity.js`, aynı yazılım deneyini farklı entegrasyon zaman adımlarıyla yeniden çalıştırır ve sonuç farklarını raporlar.
+
+Örnek kullanım:
+```js
+import { auditCatNeuronTimeStepSensitivity } from "./brain/original/cat-neuron-timestep-sensitivity.js";
+
+const report = auditCatNeuronTimeStepSensitivity("brief_play_drive", {
+  referenceDt: 0.01,
+  candidateDts: [0.02, 0.01, 0.005],
+  sampleInterval: 0.05
+});
+console.log(report.runs.map(run => ({
+  dt: run.dt,
+  spikeDelta: run.differencesFromReference.totalSpikes
+})));
+```
+
+- Her çalışma aynı protokolü, ağ boyutunu ve plastisite ayarını kullanır; yalnızca entegrasyon zaman adımı değiştirilir.
+- Toplam spike, son sinaptik ağırlık ve dört yazılım grubunun özet metrikleri referans çalışmayla karşılaştırılır.
+- Aynı zaman adımının tekrarında farkların sıfır olması deterministik tekrarlanabilirlik kontrolüdür.
+- Farkların küçük olması tek başına sayısal yakınsamayı kanıtlamaz. Bu araç yakınsama kararı, istatistiksel anlamlılık veya biyolojik doğrulama iddiasında bulunmaz.
+- Tüm sonuçlar yazılım modelinin sayısal hassasiyet tanımlamasıdır; gerçek kedi fizyolojisi veya davranışı ölçümü değildir.
+
