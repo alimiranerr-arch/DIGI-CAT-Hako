@@ -43,10 +43,10 @@ class DecayBehaviorMemoryTests(unittest.TestCase):
 
     def test_old_pattern_becomes_fading_then_forgotten_candidate(self):
         fading = module.decay_behavior_memory(payload(), half_life_seconds=10,
-                                               minimum_effective_support=1, as_of=30)
+                                               minimum_effective_support=1, as_of=40)
         self.assertEqual(fading["memories"][0]["transitions"][0]["decay_status"], "fading")
         forgotten = module.decay_behavior_memory(payload(), half_life_seconds=10,
-                                                  minimum_effective_support=1, as_of=50)
+                                                  minimum_effective_support=1, as_of=60)
         self.assertEqual(forgotten["memories"][0]["transitions"][0]["decay_status"], "forgotten_candidate")
 
     def test_raw_evidence_is_preserved(self):
