@@ -89,6 +89,37 @@ class BehaviorQualityGateTests(unittest.TestCase):
         for item in report["quarantined_records"]:
             self.assertIn("duplicate_sequence_in_batch", item["issue_codes"])
 
+    def test_shared_source_record_quarantines_partial_overlap(self):
+        first = sequence([event(timestamp=1)])
+        second = sequence([event(timestamp=2)])
+        first["events"][0]["source_provenance"] = {
+            "status": "linked", "source_frames": [{"dataset_id": "D", "source_record_id": "rec-7"}]}
+        second["events"][0]["source_provenance"] = {
+            "status": "linked", "source_frames": [{"dataset_id": "D", "source_record_id": "rec-7"}]}
+        report = module.gate_behavior_sequences(data([first, second]))
+        self.assertEqual(report["summary"]["accepted_sequence_count"], 0)
+        for item in report["quarantined_records"]:
+            self.assertIn("overlapping_source_records", item["issue_codes"])
+
+    def test_video_frame_identity_detects_overlap(self):
+        first = sequence([event(timestamp=1)])
+        second = sequence([event(timestamp=2)])
+        frame = {"dataset_id": "D", "video_id": "video-1", "frame_index": 42}
+        first["events"][0]["source_provenance"] = {"source_frames": [frame]}
+        second["events"][0]["source_provenance"] = {"source_frames": [frame]}
+        report = module.gate_behavior_sequences(data([first, second]))
+        self.assertTrue(all("overlapping_source_records" in item["issue_codes"]
+                            for item in report["quarantined_records"]))
+
+    def test_different_subjects_do_not_share_source_identity(self):
+        first = sequence([event(timestamp=1)], "cat-a")
+        second = sequence([event(timestamp=1)], "cat-b")
+        frame = {"dataset_id": "D", "source_record_id": "rec-7"}
+        first["events"][0]["source_provenance"] = {"source_frames": [frame]}
+        second["events"][0]["source_provenance"] = {"source_frames": [frame]}
+        report = module.gate_behavior_sequences(data([first, second]))
+        self.assertEqual(report["summary"]["accepted_sequence_count"], 2)
+
     def test_invalid_threshold_rejected(self):
         with self.assertRaises(ValueError):
             module.gate_behavior_sequences(data([]), 101)
