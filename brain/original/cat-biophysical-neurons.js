@@ -28,8 +28,8 @@ const SENSORY_TO_GROUPS={visual:{explore:.34,play:.18},sound:{explore:.24,rest:.
 const GROUPS=["eat","play","rest","explore"],N_PER_GROUP=24,REST=-65,THRESHOLD=-50;
 const sigmoid=(v,mid,slope)=>1/(1+Math.exp(Math.max(-60,Math.min(60,(mid-v)/slope))));
 const TYPES={
-  pyramidal:{label:"pyramidal-like excitatory",excitatory:true,gNa:90,gK:28,gateTau:.0028,myelinated:true},
-  interneuron:{label:"fast-spiking inhibitory",excitatory:false,gNa:105,gK:38,gateTau:.0015,myelinated:false},
+  pyramidal:{label:"pyramidal-like excitatory proxy",excitatory:true,gNa:90,gK:28,gateTau:.0028,myelinated:true},
+  interneuron:{label:"inhibitory interneuron-like proxy",excitatory:false,gNa:105,gK:38,gateTau:.0015,myelinated:false},
   relay:{label:"sensory relay-like",excitatory:true,gNa:82,gK:25,gateTau:.0035,myelinated:true},
   motor:{label:"projection/motor-like",excitatory:true,gNa:95,gK:32,gateTau:.0022,myelinated:true}
 };
