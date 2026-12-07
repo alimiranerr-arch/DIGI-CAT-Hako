@@ -62,6 +62,27 @@ class BehaviorQualityGateTests(unittest.TestCase):
         self.assertEqual(item["quality_score"], 100)
         self.assertEqual(len(item["sequence_fingerprint"]), 64)
 
+    def test_empty_sequence_quarantined(self):
+        empty = sequence([])
+        report = module.gate_behavior_sequences(data([empty]))
+        self.assertEqual(report["summary"]["accepted_sequence_count"], 0)
+        self.assertIn("empty_event_sequence", report["quarantined_records"][0]["issue_codes"])
+
+    def test_duplicate_subject_sequences_quarantined(self):
+        first = sequence([event(timestamp=1)], "cat-a")
+        second = sequence([event(timestamp=2)], "cat-a")
+        report = module.gate_behavior_sequences(data([first, second]))
+        self.assertEqual(report["summary"]["accepted_sequence_count"], 0)
+        for item in report["quarantined_records"]:
+            self.assertIn("duplicate_subject_sequence_in_batch", item["issue_codes"])
+
+    def test_exact_duplicate_sequence_quarantined(self):
+        repeated = sequence([event()])
+        report = module.gate_behavior_sequences(data([repeated, repeated]))
+        self.assertEqual(report["summary"]["accepted_sequence_count"], 0)
+        for item in report["quarantined_records"]:
+            self.assertIn("duplicate_sequence_in_batch", item["issue_codes"])
+
     def test_invalid_threshold_rejected(self):
         with self.assertRaises(ValueError):
             module.gate_behavior_sequences(data([]), 101)
