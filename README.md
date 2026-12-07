@@ -187,3 +187,19 @@ Kalite kapısı artık aynı `subject_id` değerini taşıyan her diziyi otomati
 - Birebir aynı diziler SHA-256 parmak iziyle ayrıca yakalanır.
 - Zaman damgası bulunmayan veya geçersiz olan aralıklar için çakışma kararı verilemez.
 - Bu kontrol olası veri tekrarını bulmaya yardımcı olur; kayıtların gerçekten aynı olayı gösterdiğini tek başına kanıtlamaz.
+
+
+## Etap 19 — davranış gözlemleri için kaynak izi
+
+`tools/attach_observation_provenance.py`, çıkarılmış davranış olaylarını kaynak pose kayıtlarıyla `subject_id` ve zaman damgası üzerinden eşleştirir. Olaylara kaynak veri kümesi/sürümü, video kimliği veya dosyası, kare numarası, kaynak kayıt kimliği, URL, lisans, anotasyon yöntemi ve mevcut güven puanlarını ekler.
+
+Örnek:
+```bash
+python tools/attach_observation_provenance.py digicat-behavior-sequences.json digicat-pose-records.json --output digicat-provenance-sequences.json --fps 30
+```
+
+- Yaklaşma/erişme/uzaklaşma gibi iki kareye dayanan olaylarda uygun zaman aralığındaki önceki kare ve olay anındaki kare bağlanır; açıkça anotasyonla işaretlenen temas olayı yalnızca olay karesine bağlanır.
+- Kaynak bilgisi yoksa `status: missing` yazılır; hiçbir kaynak, video, kare, lisans veya güven değeri uydurulmaz.
+- `annotation_confidence` kaynak anotasyonunun verdiği puandır; `pose_mean_confidence` anahtar nokta/model puanıdır. İkisi de davranış etiketinin biyolojik olarak doğru olduğunu kanıtlamaz.
+- Zaman eşleşmesi `subject_id` ve zaman damgası ile yapılır. Aynı kedide aynı zaman damgasına sahip birden fazla kayıt varsa son eşleşme seçilir ve bu belirsizlik çıktı sınırlamalarında açıklanır.
+- Kaynak izi eklemek lisans izni sağlamaz; veri kümesinin erişim, atıf ve yeniden kullanım koşulları ayrıca kontrol edilmelidir.
