@@ -114,6 +114,7 @@ class BehaviorQualityGateTests(unittest.TestCase):
     def test_different_subjects_do_not_share_source_identity(self):
         first = sequence([event(timestamp=1)], "cat-a")
         second = sequence([event(timestamp=1)], "cat-b")
+        second["events"][0]["subject_id"] = "cat-b"
         frame = {"dataset_id": "D", "source_record_id": "rec-7"}
         first["events"][0]["source_provenance"] = {"source_frames": [frame]}
         second["events"][0]["source_provenance"] = {"source_frames": [frame]}
