@@ -53,8 +53,8 @@ def _cohen_pair(left_id, right_id, left_labels, right_labels):
 
 
 def _fleiss(groups):
-    if not groups:
-        return {"status": "not_computable", "reason": "no balanced multi-annotator groups"}
+    if len(groups) < 2:
+        return {"status": "not_computable", "reason": "at least two balanced source items are required"}
     sizes = {len(item) for item in groups}
     if len(sizes) != 1:
         return {"status": "not_computable", "reason": "Fleiss kappa requires the same number of ratings per item"}
@@ -106,7 +106,6 @@ def measure_annotation_reliability(payload):
             skipped += 1
             continue
         grouped[key][annotator] = label
-    duplicate_keys = {key for issue in issues if issue["code"] == "duplicate_annotator_rating" for key in []}
     # Exclude an entire source group if one annotator supplied duplicate ratings for it.
     invalid_groups = set()
     for index, record in enumerate(records):
