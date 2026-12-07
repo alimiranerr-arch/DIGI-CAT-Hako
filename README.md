@@ -560,3 +560,25 @@ console.log(report.summary);
 - Bozuk deney paketi raporlamadan önce engellenir; kaynak paket değiştirilmez.
 - Zaman-adımı testlerinin bulunması yakınsama kanıtı olarak gösterilmez.
 - Tek bir biyolojik güvenilirlik puanı üretilmez. Biyolojik doğrulama, kedi fizyolojisine kalibrasyon ve istatistiksel anlamlılık hâlâ yapılmamıştır.
+
+
+## Etap 39 — deney kalite raporu bütünlük denetimi
+
+`brain/original/cat-neuron-experiment-quality-report-audit.js`, saklanan bir Etap 38 raporunu kaynak deney paketi üzerinden yeniden üretir ve kanonik içerikle karşılaştırır.
+
+Örnek:
+```js
+import { runCatNeuronExperimentSuite } from "./brain/original/cat-neuron-experiment-suite.js";
+import { createCatNeuronExperimentQualityReport } from "./brain/original/cat-neuron-experiment-quality-report.js";
+import { auditCatNeuronExperimentQualityReport } from "./brain/original/cat-neuron-experiment-quality-report-audit.js";
+
+const suite = runCatNeuronExperimentSuite({ includeSensitivity: false });
+const report = createCatNeuronExperimentQualityReport(suite);
+const audit = auditCatNeuronExperimentQualityReport(suite, report);
+console.log(audit.valid, audit.errors);
+```
+
+- Rapor özeti veya protokol durumları sonradan değiştirilirse fark edilir.
+- Biyolojik güvenilirlik puanının null kalması ve biyolojik doğrulamanın yapılmadığı etiketi ayrıca denetlenir.
+- Kaynak deney paketi ve rapor değiştirilmez.
+- Bu yalnızca yazılım kalite raporunun kaynak paketle tutarlılığını doğrular; biyolojik doğruluk kanıtı değildir.
