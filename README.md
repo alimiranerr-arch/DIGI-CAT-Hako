@@ -436,3 +436,10 @@ console.log(audit.valid, audit.errors);
 `brain/original/cat-neuron-experiment-suite.js`, kayıtlı yazılım deneylerini tek çağrıda çalıştırır. Her deneyin çıktısı Etap 30 bütünlük denetiminden geçirilir; sürülen protokoller ortak zaman penceresinde temel protokolle karşılaştırılır; isteğe bağlı olarak her protokol için Etap 29 zaman-adımı duyarlılık denetimi üretilir. Varsayılan paket dört protokolü ve her protokolün üç alternatif zaman-adımını kapsar.
 
 Bu paket tekrar üretilebilir yazılım kalite kontrolüdür. Duyarlılık sonuçları yakınsama kanıtı değildir; karşılaştırmalar istatistiksel anlamlılık testi değildir. Hiçbir çıktı gerçek kedi fizyolojisi, davranışı, öğrenmesi veya bilinci hakkında doğrulama sayılmaz. Biyolojik doğrulama yapılmamıştır ve parametreler kedi ölçümlerine kalibre edilmemiştir.
+
+
+## Etap 32 — deney paketi bütünlük denetimi
+
+`brain/original/cat-neuron-experiment-suite-audit.js`, Etap 31 paketini bir bütün olarak denetler: protokol manifesti, deney anahtarları ve gömülü kimlikler, kayıtlı sonuç denetimleri, ortak ayarlar, temel deney karşılaştırmaları, zaman-adımı raporları ve özet sayaçları çapraz kontrol edilir. Bozuk veya eksik alanlar hata kodlarıyla raporlanır; kaynak paket değiştirilmez.
+
+Bu denetim yalnızca yazılım paketinin iç tutarlılığını kontrol eder. Kedi biyolojisini, gerçek davranışı, öğrenmeyi, bilinci veya sayısal yakınsamayı doğrulamaz.
