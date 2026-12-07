@@ -5,6 +5,7 @@ This is an offline descriptive pattern counter, not a biological learning model.
 """
 from __future__ import annotations
 import argparse
+import hashlib
 import json
 import math
 from collections import Counter, defaultdict
@@ -84,8 +85,10 @@ def learn_behavior_patterns(payload, min_support=2):
             ]
         })
 
+    fingerprint = hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
     return {
         "schema": "digicat-observed-pattern-memory-1.0",
+        "source_batch_fingerprints": [fingerprint],
         "memory_type": "per-subject descriptive transition counts",
         "minimum_repetitions": min_support,
         "subject_count": len(memories),
