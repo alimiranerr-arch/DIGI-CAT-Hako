@@ -27,6 +27,20 @@ class ReinforceBehaviorMemoryTests(unittest.TestCase):
         self.assertEqual(transition["last_observed_at"], 8)
         self.assertEqual(memory["last_observation_at"], 12)
 
+    def test_exact_same_batch_is_rejected(self):
+        old = batch(2, 1, 3)
+        incoming = batch(2, 1, 3)
+        with self.assertRaisesRegex(ValueError, "already been applied"):
+            module.reinforce_behavior_memory(old, incoming)
+
+    def test_source_fingerprints_are_preserved_and_combined(self):
+        old = batch(2, 1, 3)
+        incoming = batch(3, 5, 8)
+        old["source_batch_fingerprints"] = ["a" * 64]
+        incoming["source_batch_fingerprints"] = ["b" * 64]
+        result = module.reinforce_behavior_memory(old, incoming)
+        self.assertEqual(result["source_batch_fingerprints"], ["a" * 64, "b" * 64])
+
     def test_subjects_are_kept_separate(self):
         result = module.reinforce_behavior_memory(batch(2, 1, 3), batch(2, 1, 3, subject="cat-b"))
         self.assertEqual({m["subject_id"] for m in result["memories"]}, {"cat-a", "cat-b"})
@@ -34,6 +48,12 @@ class ReinforceBehaviorMemoryTests(unittest.TestCase):
     def test_event_counts_are_combined(self):
         result = module.reinforce_behavior_memory(batch(2, 1, 3), batch(3, 5, 8))
         self.assertEqual(result["memories"][0]["event_counts"], {"approach": 5, "reach": 5})
+
+    def test_invalid_fingerprint_rejected(self):
+        invalid = batch(3, 5, 8)
+        invalid["source_batch_fingerprints"] = ["not-a-sha"]
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            module.reinforce_behavior_memory(batch(2, 1, 3), invalid)
 
     def test_invalid_schema_rejected(self):
         with self.assertRaises(ValueError):
