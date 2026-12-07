@@ -106,7 +106,20 @@ def measure_annotation_reliability(payload):
             skipped += 1
             continue
         grouped[key][annotator] = label
-    multi = [ratings for ratings in grouped.values() if len(ratings) >= 2]
+    duplicate_keys = {key for issue in issues if issue["code"] == "duplicate_annotator_rating" for key in []}
+    # Exclude an entire source group if one annotator supplied duplicate ratings for it.
+    invalid_groups = set()
+    for index, record in enumerate(records):
+        if not isinstance(record, dict):
+            continue
+        key = _identity(record)
+        annotator = record.get("annotator_id")
+        label = record.get("behavior_label")
+        if key is not None and isinstance(annotator, str) and annotator.strip() and isinstance(label, str) and label.strip():
+            # A duplicate is identified from the issue index recorded during ingestion.
+            if any(issue.get("record_index") == index and issue.get("code") == "duplicate_annotator_rating" for issue in issues):
+                invalid_groups.add(key)
+    multi = [ratings for key, ratings in grouped.items() if len(ratings) >= 2 and key not in invalid_groups]
     annotators = sorted({name for ratings in multi for name in ratings})
     pairwise = []
     for left, right in itertools.combinations(annotators, 2):
@@ -115,7 +128,7 @@ def measure_annotation_reliability(payload):
         result = _cohen_pair(left, right, left_map, right_map)
         if result is not None:
             pairwise.append(result)
-    balanced = [g for g in multi if len(g) == len(annotators)]
+    balanced = [g for g in multi if set(g) == set(annotators)]
     fleiss = _fleiss(balanced) if len(annotators) >= 2 else {
         "status": "not_computable", "reason": "at least two distinct annotators are required"}
     return {
