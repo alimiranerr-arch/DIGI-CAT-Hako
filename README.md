@@ -493,3 +493,24 @@ console.log(audit.reproducible, audit.differences);
 - Özet sayaçları toplam protokol, tam eşleşme, uyuşmazlık ve engellenen çalışmaları gösterir.
 - Kaynak deney paketi değiştirilmez.
 - Bu, yazılım uygulamasının deterministik tekrar edilebilirlik kontrolüdür. Kedi beyninin biyolojik doğruluğunu, gerçek davranışı, öğrenmeyi, bilinci veya biyolojik tekrar üretilebilirliği kanıtlamaz. Biyolojik doğrulama yapılmamıştır.
+
+## Etap 36 — bağımsız deney paketlerini karşılaştırma
+
+`brain/original/cat-neuron-suite-pair-comparison.js`, aynı kayıtlı yapılandırmayla ayrı zamanlarda üretilmiş iki Etap 31 deney paketini karşılaştırır.
+
+Örnek kullanım:
+```js
+import { runCatNeuronExperimentSuite } from "./brain/original/cat-neuron-experiment-suite.js";
+import { compareCatNeuronExperimentSuites } from "./brain/original/cat-neuron-suite-pair-comparison.js";
+
+const reference = runCatNeuronExperimentSuite({ includeSensitivity: false });
+const candidate = runCatNeuronExperimentSuite({ includeSensitivity: false });
+const report = compareCatNeuronExperimentSuites(reference, candidate);
+console.log(report.identical, report.protocolComparisons);
+```
+
+- Her iki paket önce bağımsız bütünlük denetiminden, ardından deterministik tekrar denetiminden geçmelidir.
+- Protokol listesi, zaman adımı, örnekleme aralığı, plastisite ve duyarlılık ayarları birebir aynı değilse karşılaştırma engellenir.
+- Eşleşmeyen protokoller için farklı alan yolları raporlanır; rapor başına protokolde en fazla 50 fark gösterilir.
+- Kaynak paketler değiştirilmez.
+- Bu araç iki yazılım çıktısını karşılaştırır; biyolojik ölçüm, kedi davranışı, öğrenme, bilinç, istatistiksel anlamlılık veya biyolojik tekrar üretilebilirlik kanıtı değildir. Biyolojik doğrulama yapılmamıştır.
