@@ -43,23 +43,28 @@ def learn_behavior_patterns(payload, min_support=2):
         ordered.sort(key=lambda item: item[0])
 
         transitions = Counter()
+        transition_times = defaultdict(list)
         event_counts = Counter(name for _, name in ordered)
-        for (_, previous), (_, current) in zip(ordered, ordered[1:]):
-            transitions[(previous, current)] += 1
+        for (previous_time, previous), (current_time, current) in zip(ordered, ordered[1:]):
+            key = (previous, current)
+            transitions[key] += 1
+            # Attribute each transition to the time its destination event occurred.
+            transition_times[key].append(current_time)
 
         learned = []
         for (previous, current), count in sorted(transitions.items()):
             if count >= min_support:
+                times = transition_times[(previous, current)]
                 learned.append({
                     "from_event": previous,
                     "to_event": current,
                     "observed_count": count,
+                    "first_observed_at": min(times),
+                    "last_observed_at": max(times),
                     "support_threshold": min_support,
                     "status": "repeated_observation"
                 })
 
-        # A descriptive next-event suggestion is emitted only when the same
-        # transition was observed at least min_support times.
         last_event = ordered[-1][1] if ordered else None
         next_candidates = [
             item for item in learned if item["from_event"] == last_event
@@ -69,6 +74,7 @@ def learn_behavior_patterns(payload, min_support=2):
         memories.append({
             "subject_id": subject,
             "observation_count": len(ordered),
+            "last_observation_at": ordered[-1][0] if ordered else None,
             "event_counts": dict(sorted(event_counts.items())),
             "repeated_transitions": learned,
             "last_observed_event": last_event,
