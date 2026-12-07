@@ -362,3 +362,25 @@ Her sonuç; protokol tanımını, zaman adımını, örnekleme aralığını, gr
 - Modelin basitleştirilmiş nöron ve bağlantı yapısı, deney sonuçlarının gerçek kedi nöral aktivitesine doğrudan eşitlenmesine izin vermez.
 
 Test: `brain/original/cat-neuron-experiment-protocols.test.js`; CI ve ES modül sözdizimi kontrolüne eklendi.
+
+## Etap 28 — deterministik nöron deneylerini karşılaştırma
+
+`brain/original/cat-neuron-experiment-comparison.js`, Etap 27 deney sonuçlarını aynı simülatör ayarları altında karşılaştırır.
+
+Örnek kullanım:
+```js
+import { runCatNeuronExperiment } from "./brain/original/cat-neuron-experiment-protocols.js";
+import { compareCatNeuronExperiments } from "./brain/original/cat-neuron-experiment-comparison.js";
+
+const reference = runCatNeuronExperiment("baseline");
+const candidate = runCatNeuronExperiment("brief_play_drive");
+const comparison = compareCatNeuronExperiments(reference, candidate);
+console.log(comparison.differences);
+```
+
+- Karşılaştırma yalnızca iki deneyin ortak zaman aralığındaki eşleşen örneklerini kullanır.
+- Zaman adımı, örnekleme aralığı, ağ boyutu ve plastisite ayarı aynı olmalıdır; model denetimlerinden geçmemiş sonuçlar kabul edilmez.
+- Grup bazında ortalama voltaj, gözlenen en yüksek ortalama hız ve örneklenmiş spike sayısı farkları raporlanır. Fark yönü her zaman **aday deney eksi referans deney** şeklindedir.
+- Bu simülatör deterministik başlatıldığı için sonuçlar bağımsız biyolojik örnekler değildir. p-değeri, istatistiksel anlamlılık veya biyolojik etki tahmini üretilmez.
+- Çıktı yalnızca yazılım modelinin verilen iki girdi altındaki davranışını karşılaştırır; kedi beyninden ölçüm, davranış kanıtı veya bilinç göstergesi değildir.
+
