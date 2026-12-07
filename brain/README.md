@@ -369,3 +369,13 @@ The converter is offline and makes no network requests. It does not download or 
 - Örnek: `python tools/learn_behavior_patterns.py digicat-behavior-sequences.json --output digicat-observed-pattern-memory.json`. Daha güçlü tekrar eşiği için `--min-support 3` kullanılabilir.
 - Bu araç mevcut tarayıcıdaki `CatMemorySystem` kodunu değiştirmez veya canlı oyuna dış veri enjekte etmez; araştırma veri setleri için ayrı ve denetlenebilir bir çevrimdışı hafıza katmanıdır.
 - Bu, kedinin biyolojik hafızasını kopyalamaz. Kaynak etiketlerin belirsizliğini taşır; duygu, niyet veya sinirsel durum çıkarımı yapmaz.
+
+
+## Etap 24 — biyofiziksel nöron ağı yapısal denetimi
+
+- `original/cat-neuron-model-audit.js`, indirgenmiş iletkenlik tabanlı nöron ağını değiştirmeden denetler.
+- Nöron kimlikleri ve grupları, membran/kanal değerlerinin sonluluğu, kanal kapılarının 0–1 aralığı, negatif olmayan etkinlik değerleri, sinaps uçlarının geçerliliği, ağırlık sınırları, salım değişkenleri ve bekleyen olay referansları kontrol edilir.
+- Rapor; yapısal hataları, nöron/sinaps sayılarını, hücre türlerini, grupları ve bekleyen olayları ayrı ayrı verir.
+- Testler hem yeni ağı hem tekrarlı duyusal/ödül girdileri altındaki ağı denetler; ayrıca bozuk kanal kapısı ve geçersiz sinaps hedefini yakaladığını doğrular.
+- **Bilimsel sınır:** Denetimden geçmek biyolojik doğruluk anlamına gelmez. Modelin kanal, membran, sinaps ve plastisite parametreleri hâlâ kedi ölçümlerine göre kalibre edilmemiştir. 96 hücre, gerçek kedinin 1,2 milyar üzerindeki tahmini beyin nöronlarının birebir simülasyonu değildir.
+- Otomatik testler `cat-neuron-model-audit.test.js` içinde; CI iş akışına ve sözdizimi denetimine eklenmiştir.
