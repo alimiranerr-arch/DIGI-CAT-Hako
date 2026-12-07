@@ -50,7 +50,7 @@ test("invalid suite structure blocks comparison", () => {
 test("tampered protocol provenance blocks comparison before pairwise results", () => {
   const reference = runCatNeuronExperimentSuite({ protocolIds: ["baseline"], includeSensitivity: false });
   const candidate = runCatNeuronExperimentSuite({ protocolIds: ["baseline"], includeSensitivity: false });
-  candidate.results.baseline.experiment.stimuli[0].play = 0.01;
+  candidate.results.baseline.experiment.title += " (tampered)";
   const report = compareCatNeuronExperimentSuites(reference, candidate);
   assert.equal(report.valid, false);
   assert.equal(report.blocked, true);
