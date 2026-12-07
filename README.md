@@ -331,3 +331,34 @@ Testler ayrıca biyolojik ölçüm iddiası eklenmesini, yinelenen parametre kim
 ```bash
 node --experimental-default-type=module --test brain/original/cat-neuron-parameter-register.test.js
 ```
+
+
+## Etap 27 — tekrarlanabilir hesaplamalı nöron deneyleri
+
+`brain/original/cat-neuron-experiment-protocols.js`, aynı başlangıç koşullarında tekrarlanabilen dört yazılım senaryosu sağlar:
+
+- `baseline`: dış uyarım olmadan sayısal temel durum.
+- `brief_play_drive`: kısa süreli play-grubu girdisi.
+- `repeated_play_drive`: aralıklı üç play-grubu girdisi.
+- `visual_sensory_drive`: görsel duyu kanalına kısa süreli girdi.
+
+Örnek:
+```js
+import { runCatNeuronExperiment } from "./brain/original/cat-neuron-experiment-protocols.js";
+
+const result = runCatNeuronExperiment("brief_play_drive", {
+  dt: 0.01,
+  sampleInterval: 0.05,
+  plasticity: true
+});
+console.log(result.measurements, result.audits);
+```
+
+Her sonuç; protokol tanımını, zaman adımını, örnekleme aralığını, grup voltaj/hız göstergelerini, spike sayılarını, sinaptik ağırlık özetini ve yapısal denetim sonuçlarını içerir. Aynı protokol ve seçeneklerle aynı iz/ölçüm çıktısı beklenir.
+
+- Bu protokoller yalnızca bilgisayar simülasyonudur; canlı hayvan deneyi veya kedi üzerinde doğrulanmış deney protokolü değildir.
+- Sonuçlar yalnızca mevcut kodun belirtilen girdilere verdiği yanıtı gösterir.
+- Biyolojik doğrulama yapılmış veya kedi parametreleriyle kalibrasyon tamamlanmış sayılmaz.
+- Modelin basitleştirilmiş nöron ve bağlantı yapısı, deney sonuçlarının gerçek kedi nöral aktivitesine doğrudan eşitlenmesine izin vermez.
+
+Test: `brain/original/cat-neuron-experiment-protocols.test.js`; CI ve ES modül sözdizimi kontrolüne eklendi.
