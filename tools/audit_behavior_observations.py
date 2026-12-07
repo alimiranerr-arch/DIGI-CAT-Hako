@@ -58,6 +58,10 @@ def audit_behavior_sequences(payload):
                   "Sequence events must be a list.")
             continue
 
+        if not events:
+            issue("warning", "empty_event_sequence", subject, None,
+                  "Sequence contains no events; it cannot contribute observed transitions.")
+
         last_time = None
         seen_at_time = set()
         local_counts = Counter()
