@@ -540,3 +540,23 @@ console.log(report.summary, report.comparisons);
 - Her paket bütünlük denetiminden geçmelidir; komşu paketler Etap 36 karşılaştırmasına tabi tutulur.
 - Yapılandırma farkları karşılaştırmayı engeller; farklı ayarlar tek bir değişim serisi gibi yorumlanmaz.
 - Kaynak kayıtlar değiştirilmez. Sonuçlar yalnızca yazılım çıktılarının kronolojik karşılaştırmasıdır; biyolojik değişim, öğrenme, hafıza, davranış veya sağlık göstergesi değildir.
+
+
+## Etap 38 — deney kalite raporu
+
+`brain/original/cat-neuron-experiment-quality-report.js`, deney paketinin kalite durumunu tek raporda toplar.
+
+Örnek:
+```js
+import { runCatNeuronExperimentSuite } from "./cat-neuron-experiment-suite.js";
+import { createCatNeuronExperimentQualityReport } from "./cat-neuron-experiment-quality-report.js";
+
+const suite = runCatNeuronExperimentSuite();
+const report = createCatNeuronExperimentQualityReport(suite);
+console.log(report.summary);
+```
+
+- Her protokol için çıktı bütünlüğü, deterministik yeniden çalıştırma ve zaman-adımı duyarlılığı ayrı ayrı raporlanır.
+- Bozuk deney paketi raporlamadan önce engellenir; kaynak paket değiştirilmez.
+- Zaman-adımı testlerinin bulunması yakınsama kanıtı olarak gösterilmez.
+- Tek bir biyolojik güvenilirlik puanı üretilmez. Biyolojik doğrulama, kedi fizyolojisine kalibrasyon ve istatistiksel anlamlılık hâlâ yapılmamıştır.
