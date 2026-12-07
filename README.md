@@ -301,3 +301,16 @@ Kaynaklar:
 - Chen et al. (1996), kedi motor korteksi: https://pubmed.ncbi.nlm.nih.gov/8783228/
 
 Testler: `brain/original/cat-feline-firing-reference.test.js`; GitHub Actions tarayıcı/ES modül kontrolüne eklendi.
+
+
+## Etap 25 — simülatör hücre rolleri ile kedi elektrofizyolojisi arasındaki kanıt denetimi
+
+`brain/original/cat-neuron-evidence-mapping.js`, mevcut simülatörün dört genel rolünü (pyramidal, interneuron, relay, motor) Etap 24'teki kedide ölçülmüş ateşleme örüntülerinden ayrı tutar.
+
+- Hiçbir genel rol, yalnızca adı veya uyarıcı/baskılayıcı işlevi nedeniyle RS, FS, IB, CH gibi biyolojik sınıfa eşlenmez.
+- Özellikle GABA kullanan genel `interneuron` rolü otomatik olarak fast-spiking kabul edilmez.
+- Motor/projection rolü otomatik olarak dar dikenli katman-V piramidal hücre sayılmaz.
+- Denetim, bilinçli olarak eşlenmemiş hücre tiplerini ve gerekçelerini raporlar; yeni biyolojik parametre uydurmaz.
+- Bu etap simülatör dinamiklerini değiştirmez. Parametre kalibrasyonu için bölge/katman bazlı kedi ölçümleri ve uygun deney koşulları gerekir.
+
+Test: `brain/original/cat-neuron-evidence-mapping.test.js`; CI içine eklendi.
