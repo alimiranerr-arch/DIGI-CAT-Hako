@@ -282,3 +282,22 @@ python tools/measure_annotation_reliability.py digicat-annotation-records.json -
 - Aynı anotatörün aynı olaya yinelenen puanları istatistikten çıkarılır ve sorun olarak raporlanır.
 - Cohen/Fleiss kappa anotatör tutarlılığını şansa bağlı uyumun ötesinde ölçmeye çalışır; biyolojik doğruluğu veya bir etiketin gerçekliğini kanıtlamaz.
 - Küçük örneklem, dengesiz etiket dağılımı, ortak anotatör yanlılığı ve görüntü belirsizliği sonucu etkileyebilir. Araç hiçbir etiketi otomatik olarak doğru seçmez.
+
+
+## Etap 24 — kedide ölçülmüş kortikal ateşleme örüntüleri için kaynak kataloğu
+
+`brain/original/cat-feline-firing-reference.js`, evcil kedinin korteksinde doğrudan elektrofizyolojik çalışmalarda raporlanan ateşleme örüntülerini kaynakları ve gözlendikleri beyin alanlarıyla kaydeder.
+
+- Primer görsel kortekste regular-spiking (RS), fast-spiking (FS), intrinsic-bursting (IB) ve chattering (CH) sınıfları raporlanmıştır.
+- Kedinin asosiyasyon korteksi çalışmalarında regular-spiking ve intrinsically bursting hücreler incelenmiştir.
+- Motor korteks çalışması, hızlı/dar diken biçiminin tek başına inhibitör internöron anlamına gelmediğini; dar dikenli büyük katman-V piramidal hücre örneğini de göstermiştir.
+- Her sınıf yalnızca kaynakta incelenen alanlarla ilişkilendirilir; tüm beyne genellenmez.
+- Bu katalog mevcut 96 hücreli simülatörün parametrelerini değiştirmez. Mevcut iletkenlik, kanal ve sinaptik parametreler hâlâ kedi ölçümlerine göre kalibre edilmemiştir.
+- Katalog denetimi kaynak bağlantılarını ve kapsamı doğrular; biyolojik doğruluğu değil.
+
+Kaynaklar:
+- Nuñez et al. (2003), kedi primer görsel korteksi: https://pubmed.ncbi.nlm.nih.gov/12626627/
+- Nuñez et al. (1993), kedi asosiyasyon korteksi: https://pubmed.ncbi.nlm.nih.gov/8395586/
+- Chen et al. (1996), kedi motor korteksi: https://pubmed.ncbi.nlm.nih.gov/8783228/
+
+Testler: `brain/original/cat-feline-firing-reference.test.js`; GitHub Actions tarayıcı/ES modül kontrolüne eklendi.
