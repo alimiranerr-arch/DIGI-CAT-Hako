@@ -958,3 +958,16 @@ Europe PMC REST uç noktası `PMC7026623/supplementaryFiles` başarıyla yanıt 
 - Kaynak Frontiers makalesi CC-BY 4.0 ilkelerine göre atıfla yeniden kullanım sunar; üçüncü taraf materyal istisnaları korunmalıdır.
 
 Testler: `tests/test_johnson_s1_dataset.py` ve `brain/original/cat-connectome-source-evidence.test.js`.
+
+
+## Etap 67 — Johnson S1 ↔ CATLAS kesin etiket eşlemesi
+
+Johnson S1 tablosundaki 151 satırın tamamı CATLAS etiket tablosuyla tam metin eşleşmesi üzerinden eşlendi. Kural, S1 bölge etiketi ile CATLAS `label + hemisphere` değerinin birebir aynı olmasıdır; yaklaşık/fuzzy eşleşme yapılmaz.
+
+- Eşleme: `datasets/johnson-2020-s1-catlas-crosswalk.csv`
+- Kapsam ve fark raporu: `datasets/johnson-2020-s1-catlas-crosswalk.metadata.json`
+- Üretici/denetleyici: `tools/audit_catlas_s1_crosswalk.py`
+- Testler: `tests/test_catlas_s1_crosswalk.py`
+- Sonuç: 151/151 S1 satırı eşleşti; 155 CATLAS etiketinden 4'ü S1'de bulunmuyor: ALd-L, ALd-R, ALv-L, ALv-R.
+- S1'nin lobar parcellation alanı ile CATLAS'ın atlas grubu ayrı sınıflandırmalar olarak tutulur; aynı şeymiş gibi birleştirilmez.
+- Bu yalnızca tanımlayıcı etiket eşlemesidir; anatomik sınırların, lif yollarının veya sinaptik bağlantıların doğrulandığı anlamına gelmez.
