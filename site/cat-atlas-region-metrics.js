@@ -77,5 +77,5 @@ export function formatCatlasRegionMetrics(metric) {
     "Participation coefficient: " + metric.participationCoefficient,
     "Clustering coefficient: " + metric.clusteringCoefficient,
     "Kaynak: Johnson et al. (2020), S1 ek tablosu. Bunlar düğüm ölçümleridir; sinaptik ağırlık veya duygu ölçümü değildir."
-  ].join("\\n");
+  ].join("\n");
 }
