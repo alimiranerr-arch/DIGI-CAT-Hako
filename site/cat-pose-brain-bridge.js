@@ -48,7 +48,19 @@ export class CatPoseBrainBridge {
   ingestPoseRecords(records) {
     if(!Array.isArray(records))
       throw new TypeError("Pose batch must be an array");
-    const results=records.map(record=>this.ingestPoseRecord(record));
+    const seenSourceSubjects=new Set();
+    const results=records.map(record=>{
+      const recordId=String(record?.record_id??"").trim();
+      const subjectId=String(record?.subject_id??"").trim();
+      const hasIdentity=recordId.length>0&&subjectId.length>0;
+      const pairKey=hasIdentity?JSON.stringify([recordId,subjectId]):null;
+      if(pairKey!==null&&seenSourceSubjects.has(pairKey))
+        return {available:false,reason:"duplicate-source-record-subject",subjectId,recordId};
+      const result=this.ingestPoseRecord(record);
+      // Only a successfully ingested record reserves its source-frame/subject pair.
+      if(result.available&&pairKey!==null) seenSourceSubjects.add(pairKey);
+      return result;
+    });
     const accepted=results.filter(result=>result.available);
     const rejected=results.filter(result=>!result.available);
     return {
