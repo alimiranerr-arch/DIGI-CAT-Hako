@@ -25,6 +25,7 @@ export class CatPoseBrainBridge {
     this.sourceRecordOrder=[];
     this.sourceRecordOrderHead=0;
     this.trackedSourceRecordCount=0;
+    this.sourceRecordEvictions=0;
     this.samples=0;
     this.rejectedOutOfOrder=0;
   }
@@ -41,6 +42,7 @@ export class CatPoseBrainBridge {
       if(current?.get(oldest.recordId)===oldest.token) {
         current.delete(oldest.recordId);
         this.trackedSourceRecordCount--;
+        this.sourceRecordEvictions++;
         if(current.size===0) this.seenSourceRecordsBySubject.delete(oldest.subjectId);
       }
     }
@@ -51,6 +53,33 @@ export class CatPoseBrainBridge {
       this.sourceRecordOrder=this.sourceRecordOrder.slice(this.sourceRecordOrderHead);
       this.sourceRecordOrderHead=0;
     }
+  }
+  getSourceRecordHistoryReport() {
+    let countedRecords=0,liveQueueEntries=0;
+    for(const records of this.seenSourceRecordsBySubject.values()) countedRecords+=records.size;
+    for(let i=this.sourceRecordOrderHead;i<this.sourceRecordOrder.length;i++) {
+      const entry=this.sourceRecordOrder[i];
+      if(this.seenSourceRecordsBySubject.get(entry.subjectId)?.get(entry.recordId)===entry.token)
+        liveQueueEntries++;
+    }
+    const issues=[];
+    if(this.trackedSourceRecordCount>this.maxTrackedSourceRecords) issues.push("tracked-count-exceeds-limit");
+    if(countedRecords!==this.trackedSourceRecordCount) issues.push("subject-map-count-mismatch");
+    if(liveQueueEntries!==this.trackedSourceRecordCount) issues.push("queue-map-count-mismatch");
+    if(this.sourceRecordOrder.length-this.sourceRecordOrderHead>this.maxTrackedSourceRecords*2+1024)
+      issues.push("queue-storage-exceeds-expected-bound");
+    return Object.freeze({
+      schema:"digicat-pose-source-history-report-1.0",
+      limit:this.maxTrackedSourceRecords,
+      trackedRecords:this.trackedSourceRecordCount,
+      subjectCount:this.seenSourceRecordsBySubject.size,
+      queuedEntries:this.sourceRecordOrder.length-this.sourceRecordOrderHead,
+      evictions:this.sourceRecordEvictions,
+      utilization:this.trackedSourceRecordCount/this.maxTrackedSourceRecords,
+      withinLimit:this.trackedSourceRecordCount<=this.maxTrackedSourceRecords,
+      consistent:issues.length===0,
+      issues:Object.freeze(issues)
+    });
   }
   // Accepts one normalized record emitted by tools/convert_crcd_pose.py.
   ingestPoseRecord(record) {
@@ -138,6 +167,7 @@ export class CatPoseBrainBridge {
     if(subjectId===undefined) {
       this.previousBySubject.clear();this.seenSourceRecordsBySubject.clear();
       this.sourceRecordOrder=[];this.sourceRecordOrderHead=0;this.trackedSourceRecordCount=0;
+      this.sourceRecordEvictions=0;
       this.samples=0;this.rejectedOutOfOrder=0;
     } else {
       const subject=String(subjectId);
