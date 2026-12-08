@@ -823,3 +823,8 @@ console.log(comparison);
 - Farklar yalnızca kayıt defteri sayaçlarıdır: takip edilen kayıt, özne, kuyruk girdisi ve FIFO çıkarma sayıları.
 - JSON metni döndürülür; otomatik dosya indirme, kalıcı saklama veya bulut yükleme yapılmaz.
 - Bu kayıtlar yazılımın bellek/kayıt defteri durumunu izler; biyolojik öğrenme, davranış, duygu veya sinirsel gelişim ölçmez.
+
+
+## Etap 57 — bölgeler arası bağlantı kanıt kaydı
+
+`brain/original/cat-region-connectivity-evidence.js`, kedi DTI beyaz cevher atlasında listelenen makroskopik yolları kaynaklarıyla kaydeder. DTI/tractography tek başına yolun iki anatomik uç noktasını, sinaptik bağlantıyı veya bilgi akış yönünü kanıtlamadığından uç bölgeler ve yön `null`/belirlenmemiş bırakılır. Bu nedenle kayıtlar gerçek bir bölge-bölge connectome kenarı gibi sunulmaz; denetleyici kaynak, yol sınıfı, benzersiz kimlik ve kanıt sınırlarını kontrol eder.
