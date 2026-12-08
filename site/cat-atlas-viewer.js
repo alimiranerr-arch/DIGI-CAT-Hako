@@ -1,4 +1,5 @@
 import { buildCatlasRegionMetrics, formatCatlasRegionMetrics } from "./cat-atlas-region-metrics.js";
+import { summarizeCatlasSurfaceCoverage } from "./cat-atlas-coverage.js";
 import { getCatlasLabelRows } from "./brain/original/catlas-label-atlas.js";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -117,6 +118,11 @@ function makeSurface(readVoxel, dims, transform) {
   const dirs=[ [stride,0,0],[-stride,0,0],[0,stride,0],[0,-stride,0],[0,0,stride],[0,0,-stride] ];
   const half = stride/2;
   let sampled=0, faces=0;
+  const voxelCounts = new Map();
+  for (let i=0; i<total; i++) {
+    const value=readVoxel(i);
+    if (Number.isFinite(value) && value!==0) voxelCounts.set(value,(voxelCounts.get(value)||0)+1);
+  }
   const idx=(x,y,z)=>x+nx*(y+ny*z);
   for(let z=0;z<nz;z+=stride) for(let y=0;y<ny;y+=stride) for(let x=0;x<nx;x+=stride) {
     const label=readVoxel(idx(x,y,z));
@@ -152,7 +158,7 @@ function makeSurface(readVoxel, dims, transform) {
   mesh.userData.stride=stride;
   mesh.userData.sampledVoxels=sampled;
   mesh.userData.surfaceFaces=faces;
-  return {mesh,triLabels,colors};
+  return {mesh,triLabels,colors,voxelCounts};
 }
 function populateRegions(rows) {
   labelRows=rows||[];
@@ -230,6 +236,7 @@ async function loadAtlas() {
     }
     atlasMesh=built.mesh;
     triangleLabels=built.triLabels;
+    const coverage=summarizeCatlasSurfaceCoverage(built.voxelCounts, triangleLabels);
     baseColors=Array.from({length:triangleLabels.length},(_,i)=>labelColor(triangleLabels[i]));
     scene.add(atlasMesh);
     const sphere=atlasMesh.geometry.boundingSphere;
@@ -264,7 +271,7 @@ async function loadAtlas() {
     setStatus("3D atlas hazır · "+dims.join(" × ")+" voxel · "+(image.byteLength/1048576).toFixed(1)+" MB veri", "success");
     detail.textContent="Yüzey üçgenleri: "+(triangleLabels.length*2).toLocaleString("tr-TR")+
       " · örneklenen voxel: "+built.mesh.userData.sampledVoxels.toLocaleString("tr-TR")+
-      " · örnekleme aralığı: "+built.mesh.userData.stride+" voxel · yönelim: "+orient+
+      " · örnekleme aralığı: "+built.mesh.userData.stride+" voxel · yüzey etiketi kapsamı: "+coverage.surfaceLabelCount+"/"+coverage.volumeLabelCount+" · yüzeyde örneklenmeyen etiket: "+(coverage.missingLabels.length?coverage.missingLabels.join(", "):"yok")+" · yönelim: "+orient+
       " · qform: "+q+" / sform: "+s+". Fareyle döndür, tekerlekle yakınlaştır, yüzeye tıkla.";
     document.getElementById("catAtlasCaveat").textContent=
       "Bilimsel not: Yüzey, kaynak CATLAS etiket hacminden örneklenmiş voxel sınırlarıyla üretilmiştir; gerçek MRI tabanlı anatomik etiketlerdir ancak örnekleme aralığı "+built.mesh.userData.stride+" voxel olduğu için ince yapılar kaybolabilir. qform/sform affine dönüşümü kullanılır. Bu bir klinik/cerrahi model veya hücre düzeyinde beyin görüntüsü değildir.";
