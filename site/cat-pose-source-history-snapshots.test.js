@@ -50,7 +50,7 @@ test("snapshot audit detects tampering and unsupported schemas",()=>{
  const original=snapshot("a","2026-12-08T12:00:00.000Z");
  const tampered={...original,report:{...original.report,evictions:99}};
  assert.equal(auditCatPoseSourceHistorySnapshot(tampered).valid,false);
- assert.ok(auditCatPoseSourceHistorySnapshot(tampered).errors.includes("invalid-report"));
+ assert.ok(auditCatPoseSourceHistorySnapshot(tampered).errors.includes("fingerprint-mismatch"));
  const unknown={...original,schema:"other"};
  assert.ok(auditCatPoseSourceHistorySnapshot(unknown).errors.includes("unsupported-schema"));
 });
