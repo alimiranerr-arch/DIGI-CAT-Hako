@@ -633,3 +633,14 @@ console.log(audit.valid, audit.errors);
 - Değiştirilmiş analizler ve biyolojik doğrulama iddiaları yakalanır.
 - Geçerli ve engellenmiş analiz çıktıları denetlenebilir; kaynak geçmiş ve analiz değiştirilmez.
 - Bu kontrol yalnızca yazılım raporu bütünlüğüdür; biyolojik doğrulama değildir.
+
+
+## Etap 42 — pose köprüsünde zaman sırası güvenliği
+
+`site/cat-pose-brain-bridge.js`, aynı takip edilen özneye ait karelerin zaman damgalarını artık artan sırada kabul eder.
+
+- Yinelenen veya daha eski zaman damgalı kare reddedilir; beyin uyarımı yapılmaz.
+- Reddedilen kare, son kabul edilen zaman/konum temelini geriye almaz.
+- İzin verilen zaman aralığından daha büyük boşlukta yeni temel alınır; bu boşluk hareket olarak yorumlanmaz.
+- Her öznenin zaman çizgisi ayrı tutulur; sayaçlar test edilebilir.
+- Bu köprü yalnızca 2B görüntü hareketinden sınırlı bir görsel girdi üretir. Duygu, niyet, gerçek sinir etkinliği veya biyolojik kedi davranışı çıkarımı yapmaz.
