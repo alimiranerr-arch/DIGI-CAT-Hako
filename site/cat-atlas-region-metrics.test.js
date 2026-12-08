@@ -14,7 +14,7 @@ const metrics = [
 ].join("\\n");
 
 test("maps source node metrics to CATLAS voxel identifiers", () => {
-  const map = buildCatlasRegionMetrics(crosswalk, metrics);
+  const map = buildCatlasRegionMetrics(crosswalk, metrics, 2);
   assert.equal(map.get(1).sourceLabel, "HippB");
   assert.equal(map.get(2).betweennessCentrality, 998);
 });
@@ -28,7 +28,7 @@ test("rejects duplicate voxel identifiers", () => {
 });
 
 test("rejects incomplete 151-row datasets", () => {
-  assert.throws(() => buildCatlasRegionMetrics(crosswalk, metrics), /151/);
+  assert.throws(() => buildCatlasRegionMetrics(crosswalk, metrics, 2), /151/);
 });
 
 test("formats metrics with explicit scientific caveat", () => {
