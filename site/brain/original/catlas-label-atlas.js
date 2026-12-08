@@ -970,3 +970,7 @@ export function findCatlasLabels(query) {
     row.label.toLowerCase().includes(normalized)
   );
 }
+
+export function getCatlasLabelRows() {
+  return LABEL_ROWS.map(row => ({ ...row }));
+}
