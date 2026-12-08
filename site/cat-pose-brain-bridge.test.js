@@ -89,3 +89,30 @@ test("low confidence proportionally reduces visual input",()=>{
  assert.ok(Math.abs(result.visualIntensity-.05)<1e-9);
  assert.equal(result.confidence,.25);
 });
+
+
+test("normalized pose ingestion requires the declared coordinate system",()=>{
+ const bridge=new CatPoseBrainBridge({stimulate:()=>{}});
+ const result=bridge.ingestPoseRecord({subject_id:"a",timestamp_seconds:0,
+  features:{shoulder_center:{x:.2,y:.3},mean_visible_confidence:.8}});
+ assert.equal(result.available,false);
+ assert.equal(result.reason,"unsupported-coordinate-system");
+});
+
+test("normalized pose ingestion rejects landmarks outside the image bounds",()=>{
+ const bridge=new CatPoseBrainBridge({stimulate:()=>{}});
+ const result=bridge.ingestPoseRecord({subject_id:"a",timestamp_seconds:0,
+  coordinate_system:"image-normalized-0-to-1",
+  features:{shoulder_center:{x:1.2,y:.3},hip_center:{x:.4,y:.6},mean_visible_confidence:.8}});
+ assert.equal(result.available,false);
+ assert.equal(result.reason,"invalid-normalized-coordinate");
+ assert.equal(bridge.previousBySubject.size,0);
+});
+
+test("normalized pose ingestion accepts boundary coordinates",()=>{
+ const bridge=new CatPoseBrainBridge({stimulate:()=>{}});
+ const result=bridge.ingestPoseRecord({subject_id:"a",timestamp_seconds:0,
+  coordinate_system:"image-normalized-0-to-1",
+  features:{shoulder_center:{x:0,y:1},mean_visible_confidence:.8}});
+ assert.equal(result.available,true);
+});
