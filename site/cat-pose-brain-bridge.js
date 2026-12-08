@@ -1,5 +1,12 @@
 // Observational 2D pose -> visual sensory input bridge.
 // This does not infer intent/emotion and does not write motor commands.
+function validCenter(point) {
+  return point && Number.isFinite(Number(point.x)) && Number.isFinite(Number(point.y))
+    ? {x:Number(point.x),y:Number(point.y)} : null;
+}
+function midpoint(a,b) {
+  return a&&b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2}:null;
+}
 export class CatPoseBrainBridge {
   constructor(brain,{gain=1,maxGapSeconds=2}={}) {
     if(!brain||typeof brain.stimulate!=="function") throw new TypeError("A brain with stimulate(kind,intensity) is required");
@@ -10,13 +17,31 @@ export class CatPoseBrainBridge {
     this.samples=0;
     this.rejectedOutOfOrder=0;
   }
+  // Accepts the normalized record emitted by tools/convert_crcd_pose.py.
+  ingestPoseRecord(record) {
+    const features=record?.features??{};
+    const shoulder=validCenter(features.shoulder_center);
+    const hip=validCenter(features.hip_center);
+    const center=midpoint(shoulder,hip)??shoulder??hip;
+    if(!center) return {available:false,reason:"missing-body-landmarks",
+      subjectId:String(record?.subject_id??"unknown")};
+    const confidence=Number(features.mean_visible_confidence);
+    if(!Number.isFinite(confidence)||confidence<0||confidence>1)
+      return {available:false,reason:"invalid-pose-confidence",
+        subjectId:String(record?.subject_id??"unknown")};
+    return this.ingest({subject_id:record.subject_id,timestamp_seconds:record.timestamp_seconds,
+      center,confidence,record_id:record.record_id});
+  }
   ingest(record) {
     const subject=String(record?.subject_id??"unknown");
     const time=Number(record?.timestamp_seconds);
-    const center=record?.center;
-    if(!Number.isFinite(time)||!center||!Number.isFinite(Number(center.x))||!Number.isFinite(Number(center.y)))
+    const center=validCenter(record?.center);
+    const confidence=record?.confidence===undefined?1:Number(record.confidence);
+    if(!Number.isFinite(time)||!center)
       return {available:false,reason:"missing-timestamp-or-center",subjectId:subject};
-    const x=Number(center.x),y=Number(center.y);
+    if(!Number.isFinite(confidence)||confidence<0||confidence>1)
+      return {available:false,reason:"invalid-confidence",subjectId:subject};
+    const {x,y}=center;
     const previous=this.previousBySubject.get(subject);
     // Do not let duplicate or older frames rewind a subject's temporal baseline.
     if(previous&&time<=previous.time) {
@@ -34,11 +59,11 @@ export class CatPoseBrainBridge {
     }
     // A long gap starts a fresh baseline but is not interpreted as motion.
     this.previousBySubject.set(subject,{time,x,y});
-    const intensity=Math.max(0,Math.min(1,(validMotion?speed:0)*this.gain));
+    const intensity=Math.max(0,Math.min(1,(validMotion?speed:0)*this.gain*confidence));
     this.brain.stimulate("visual",intensity);
     this.samples++;
     return {available:true,subjectId:subject,validMotion,speed:validMotion?speed:null,
-      visualIntensity:intensity,samples:this.samples};
+      confidence,visualIntensity:intensity,samples:this.samples,recordId:record?.record_id??null};
   }
   reset(subjectId) {
     if(subjectId===undefined) {
