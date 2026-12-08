@@ -88,3 +88,26 @@ test("audit detects a changed supplementary PDF URL or reported size", () => {
   const audit = auditCatConnectomeSourceEvidence(altered);
   assert.ok(audit.errors.some(item => item.code === "supplementary_asset_metadata_mismatch"));
 });
+
+
+test("source registry records the documented Europe PMC SOAP route without claiming retrieval", () => {
+  const route = CAT_CONNECTOME_SOURCE_EVIDENCE.supplementaryAsset.accessRoutes[0];
+  const audit = auditCatConnectomeSourceEvidence();
+  assert.equal(audit.valid, true, JSON.stringify(audit.errors));
+  assert.equal(route.provider, "Europe PMC");
+  assert.equal(route.method, "getSupplementaryFiles");
+  assert.equal(route.transport, "SOAP");
+  assert.equal(route.requestId, "PMC7026623");
+  assert.equal(route.response, "ZIP attachment");
+  assert.equal(route.documentationStatus, "officially_documented");
+  assert.equal(route.liveRetrievalTested, false);
+  assert.equal(audit.summary.supplementaryPdfInspected, false);
+});
+
+test("audit rejects a false claim that the supplementary API route was live-tested", () => {
+  const altered = structuredClone(CAT_CONNECTOME_SOURCE_EVIDENCE);
+  altered.supplementaryAsset.accessRoutes[0].liveRetrievalTested = true;
+  const audit = auditCatConnectomeSourceEvidence(altered);
+  assert.equal(audit.valid, false);
+  assert.ok(audit.errors.some(item => item.code === "supplementary_access_route_mismatch"));
+});
