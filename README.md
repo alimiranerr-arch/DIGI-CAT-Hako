@@ -914,3 +914,15 @@ Test: `brain/original/cat-connectome-catlas-crosswalk.test.js`.
 Johnson ve arkadaşlarının makalesinin PMC sayfasındaki Supplementary Material bölümünden ek bir PDF bağlantısı doğrulandı: [Table_1.pdf](https://pmc.ncbi.nlm.nih.gov/articles/instance/7026623/bin/Table_1.pdf) (sayfada bildirilen boyut: 178.5 KB). Makale, Supplementary Table S1'in bölge kimliği/etiketi, lobar parcellation, betweenness centrality, degree, clustering coefficient ve strength alanlarını içerdiğini açıklıyor.
 
 **Sınır:** PDF bağlantısı kayda alındı; bu çalışma turunda dosyanın kendisi indirilemedi ve içeriği incelenemedi. Bu nedenle henüz hiçbir satır projeye aktarılmadı. S1 düğüm ölçümleri, 151×151 çiftli bağlantı ağırlıkları matrisi değildir. Gerçek matrisin sayısal dosyası da hâlâ projeye aktarılmış değildir. Kaynak denetimi bu iki iddiayı ayrı tutar.
+
+
+## Etap 64 — Europe PMC ek dosya erişim yolu
+
+PMC'nin doğrudan PDF bağlantısı bu çalışma oturumunda CAPTCHA kontrolüne takıldı. Alternatif olarak Europe PMC'nin resmî SOAP servis belgesinde `getSupplementaryFiles` yöntemi doğrulandı: PMCID kabul ediyor ve ek dosyaları ZIP eki olarak döndürüyor. Bu yöntem, Johnson et al. (2020) için `PMC7026623` kimliğiyle denenecek.
+
+- Resmî servis belgesi: [Europe PMC SOAP Web Service Reference Guide](https://dev.europepmc.org/docs/EBI_Europe_PMC_Web_Service_Reference.pdf), özellikle “getSupplementaryFiles” bölümü.
+- Bu oturumda SOAP isteği henüz başarıyla çalıştırılmadı; arşiv indirilmedi ve PDF incelenmedi.
+- Kaynak kaydında yöntem `officially_documented`, canlı erişim durumu `false` olarak tutulur.
+- PDF/S1 verisi içeriği doğrulanmadan projeye aktarılmaz. S1 düğüm ölçümleri ile 151×151 kenar matrisi birbirine karıştırılmaz.
+
+Kaynak erişim denemesi ve veri içe aktarma durumu ayrı tutulur; API'nin belgelenmiş olması, dosyanın başarıyla indirildiği anlamına gelmez.
