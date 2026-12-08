@@ -117,3 +117,14 @@ Johnson et al. (2020), 2 milyon streamline ve SIFT2 ağırlıklarıyla 151 CATLA
 Denetim yazılım/veri biçimi tutarlılığını ölçer; biyolojik doğruluk, sinaps topolojisi veya yönlü sinyal akışı doğrulamaz. Testlerdeki küçük matrisler yalnızca sentetik yazılım fikstürleridir.
 
 Kaynaklar: [Johnson et al. (2020)](https://doi.org/10.3389/fnana.2020.00001); [Cornell CC0 dataset](https://doi.org/10.7298/X48W3BHQ.2).
+
+
+## Etap 61 — connectome kaynağı ve matris erişim durumu
+
+`brain/original/cat-connectome-source-evidence.js`, Johnson et al. (2020) tarafından bildirilen yapısal connectome'un yöntem bilgisini ve yayımlanmış veri dosyalarının erişilebilirlik durumunu kaydeder. Makale sekiz yetişkin kedinin in-vivo DTI verisinden 2 milyon streamline ve SIFT2 ağırlıklarıyla 151 CATLAS düğümlü ağırlıklı/yönsüz matris oluşturulduğunu açıklar. Bağlantı güçleri seed ve target bölgelerinin voxel toplamlarıyla normalize edilmiştir.
+
+Makalenin Figure 5'i matrisi görsel olarak gösterir. Supplementary Table S1 ise bölge başına etiket/lobar parselasyon ve merkezilik, derece, kümelenme katsayısı, strength gibi düğüm metriklerini içerir; çiftli kenar ağırlıklarının tam matrisi değildir. Cornell kaydının görünür CC0 dosya listesinde README, population maps, WM tract masks ve WM tract tractography arşivleri yer alır; ayrı sayısal 151×151 matris dosyası doğrulanmamıştır.
+
+Bu nedenle Etap 61 yalnızca kaynak kanıtı ve erişilebilirlik denetimi ekler. Matris görselinden ağırlıklar okunmaz, eksik kenarlar tahmin edilmez ve gerçek sayısal matris içe aktarılmış gibi sunulmaz. Denetim sonucu `biologicalValidation: not_performed` olarak kalır.
+
+Kaynak: Johnson et al. (2020), [makale](https://doi.org/10.3389/fnana.2020.00001); [Cornell CC0 veri kaydı](https://doi.org/10.7298/X48W3BHQ.2).
