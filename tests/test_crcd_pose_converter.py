@@ -17,6 +17,12 @@ class PoseConverterTests(unittest.TestCase):
         r=module.normalize_pose(s)
         self.assertIsNone(r["keypoints"]["nose"]); self.assertIsNone(r["keypoints"]["tip_of_tail"])
         self.assertEqual(r["features"]["visible_keypoint_count"],16)
+    def test_missing_source_or_subject_identity_rejected(self):
+        for field in ("record_id","subject_id"):
+            s=self.sample(); s.pop(field)
+            with self.assertRaises(ValueError): module.normalize_pose(s)
+        s=self.sample(); s["record_id"]="  "
+        with self.assertRaises(ValueError): module.normalize_pose(s)
     def test_invalid_dimensions_rejected(self):
         s=self.sample(); s["image_width"]=0
         with self.assertRaises(ValueError): module.normalize_pose(s)
