@@ -101,7 +101,7 @@ test("official CATLAS NIfTI file downloads and renders its real anatomical label
   await expect(page.locator("#catAtlasRegion option")).toHaveCount(156);
   const coverageReport = await page.locator("#catAtlasDetails").textContent();
   console.log("REAL_CATLAS_SURFACE_COVERAGE " + coverageReport);
-  expect(coverageReport).toMatch(/yüzey etiketi kapsamı:\\s*\\d+\\/155/);
+  expect(coverageReport).toMatch(new RegExp("yüzey etiketi kapsamı:\\s*\\d+/155"));
   expect(coverageReport).toContain("yüzeyde örneklenmeyen etiket:");
   await page.locator("#catAtlasRegion").selectOption("1");
   await expect(page.locator("#catAtlasRegionMetrics")).toContainText("Johnson S1 bölgesi: HippB (#1)");
