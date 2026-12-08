@@ -149,8 +149,18 @@ export class CatBiophysicalNeuronNetwork {
   }
   snapshot() {
     const counts={};for(const cell of this.neurons)counts[cell.type]=(counts[cell.type]||0)+1;
+    // A newly constructed network (or a zero-delta first frame) has no completed
+    // simulation step yet. Still expose a complete, zero-valued group schema.
+    const groups=this.last.groups||Object.fromEntries(Object.entries(this.byGroup).map(([group,cells])=>[group,{
+      cells:cells.length,
+      meanVoltage:Number((cells.reduce((sum,cell)=>sum+cell.soma,0)/Math.max(1,cells.length)).toFixed(3)),
+      meanAdaptation:Number((cells.reduce((sum,cell)=>sum+cell.adaptation,0)/Math.max(1,cells.length)).toFixed(3)),
+      spikeCount:0,
+      meanRate:Number((cells.reduce((sum,cell)=>sum+cell.rate,0)/Math.max(1,cells.length)).toFixed(3)),
+      drive:0
+    }]));
     return {time:this.time,totalNeurons:this.neurons.length,totalSynapses:this.synapses.length,totalSpikes:this.totalSpikes,
-      groups:this.last.groups||{},model:this.last.model||"HH-inspired gated conductance model",cellTypes:counts,
+      groups,model:this.last.model||"HH-inspired gated conductance model",cellTypes:counts,
       pathways:CAT_NEURAL_PATHWAYS.map(p=>({id:p.id,from:p.from,to:p.to,region:p.region,sensory:p.sensory||null,events:this.pathwayActivity[p.id].events,meanWeight:this.pathwayActivity[p.id].weight})),
       channelGates:{sodiumActivation:"m",sodiumInactivation:"h",potassiumActivation:"n"},
       synapticTransmission:{queuedEvents:this.eventQueue.length,glutamate:this.synapses.filter(s=>s.transmitter==="glutamate").length,
