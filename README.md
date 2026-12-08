@@ -734,3 +734,16 @@ Etap 46'daki tekillik denetimi, aynı görüntü karesinde birden fazla kedinin 
 - Tekil `ingest()` ve `ingestPoseRecord()` çağrılarının mevcut davranışı korunur.
 
 Bu koruma yalnızca parti içindeki tekrarları önler; farklı partiler arasında kalıcı tekrar takibi veya gerçek hayvan kimliği doğrulaması sağlamaz.
+
+
+## Etap 50 — farklı veri paketleri arasında kaynak kare tekrarını engelleme
+
+CatPoseBrainBridge, başarılı biçimde işlediği recordId + subjectId çiftlerini aynı köprü örneğinin yaşam süresi boyunca izler.
+
+- Aynı kaynak kare ve aynı takip edilen özne sonraki bir ingestPoseRecords() çağrısında tekrar gelirse reddedilir; ikinci beyin uyarımı yapılmaz.
+- Aynı kare kimliği farklı özneler için ayrı ayrı kabul edilir.
+- reset(subjectId) yalnızca seçilen öznenin zaman ve kaynak-kare geçmişini temizler.
+- reset() tüm öznelerin geçmişini temizler.
+- Yalnızca başarıyla işlenmiş kayıtlar tekrar kayıt defterine eklenir.
+
+Kayıt defteri kalıcı disk/veritabanı saklaması değildir; sayfa/köprü örneği yeniden oluşturulursa geçmiş sıfırlanır. Bu özellik, kayıt kimliğinin veri kaynağında tutarlı olduğunu varsayar ve gerçek hayvan kimliği doğrulamaz.
