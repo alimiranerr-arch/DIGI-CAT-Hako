@@ -1,4 +1,5 @@
 import { buildCatlasRegionMetrics, formatCatlasRegionMetrics } from "./cat-atlas-region-metrics.js";
+import { getCatlasLabelRows } from "./brain/original/catlas-label-atlas.js";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
@@ -241,7 +242,7 @@ async function loadAtlas() {
     controls.minDistance=radius*0.35;
     controls.maxDistance=radius*12;
     controls.update();
-    populateRegions(window.DIGICAT?.brain?.snapshot?.().catlasLabels?.rows||[]);
+    populateRegions(getCatlasLabelRows());
     try {
       const [crosswalkResponse, metricsResponse] = await Promise.all([
         fetch(new URL("./datasets/johnson-2020-s1-catlas-crosswalk.csv", import.meta.url)),
