@@ -802,7 +802,7 @@ console.log(comparison);
 ```
 
 - Her anlık görüntü benzersiz bir kayıt kimliği ve sağlayıcı tarafından verilen kanonik ISO 8601 UTC zaman damgası ister; araç kendi zamanını uydurmaz.
-- Dışa aktarma öncesinde şema, sayaçlar, kullanım oranı ve bütünlük işaretleri denetlenir.
+- Dışa aktarma öncesinde şema, sayaçlar, kullanım oranı ve bütünlük işaretleri denetlenir. FNV-1a parmak izi yanlışlıkla değişen içeriği yakalamaya yardımcı olur; kriptografik imza veya kötü niyetli değişikliğe karşı güvenlik garantisi değildir.
 - İki görüntü yalnızca zamanları artan, kimlikleri farklı ve bellek sınırları aynıysa karşılaştırılır.
 - Farklar yalnızca kayıt defteri sayaçlarıdır: takip edilen kayıt, özne, kuyruk girdisi ve FIFO çıkarma sayıları.
 - JSON metni döndürülür; otomatik dosya indirme, kalıcı saklama veya bulut yükleme yapılmaz.
