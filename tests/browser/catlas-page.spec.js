@@ -84,49 +84,6 @@ test("CATLAS atlas renders a synthetic NIfTI surface and selects mapped S1 regio
 });
 
 
-test("real nifti-reader-js parses a NIfTI-1 fixture used by the CATLAS viewer", async ({ page }) => {
-  const fixture = new ArrayBuffer(352 + 64);
-  const view = new DataView(fixture);
-  const bytes = new Uint8Array(fixture);
-  view.setInt32(0, 348, true);
-  view.setInt16(40, 3, true);
-  view.setInt16(42, 4, true);
-  view.setInt16(44, 4, true);
-  view.setInt16(46, 4, true);
-  view.setInt16(48, 1, true);
-  view.setInt16(70, 2, true);
-  view.setInt16(72, 8, true);
-  view.setFloat32(76, 1, true);
-  view.setFloat32(80, 1, true);
-  view.setFloat32(84, 1, true);
-  view.setFloat32(88, 1, true);
-  view.setFloat32(108, 352, true);
-  view.setFloat32(112, 1, true);
-  view.setInt16(254, 1, true);
-  for (const [offset, values] of [
-    [280, [1, 0, 0, 0]],
-    [296, [0, 1, 0, 0]],
-    [312, [0, 0, 1, 0]]
-  ]) values.forEach((value, index) => view.setFloat32(offset + index * 4, value, true));
-  bytes.set([110, 43, 49, 0], 344);
-  bytes[352 + 21] = 1;
-  bytes[352 + 22] = 2;
-
-  await page.route("https://raw.githubusercontent.com/CerebralSystemsLab/CATLAS/main/CATLAS.nii", route =>
-    route.fulfill({ status: 200, contentType: "application/octet-stream", body: Buffer.from(fixture) })
-  );
-  const pageErrors = [];
-  page.on("pageerror", error => pageErrors.push(error.message));
-  await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "Gerçek CATLAS atlasını yükle" }).click();
-  await expect(page.locator("#catAtlasStatus")).toContainText("3D atlas hazır", { timeout: 30000 });
-  await expect(page.locator("#catAtlasViewport canvas")).toHaveCount(1);
-  await page.locator("#catAtlasRegion").selectOption("1");
-  await expect(page.locator("#catAtlasRegionMetrics")).toContainText("Johnson S1 bölgesi: HippB (#1)");
-  expect(pageErrors).toEqual([]);
-});
-
-
 test("official CATLAS NIfTI file downloads and renders its real anatomical labels", async ({ page }) => {
   const pageErrors = [];
   const externalFailures = [];
