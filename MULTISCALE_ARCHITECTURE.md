@@ -74,3 +74,7 @@ DTI/tractography makroskopik beyaz cevher yollarını destekleyebilir; tekil sin
 ## Başarı ölçütü
 
 Mimarinin başarısı en büyük nöron sayısı değil; kaynakla izlenebilir biyolojik kapsam, doğru ölçek eşlemesi, hesaplanabilirlik, belirsizliğin dürüst raporlanması ve bağımsız veriye karşı sınanabilir tahminler üretmesidir.
+
+## Hücre sınıfı × bölge kanıt eşlemesi
+
+`brain/original/cat-cell-region-evidence.js`, yayımlanmış kedi korteks elektrofizyolojisi referansında açıkça bildirilen ateşleme örüntülerini yalnızca raporlandıkları kortikal alanlara eşler. Bu eşleme hücre sayısı veya yaygınlık tahmini değildir. Ateşleme örüntüsü; hücre morfolojisi ve nörotransmitter kimliğiyle aynı şey değildir. Mevcut genel simülatör rolleri (pyramidal, interneuron, relay, motor) bölgeye özgü deneysel kalibrasyon bulunmadığı için biyolojik ateşleme sınıflarına atanmaz.
