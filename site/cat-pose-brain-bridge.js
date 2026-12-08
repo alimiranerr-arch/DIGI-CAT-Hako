@@ -4,7 +4,11 @@ function validCenter(point) {
   return point && Number.isFinite(Number(point.x)) && Number.isFinite(Number(point.y))
     ? {x:Number(point.x),y:Number(point.y)} : null;
 }
-function normalizedCenter(point) {\n  const center=validCenter(point);\n  return center&&center.x>=0&&center.x<=1&&center.y>=0&&center.y<=1?center:null;\n}\nfunction midpoint(a,b) {
+function normalizedCenter(point) {
+  const center=validCenter(point);
+  return center&&center.x>=0&&center.x<=1&&center.y>=0&&center.y<=1?center:null;
+}
+function midpoint(a,b) {
   return a&&b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2}:null;
 }
 export class CatPoseBrainBridge {
@@ -17,19 +21,27 @@ export class CatPoseBrainBridge {
     this.samples=0;
     this.rejectedOutOfOrder=0;
   }
-  // Accepts the normalized record emitted by tools/convert_crcd_pose.py.
+  // Accepts one normalized record emitted by tools/convert_crcd_pose.py.
   ingestPoseRecord(record) {
+    const subject=String(record?.subject_id??"unknown");
+    if(record?.coordinate_system!=="image-normalized-0-to-1")
+      return {available:false,reason:"unsupported-coordinate-system",subjectId:subject};
     const features=record?.features??{};
-    const shoulder=validCenter(features.shoulder_center);
-    const hip=validCenter(features.hip_center);
+    const rawShoulder=features.shoulder_center;
+    const rawHip=features.hip_center;
+    const shoulder=normalizedCenter(rawShoulder);
+    const hip=normalizedCenter(rawHip);
+    const invalidLandmark=(rawShoulder!==null&&rawShoulder!==undefined&&!shoulder)
+      ||(rawHip!==null&&rawHip!==undefined&&!hip);
+    if(invalidLandmark)
+      return {available:false,reason:"invalid-normalized-coordinate",subjectId:subject};
     const center=midpoint(shoulder,hip)??shoulder??hip;
-    if(!center) return {available:false,reason:"missing-body-landmarks",
-      subjectId:String(record?.subject_id??"unknown")};
+    if(!center)
+      return {available:false,reason:"missing-body-landmarks",subjectId:subject};
     const confidence=Number(features.mean_visible_confidence);
     if(!Number.isFinite(confidence)||confidence<0||confidence>1)
-      return {available:false,reason:"invalid-pose-confidence",
-        subjectId:String(record?.subject_id??"unknown")};
-    return this.ingest({subject_id:record.subject_id,timestamp_seconds:record.timestamp_seconds,
+      return {available:false,reason:"invalid-pose-confidence",subjectId:subject};
+    return this.ingest({subject_id:subject,timestamp_seconds:record.timestamp_seconds,
       center,confidence,record_id:record.record_id});
   }
   ingest(record) {
@@ -43,7 +55,6 @@ export class CatPoseBrainBridge {
       return {available:false,reason:"invalid-confidence",subjectId:subject};
     const {x,y}=center;
     const previous=this.previousBySubject.get(subject);
-    // Do not let duplicate or older frames rewind a subject's temporal baseline.
     if(previous&&time<=previous.time) {
       this.rejectedOutOfOrder++;
       return {available:false,reason:"non-increasing-timestamp",subjectId:subject,
