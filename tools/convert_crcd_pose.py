@@ -37,6 +37,10 @@ def normalize_pose(record):
     height=float(record.get("image_height",record.get("height",0)))
     if not math.isfinite(width) or not math.isfinite(height) or width<=0 or height<=0:
         raise ValueError("Each pose record needs positive image_width and image_height")
+    record_id=str(record.get("record_id",record.get("image_id",""))).strip()
+    subject_id=str(record.get("subject_id",record.get("cat_id",""))).strip()
+    if not record_id or not subject_id:
+        raise ValueError("Each pose record needs a non-empty record_id/image_id and subject_id/cat_id")
     raw=record.get("keypoints",{})
     if isinstance(raw,list):
         names=record.get("keypoint_names",list(KEYPOINTS))
@@ -73,7 +77,7 @@ def normalize_pose(record):
       "mean_visible_segment_length_normalized":round(sum(lengths)/len(lengths),6) if lengths else None,
       "left_right_asymmetry":round(sum(asym)/len(asym),6) if asym else None
     }
-    return {"record_id":str(record.get("record_id",record.get("image_id","unknown"))),"subject_id":str(record.get("subject_id",record.get("cat_id","unknown"))),"frame_index":record.get("frame_index"),"timestamp_seconds":record.get("timestamp_seconds",record.get("timestamp")),"image_width":int(width),"image_height":int(height),"coordinate_system":"image-normalized-0-to-1","keypoint_names":list(KEYPOINTS),"keypoints":points,"features":features,"provenance":record.get("provenance",{}),"limitations":["2D image coordinates only; not 3D joint positions.","Occluded or unannotated points remain null; they are not guessed.","Pose geometry does not measure emotion, intention, or neural activity.","A single frame does not establish motion; temporal features require ordered frames for the same tracked subject."]}
+    return {"record_id":record_id,"subject_id":subject_id,"frame_index":record.get("frame_index"),"timestamp_seconds":record.get("timestamp_seconds",record.get("timestamp")),"image_width":int(width),"image_height":int(height),"coordinate_system":"image-normalized-0-to-1","keypoint_names":list(KEYPOINTS),"keypoints":points,"features":features,"provenance":record.get("provenance",{}),"limitations":["2D image coordinates only; not 3D joint positions.","Occluded or unannotated points remain null; they are not guessed.","Pose geometry does not measure emotion, intention, or neural activity.","A single frame does not establish motion; temporal features require ordered frames for the same tracked subject."]}
 
 def load_records(path):
     if path.suffix.lower()==".json":
@@ -84,7 +88,7 @@ def load_records(path):
         with path.open(newline="",encoding="utf-8-sig") as f: rows=list(csv.DictReader(f))
         records=[]
         for row in rows:
-            r={"record_id":row.get("record_id",row.get("image_id","unknown")),"subject_id":row.get("subject_id",row.get("cat_id","unknown")),"image_width":row.get("image_width",row.get("width")),"image_height":row.get("image_height",row.get("height")),"keypoints":{},"provenance":{"source_file":path.name}}
+            r={"record_id":row.get("record_id",row.get("image_id")),"subject_id":row.get("subject_id",row.get("cat_id")),"image_width":row.get("image_width",row.get("width")),"image_height":row.get("image_height",row.get("height")),"keypoints":{},"provenance":{"source_file":path.name}}
             for name in KEYPOINTS:
                 x,y=row.get(name+"_x"),row.get(name+"_y")
                 if x not in (None,"") and y not in (None,""): r["keypoints"][name]=[x,y,row.get(name+"_confidence") or 1]
