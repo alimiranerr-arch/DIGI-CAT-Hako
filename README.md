@@ -713,3 +713,12 @@ Etap 45'teki `auditPoseBatchReport()`, kabul edilmiş poz kayıtlarının `recor
 - Kaynak kare kimliği ve takip edilen özne kimliği eksikse dönüştürme açık hata verir.
 - Kabul edilmiş poz sonucu kaynak kayıt kimliği taşımıyorsa parti denetimi başarısız olur.
 - Bu, izlenebilirlik ve veri ilişkilendirme kontrolüdür; özne kimliğinin gerçek dünyadaki hayvanı doğruladığı veya poz etiketinin doğru olduğu anlamına gelmez.
+
+
+## Etap 48 — kare kimliği ve kedi kimliğini birlikte değerlendirme
+
+Etap 46'daki tekillik denetimi, aynı görüntü karesinde birden fazla kedinin bulunabileceği gerçeğini dikkate alacak şekilde düzeltildi. Artık kabul edilmiş kayıtlar yalnızca `recordId` ve `subjectId` ikilisi birlikte aynıysa yinelenmiş sayılır.
+
+- Aynı kaynak kare kimliğinin iki farklı takip edilen özne için kullanılması geçerlidir.
+- Aynı kaynak kare ve aynı özne ikilisinin bir partide iki kez kabul edilmesi hata üretir.
+- Bu kontrol veri ilişkilendirme tutarlılığıdır; özne takibinin gerçek hayattaki kedi kimliğini doğru belirlediğini kanıtlamaz.
