@@ -76,7 +76,7 @@ test("pose bridge falls back to one visible body landmark and rejects missing or
   features:{shoulder_center:null,hip_center:null,mean_visible_confidence:.8}});
  assert.equal(missing.available,false);
  assert.equal(missing.reason,"missing-body-landmarks");
- const invalid=bridge.ingestPoseRecord({subject_id:"cat-a",timestamp_seconds:1,
+ const invalid=bridge.ingestPoseRecord({subject_id:"cat-a",coordinate_system:"image-normalized-0-to-1",timestamp_seconds:1,
   features:{shoulder_center:{x:.5,y:.5},mean_visible_confidence:1.2}});
  assert.equal(invalid.available,false);
  assert.equal(invalid.reason,"invalid-pose-confidence");
