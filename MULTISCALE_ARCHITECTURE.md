@@ -128,3 +128,11 @@ Makalenin Figure 5'i matrisi görsel olarak gösterir. Supplementary Table S1 is
 Bu nedenle Etap 61 yalnızca kaynak kanıtı ve erişilebilirlik denetimi ekler. Matris görselinden ağırlıklar okunmaz, eksik kenarlar tahmin edilmez ve gerçek sayısal matris içe aktarılmış gibi sunulmaz. Denetim sonucu `biologicalValidation: not_performed` olarak kalır.
 
 Kaynak: Johnson et al. (2020), [makale](https://doi.org/10.3389/fnana.2020.00001); [Cornell CC0 veri kaydı](https://doi.org/10.7298/X48W3BHQ.2).
+
+## Etap 62 — connectome düğüm ölçümleri için içe aktarma kapısı
+
+Johnson et al. (2020) Supplementary Table S1, bölge kimliği/etiketi ve lobar parselasyonla birlikte betweenness centrality, degree, clustering coefficient ve strength gibi düğüm düzeyi ölçümler bildirir. Bu ölçümler bir düğümün ağ içindeki özet konumunu anlatır; tüm düğüm çiftleri arasındaki 151×151 kenar ağırlıklarını vermez.
+
+`tools/audit_connectome_node_metrics.py` JSON/CSV girişleri için ayrı bir denetim kapısı sağlar. Kimlik tekrarı, eksik bölge bilgisi, sayısal geçerlilik, negatif ölçümler, degree tam sayı koşulu ve clustering coefficient aralığını denetler. Beklenen satır sayısı varsayılan olarak zorunlu değildir; gerçek tablo kapsamı doğrulanmadan 151 satır kabulü yapılmaz.
+
+Bu araç yalnızca tablo biçimi ve kaynak izini denetler. Gerçek S1 dosyası henüz alınmadı; test fikstürleri sentetiktir. Kenar matrisi oluşturmaz ve biyolojik doğrulama yapmaz.
