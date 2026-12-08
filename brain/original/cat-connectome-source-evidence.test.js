@@ -64,3 +64,27 @@ test("source evidence remains unchanged after audit", () => {
   auditCatConnectomeSourceEvidence(CAT_CONNECTOME_SOURCE_EVIDENCE);
   assert.deepEqual(CAT_CONNECTOME_SOURCE_EVIDENCE, before);
 });
+
+
+test("source registry records the linked supplementary PDF without claiming retrieval", () => {
+  const audit = auditCatConnectomeSourceEvidence();
+  assert.equal(audit.valid, true, JSON.stringify(audit.errors));
+  assert.equal(audit.summary.supplementaryPdfLinked, true);
+  assert.equal(audit.summary.supplementaryPdfInspected, false);
+});
+
+test("audit rejects an unsupported claim that the supplementary PDF was inspected", () => {
+  const altered = structuredClone(CAT_CONNECTOME_SOURCE_EVIDENCE);
+  altered.supplementaryAsset.contentRetrievedAndInspected = true;
+  const audit = auditCatConnectomeSourceEvidence(altered);
+  assert.equal(audit.valid, false);
+  assert.ok(audit.errors.some(item => item.code === "unsupported_supplement_content_inspection_claim"));
+});
+
+test("audit detects a changed supplementary PDF URL or reported size", () => {
+  const altered = structuredClone(CAT_CONNECTOME_SOURCE_EVIDENCE);
+  altered.supplementaryAsset.url = "https://example.invalid/fake.pdf";
+  altered.supplementaryAsset.reportedSizeBytes = 1;
+  const audit = auditCatConnectomeSourceEvidence(altered);
+  assert.ok(audit.errors.some(item => item.code === "supplementary_asset_metadata_mismatch"));
+});
