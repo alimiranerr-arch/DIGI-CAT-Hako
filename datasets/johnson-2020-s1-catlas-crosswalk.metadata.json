@@ -1,0 +1,38 @@
+{
+  "schema": "digicat-johnson-s1-catlas-crosswalk-1.0",
+  "sourceDataset": "datasets/johnson-2020-supplementary-table-s1.csv",
+  "atlasSource": "brain/original/catlas-label-atlas.js",
+  "sourceRows": 151,
+  "atlasLabelRows": 155,
+  "exactMatchedRows": 151,
+  "unmatchedSourceRows": 0,
+  "atlasLabelsNotInS1": [
+    {
+      "voxelValue": 132,
+      "label": "ALd",
+      "hemisphere": "L"
+    },
+    {
+      "voxelValue": 133,
+      "label": "ALd",
+      "hemisphere": "R"
+    },
+    {
+      "voxelValue": 134,
+      "label": "ALv",
+      "hemisphere": "L"
+    },
+    {
+      "voxelValue": 135,
+      "label": "ALv",
+      "hemisphere": "R"
+    }
+  ],
+  "matchingRule": "Exact concatenation of CATLAS label + hemisphere against the S1 region label; no fuzzy matching or biological inference.",
+  "interpretationLimits": [
+    "This is an identifier crosswalk only; it does not validate anatomical boundaries or connectivity.",
+    "S1 lobe-parcellation labels are preserved separately from CATLAS atlas group labels; they are not treated as equivalent classifications.",
+    "Four CATLAS labels are not represented in the S1 node-metrics table and remain unmapped."
+  ],
+  "biologicalValidation": "not_performed"
+}
