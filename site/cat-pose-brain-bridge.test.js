@@ -55,7 +55,7 @@ test("long gaps reset the motion baseline without creating a speed spike",()=>{
 
 test("normalized pose records feed visual input using body-center landmarks",()=>{
  const inputs=[];const bridge=new CatPoseBrainBridge({stimulate:(kind,value)=>inputs.push({kind,value})},{gain:2});
- const make=(time,shoulder,hip,confidence=.8)=>({subject_id:"cat-1",record_id:"frame-"+time,
+ const make=(time,shoulder,hip,confidence=.8)=>({subject_id:"cat-1",record_id:"frame-"+time,coordinate_system:"image-normalized-0-to-1",
   timestamp_seconds:time,features:{shoulder_center:shoulder,hip_center:hip,mean_visible_confidence:confidence}});
  const first=bridge.ingestPoseRecord(make(0,{x:.2,y:.2},{x:.2,y:.6}));
  const second=bridge.ingestPoseRecord(make(1,{x:.3,y:.2},{x:.3,y:.6}));
@@ -69,10 +69,10 @@ test("normalized pose records feed visual input using body-center landmarks",()=
 
 test("pose bridge falls back to one visible body landmark and rejects missing or invalid confidence",()=>{
  const bridge=new CatPoseBrainBridge({stimulate:()=>{}});
- const fallback=bridge.ingestPoseRecord({subject_id:"cat-a",timestamp_seconds:0,
+ const fallback=bridge.ingestPoseRecord({subject_id:"cat-a",coordinate_system:"image-normalized-0-to-1",timestamp_seconds:0,
   features:{shoulder_center:{x:.4,y:.5},hip_center:null,mean_visible_confidence:.5}});
  assert.equal(fallback.available,true);
- const missing=bridge.ingestPoseRecord({subject_id:"cat-a",timestamp_seconds:1,
+ const missing=bridge.ingestPoseRecord({subject_id:"cat-a",coordinate_system:"image-normalized-0-to-1",timestamp_seconds:1,
   features:{shoulder_center:null,hip_center:null,mean_visible_confidence:.8}});
  assert.equal(missing.available,false);
  assert.equal(missing.reason,"missing-body-landmarks");
