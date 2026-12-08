@@ -747,3 +747,17 @@ CatPoseBrainBridge, başarılı biçimde işlediği recordId + subjectId çiftle
 - Yalnızca başarıyla işlenmiş kayıtlar tekrar kayıt defterine eklenir.
 
 Kayıt defteri kalıcı disk/veritabanı saklaması değildir; sayfa/köprü örneği yeniden oluşturulursa geçmiş sıfırlanır. Bu özellik, kayıt kimliğinin veri kaynağında tutarlı olduğunu varsayar ve gerçek hayvan kimliği doğrulamaz.
+
+
+
+## Etap 51 — kaynak kayıt geçmişi için bellek sınırı
+
+`CatPoseBrainBridge` artık yinelenen kaynak kayıt kimliklerini sınırsız saklamaz. `maxTrackedSourceRecords` seçeneği varsayılan olarak 10.000, izin verilen aralıkta 1–100.000 kayıt olacak şekilde sınırlandırılmıştır.
+
+- Sınır tüm takip edilen özneler arasında ortaktır; en eski başarılı kayıt kimliği önce çıkarılır (FIFO).
+- Sınırdan çıkarılmış eski bir kare/özne çifti daha sonra yeniden gelirse tekrar kabul edilebilir. Bu, bellek sınırının açık takasıdır; kalıcı veya sınırsız tekrar engelleme değildir.
+- `reset(subjectId)` yalnızca ilgili öznenin kayıtlarını temizler; `reset()` tüm geçmişi ve sayaçları temizler.
+- Sıfırlama sonrasında kuyrukta kalan eski işaretçiler temizlenir; aynı kimlik yeniden eklendiğinde eski kuyruk girdisi yeni kaydı silemez.
+- Sınır geçersizse köprü kurulurken açık `RangeError` üretilir.
+
+Bu özellik yalnızca uygulamanın bellek kullanımını sınırlar. Veri kaynağı kimliklerinin kalitesini, gerçek hayvan kimliğini veya davranış etiketlerinin biyolojik doğruluğunu doğrulamaz.
