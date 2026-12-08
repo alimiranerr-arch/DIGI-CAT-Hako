@@ -1,0 +1,80 @@
+name: Retrieve feline connectome supplementary file
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/fetch-connectome-supplement.yml"
+      - "tools/fetch_europepmc_supplement.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  retrieve-and-inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PDF text reader
+        run: python -m pip install --disable-pip-version-check pypdf
+
+      - name: Retrieve Europe PMC supplementary archive
+        id: retrieve
+        continue-on-error: true
+        run: python tools/fetch_europepmc_supplement.py
+
+      - name: Extract PDF text when retrieval succeeded
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          status_path = Path("connectome-supplement-output/retrieval-status.json")
+          if not status_path.exists():
+              raise SystemExit("No retrieval status was produced.")
+          status = json.loads(status_path.read_text(encoding="utf-8"))
+          pdf_path = Path("connectome-supplement-output/Table_1.pdf")
+          if not pdf_path.exists():
+              print("No PDF was retrieved; diagnostic status will be uploaded.")
+              raise SystemExit(0)
+          from pypdf import PdfReader
+          reader = PdfReader(str(pdf_path))
+          pages = [page.extract_text() or "" for page in reader.pages]
+          extracted = "\n\n".join(pages).strip()
+          Path("connectome-supplement-output/Table_1.txt").write_text(
+              extracted + ("\n" if extracted else ""), encoding="utf-8"
+          )
+          status["pdfPages"] = len(reader.pages)
+          status["extractedTextCharacters"] = len(extracted)
+          status["pdfTextExtracted"] = bool(extracted)
+          status["contentInspected"] = False
+          status["note"] = (
+              "Text extraction completed; scientific table values still require manual/source-aware review."
+              if extracted else
+              "PDF retrieved but no selectable text was extracted; visual inspection is still required."
+          )
+          status_path.write_text(json.dumps(status, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print(f"PDF pages: {len(reader.pages)}; extracted text characters: {len(extracted)}")
+          PY
+
+      - name: Upload retrieval evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: feline-connectome-supplement-evidence
+          path: connectome-supplement-output/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Fail if retrieval failed
+        if: steps.retrieve.outcome != 'success'
+        run: exit 1
