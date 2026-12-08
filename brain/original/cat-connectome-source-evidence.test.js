@@ -73,12 +73,12 @@ test("source registry records the linked supplementary PDF without claiming retr
   assert.equal(audit.summary.supplementaryPdfInspected, false);
 });
 
-test("audit rejects an unsupported claim that the supplementary PDF was inspected", () => {
+test("audit rejects losing the successful supplementary PDF inspection status", () => {
   const altered = structuredClone(CAT_CONNECTOME_SOURCE_EVIDENCE);
-  altered.supplementaryAsset.contentRetrievedAndInspected = true;
+  altered.supplementaryAsset.contentRetrievedAndInspected = false;
   const audit = auditCatConnectomeSourceEvidence(altered);
   assert.equal(audit.valid, false);
-  assert.ok(audit.errors.some(item => item.code === "unsupported_supplement_content_inspection_claim"));
+  assert.ok(audit.errors.some(item => item.code === "supplement_content_inspection_missing"));
 });
 
 test("audit detects a changed supplementary PDF URL or reported size", () => {
@@ -90,24 +90,26 @@ test("audit detects a changed supplementary PDF URL or reported size", () => {
 });
 
 
-test("source registry records the documented Europe PMC SOAP route without claiming retrieval", () => {
-  const route = CAT_CONNECTOME_SOURCE_EVIDENCE.supplementaryAsset.accessRoutes[0];
+test("source registry distinguishes documented SOAP from successfully tested REST retrieval", () => {
+  const routes = CAT_CONNECTOME_SOURCE_EVIDENCE.supplementaryAsset.accessRoutes;
   const audit = auditCatConnectomeSourceEvidence();
   assert.equal(audit.valid, true, JSON.stringify(audit.errors));
-  assert.equal(route.provider, "Europe PMC");
-  assert.equal(route.method, "getSupplementaryFiles");
-  assert.equal(route.transport, "SOAP");
-  assert.equal(route.requestId, "PMC7026623");
-  assert.equal(route.response, "ZIP attachment");
-  assert.equal(route.documentationStatus, "officially_documented");
-  assert.equal(route.liveRetrievalTested, false);
-  assert.equal(audit.summary.supplementaryPdfInspected, false);
+  assert.equal(routes[0].transport, "SOAP");
+  assert.equal(routes[0].liveRetrievalTested, false);
+  assert.equal(routes[1].method, "supplementaryFiles");
+  assert.equal(routes[1].transport, "REST GET");
+  assert.equal(routes[1].requestId, "PMC7026623");
+  assert.equal(routes[1].response, "ZIP archive");
+  assert.equal(routes[1].documentationStatus, "official_rest_endpoint");
+  assert.equal(routes[1].liveRetrievalTested, true);
+  assert.equal(audit.summary.supplementaryPdfInspected, true);
 });
 
-test("audit rejects a false claim that the supplementary API route was live-tested", () => {
+test("audit rejects tampered retrieval hashes or false REST success status", () => {
   const altered = structuredClone(CAT_CONNECTOME_SOURCE_EVIDENCE);
-  altered.supplementaryAsset.accessRoutes[0].liveRetrievalTested = true;
+  altered.supplementaryAsset.retrievalEvidence.pdfSha256 = "bad";
+  altered.supplementaryAsset.accessRoutes[1].liveRetrievalTested = false;
   const audit = auditCatConnectomeSourceEvidence(altered);
-  assert.equal(audit.valid, false);
+  assert.ok(audit.errors.some(item => item.code === "supplement_retrieval_evidence_mismatch"));
   assert.ok(audit.errors.some(item => item.code === "supplementary_access_route_mismatch"));
 });
