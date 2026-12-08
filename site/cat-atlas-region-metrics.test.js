@@ -6,12 +6,12 @@ const crosswalk = [
   "source_region_number,source_label,source_lobe_parcellation,catlas_voxel_value",
   "1,HippB,Subcortical,1",
   "2,ICB,Subcortical,2"
-].join("\\n");
+].join("\n");
 const metrics = [
   "region_number,label,lobe_parcellation,betweenness_centrality,degree,participation_coefficient,clustering_coefficient",
   "1,HippB,Subcortical,0,150,0.64,0.88",
   "2,ICB,Subcortical,998,146,0.45,0.24"
-].join("\\n");
+].join("\n");
 
 test("maps source node metrics to CATLAS voxel identifiers", () => {
   const map = buildCatlasRegionMetrics(crosswalk, metrics, 2);
