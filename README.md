@@ -893,3 +893,17 @@ JSON şeması: `digicat-connectome-node-metrics-1.0`; rapor şeması: `digicat-c
 
 Örnek:
 `python tools/audit_connectome_node_metrics.py node-metrics.csv --output node-metrics-audit.json`
+
+## Etap 63 — kaynak bölge numaralarını CATLAS ile eşleştirme kapısı
+
+Makalenin resmi sayfası Supplementary Table S1 bağlantısını doğrular; tabloda kaynak bölge numarası, etiket, lobar parselasyon ve düğüm ölçümleri bulunduğu belirtilir. Ancak S1 dosyasının kendisi henüz projeye indirilip satır satır doğrulanmış değildir. [Makale ve ek materyal bağlantısı](https://www.frontiersin.org/journals/neuroanatomy/articles/10.3389/fnana.2020.00001/full#supplementary-material).
+
+`brain/original/cat-connectome-catlas-crosswalk.js`, daha sonra elde edilecek S1 satırlarının açıkça sağlanan CATLAS voxel etiketiyle eşleşmesini denetler. Kaynak bölge numarası, CATLAS voxel değeri, etiket, yarıküre ve lobar parselasyon ayrı alanlar olarak istenir. Etiket ve yarıküre CATLAS.txt tablosuyla tam eşleşmelidir; otomatik tahmin yapılmaz.
+
+- Tekrarlanan kaynak bölge numaraları ve CATLAS voxel değerleri reddedilir.
+- Bilinmeyen voxel değerleri ve yanlış etiket/yarıküre eşleşmeleri reddedilir.
+- Beklenen satır sayısı varsayılan değildir; doğrulanmış kaynak kapsamı olmadan 151 satır varsayılmaz.
+- Bu etapta gerçek S1 dosyası alınmadı ve gerçek çapraz eşleme oluşturulmadı; test fikstürleri sentetiktir.
+- CATLAS'ın mevcut etiket tablosunda 155 voxel etiketi bulunması, makalede connectome için bildirilen 151 düğümle otomatik olarak bire bir eşitlik anlamına gelmez.
+
+Test: `brain/original/cat-connectome-catlas-crosswalk.test.js`.
