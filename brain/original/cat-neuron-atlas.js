@@ -51,5 +51,6 @@ export const CAT_NEURON_ATLAS = Object.freeze({
 
 export function getVirtualNeuronCount(region) {
   const count = CAT_NEURON_ATLAS.regions[region]?.neurons;
-  // Use ceiling so the aggregate representation never drops a fractional remainder.\n  return Number.isFinite(count) ? Math.ceil(count / CAT_NEURON_ATLAS.scale.neuronsPerVirtualUnit) : null;
+  // Use ceiling so the aggregate representation never drops a fractional remainder.
+  return Number.isFinite(count) ? Math.ceil(count / CAT_NEURON_ATLAS.scale.neuronsPerVirtualUnit) : null;
 }
