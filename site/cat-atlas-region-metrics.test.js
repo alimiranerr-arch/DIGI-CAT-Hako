@@ -28,7 +28,7 @@ test("rejects duplicate voxel identifiers", () => {
 });
 
 test("rejects incomplete 151-row datasets", () => {
-  assert.throws(() => buildCatlasRegionMetrics(crosswalk, metrics, 2), /151/);
+  assert.throws(() => buildCatlasRegionMetrics(crosswalk, metrics), /151/);
 });
 
 test("formats metrics with explicit scientific caveat", () => {
