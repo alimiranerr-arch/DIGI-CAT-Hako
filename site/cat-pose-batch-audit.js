@@ -31,6 +31,8 @@ export function auditPoseBatchReport(report) {
       issues.push("invalid-result-entry");
       break;
     }
+    if(r.available===true && (typeof r.recordId!=="string"||r.recordId.trim().length===0))
+      issues.push("accepted-record-id-missing");
     if(r.available===true && (typeof r.subjectId!=="string"||
       !Number.isFinite(r.visualIntensity)||r.visualIntensity<0||r.visualIntensity>1))
       issues.push("invalid-accepted-result");
