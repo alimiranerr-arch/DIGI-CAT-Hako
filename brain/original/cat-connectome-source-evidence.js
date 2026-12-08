@@ -36,14 +36,21 @@ export const CAT_CONNECTOME_SOURCE_EVIDENCE = Object.freeze({
     contents: Object.freeze([
       "region number",
       "region label",
-      "lobar parcellation",
+      "lobe parcellation",
       "betweenness centrality",
-      "degree of connectivity",
+      "degree",
+      "participation coefficient",
       "clustering coefficient",
-      "strength",
+    ]),
+    captionDescription: "betweenness centrality, degree of connectivity, clustering coefficient and strength",
+    captionHeaderMismatch: "The caption mentions strength, while the visible table header shows participation coefficient and no separate strength column.",
+    rawValueAnomalies: Object.freeze([
+      Object.freeze({ regionNumber: 6, label: "CNB", printedClusteringCoefficient: 1.14 }),
+      Object.freeze({ regionNumber: 109, label: "PFdlR", printedClusteringCoefficient: 1.14 }),
     ]),
     representsPairwiseAdjacencyMatrix: false,
-    note: "Node-level connectivity metrics are not the pairwise 151-by-151 edge-weight matrix.",
+    recordCount: 151,
+    note: "Node-level metrics transcribed from the visible PDF table headers; source label discrepancies are preserved and flagged."
   }),
   supplementaryAsset: Object.freeze({
     id: "johnson-2020-supplementary-data-file",
@@ -51,8 +58,23 @@ export const CAT_CONNECTOME_SOURCE_EVIDENCE = Object.freeze({
     format: "pdf",
     reportedSizeBytes: 178500,
     linkedFromArticleSupplementaryMaterialSection: true,
-    contentRetrievedAndInspected: false,
+    contentRetrievedAndInspected: true,
     expectedContent: "supplementary-table-s1-node-level-connectivity-metrics",
+    retrievalEvidence: Object.freeze({
+      provider: "Europe PMC",
+      method: "supplementaryFiles",
+      transport: "REST GET",
+      requestId: "PMC7026623",
+      httpStatus: 200,
+      archiveBytes: 870191,
+      archiveSha256: "84cf0ca81636e5103ccdccad971926b1c4c963bfbf9f7d0e048e254221428096",
+      pdfBytes: 182829,
+      pdfSha256: "1bd9275e7d628142c9a748447fbdc642ddff4f1bbfa5799149cb42e69eeb4040",
+      pdfPages: 6,
+      extractedTextCharacters: 5958,
+      recordCount: 151,
+      liveRetrievalTested: true,
+    }),
     accessRoutes: Object.freeze([
       Object.freeze({
         provider: "Europe PMC",
@@ -63,6 +85,16 @@ export const CAT_CONNECTOME_SOURCE_EVIDENCE = Object.freeze({
         documentationUrl: "https://dev.europepmc.org/docs/EBI_Europe_PMC_Web_Service_Reference.pdf",
         documentationStatus: "officially_documented",
         liveRetrievalTested: false,
+      }),
+      Object.freeze({
+        provider: "Europe PMC",
+        method: "supplementaryFiles",
+        transport: "REST GET",
+        requestId: "PMC7026623",
+        response: "ZIP archive",
+        documentationUrl: "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7026623/supplementaryFiles",
+        documentationStatus: "official_rest_endpoint",
+        liveRetrievalTested: true,
       }),
     ]),
   }),
@@ -122,18 +154,46 @@ export function auditCatConnectomeSourceEvidence(evidence = CAT_CONNECTOME_SOURC
     || supplement?.linkedFromArticleSupplementaryMaterialSection !== true) {
     errors.push({ code: "supplementary_asset_metadata_mismatch", message: "The linked supplementary PDF metadata must match the article record." });
   }
-  if (supplement?.contentRetrievedAndInspected !== false) {
-    errors.push({ code: "unsupported_supplement_content_inspection_claim", message: "The supplementary PDF has not yet been downloaded and inspected." });
+  if (supplement?.contentRetrievedAndInspected !== true) {
+    errors.push({ code: "supplement_content_inspection_missing", message: "The supplementary PDF was retrieved and visually/textually inspected; this status must remain recorded." });
   }
-  const accessRoute = supplement?.accessRoutes?.find(route => route?.provider === "Europe PMC" && route?.method === "getSupplementaryFiles");
-  if (!accessRoute
-    || accessRoute.transport !== "SOAP"
-    || accessRoute.requestId !== "PMC7026623"
-    || accessRoute.response !== "ZIP attachment"
-    || accessRoute.documentationStatus !== "officially_documented"
-    || accessRoute.liveRetrievalTested !== false
-    || !accessRoute.documentationUrl) {
-    errors.push({ code: "supplementary_access_route_mismatch", message: "The documented Europe PMC SOAP route must remain marked as documented but not live-tested." });
+  const retrieval = supplement?.retrievalEvidence;
+  if (!retrieval
+    || retrieval.provider !== "Europe PMC"
+    || retrieval.method !== "supplementaryFiles"
+    || retrieval.transport !== "REST GET"
+    || retrieval.requestId !== "PMC7026623"
+    || retrieval.httpStatus !== 200
+    || retrieval.archiveSha256 !== "84cf0ca81636e5103ccdccad971926b1c4c963bfbf9f7d0e048e254221428096"
+    || retrieval.pdfSha256 !== "1bd9275e7d628142c9a748447fbdc642ddff4f1bbfa5799149cb42e69eeb4040"
+    || retrieval.pdfPages !== 6
+    || retrieval.recordCount !== 151
+    || retrieval.liveRetrievalTested !== true) {
+    errors.push({ code: "supplement_retrieval_evidence_mismatch", message: "The successful Europe PMC REST retrieval evidence must match the archived artifact." });
+  }
+  const soapRoute = supplement?.accessRoutes?.find(route => route?.provider === "Europe PMC" && route?.method === "getSupplementaryFiles");
+  const restRoute = supplement?.accessRoutes?.find(route => route?.provider === "Europe PMC" && route?.method === "supplementaryFiles");
+  if (!soapRoute
+    || soapRoute.transport !== "SOAP"
+    || soapRoute.requestId !== "PMC7026623"
+    || soapRoute.response !== "ZIP attachment"
+    || soapRoute.documentationStatus !== "officially_documented"
+    || soapRoute.liveRetrievalTested !== false
+    || !soapRoute.documentationUrl
+    || !restRoute
+    || restRoute.transport !== "REST GET"
+    || restRoute.requestId !== "PMC7026623"
+    || restRoute.response !== "ZIP archive"
+    || restRoute.documentationStatus !== "official_rest_endpoint"
+    || restRoute.liveRetrievalTested !== true
+    || !restRoute.documentationUrl) {
+    errors.push({ code: "supplementary_access_route_mismatch", message: "The SOAP documentation and successful REST retrieval route must be distinguished." });
+  }
+  if (table?.recordCount !== 151
+    || !table?.captionHeaderMismatch
+    || !Array.isArray(table?.rawValueAnomalies)
+    || table.rawValueAnomalies.length !== 2) {
+    errors.push({ code: "supplementary_table_transcription_metadata_mismatch", message: "The 151-row transcription and source-header discrepancies must remain documented." });
   }
   if (!Array.isArray(evidence?.cornellFiles) || evidence.cornellFiles.length !== 4) {
     errors.push({ code: "cornell_file_inventory_mismatch", message: "The verified visible Cornell listing contains four named files." });
