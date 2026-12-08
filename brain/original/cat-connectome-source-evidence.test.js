@@ -66,11 +66,11 @@ test("source evidence remains unchanged after audit", () => {
 });
 
 
-test("source registry records the linked supplementary PDF without claiming retrieval", () => {
+test("source registry records the retrieved and inspected supplementary PDF", () => {
   const audit = auditCatConnectomeSourceEvidence();
   assert.equal(audit.valid, true, JSON.stringify(audit.errors));
   assert.equal(audit.summary.supplementaryPdfLinked, true);
-  assert.equal(audit.summary.supplementaryPdfInspected, false);
+  assert.equal(audit.summary.supplementaryPdfInspected, true);
 });
 
 test("audit rejects losing the successful supplementary PDF inspection status", () => {
