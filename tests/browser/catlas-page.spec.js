@@ -76,8 +76,9 @@ test("CATLAS atlas renders a synthetic NIfTI surface and selects mapped S1 regio
   await expect(page.locator("#catAtlasViewport canvas")).toHaveCount(1);
   const region = page.locator("#catAtlasRegion");
   await expect(region.locator('option[value="1"]')).toContainText("Hipp");
+  await expect(page.locator("#catAtlasDetails")).toContainText("Yüzey üçgenleri:");
   await region.selectOption("1");
   await expect(page.locator("#catAtlasRegionMetrics")).toContainText("Johnson S1 bölgesi: HippB (#1)");
-  await expect(page.locator("#catAtlasDetails")).toContainText("Yüzey üçgenleri:");
+  await expect(page.locator("#catAtlasDetails")).toContainText("Hipp · iki taraf");
   expect(pageErrors).toEqual([]);
 });
