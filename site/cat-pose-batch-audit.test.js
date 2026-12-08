@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import {auditPoseBatchReport} from "./cat-pose-batch-audit.js";
 
 const valid={total:3,accepted:2,rejected:1,validMotion:1,subjects:["a","b"],results:[
- {available:true,subjectId:"a",validMotion:false,visualIntensity:0},
- {available:true,subjectId:"a",validMotion:true,visualIntensity:.4},
+ {available:true,recordId:"frame-1",subjectId:"a",validMotion:false,visualIntensity:0},
+ {available:true,recordId:"frame-2",subjectId:"a",validMotion:true,visualIntensity:.4},
  {available:false,subjectId:"b",reason:"missing-body-landmarks"}
 ]};
 test("accepts a consistent bridge batch report",()=>{
@@ -34,6 +34,11 @@ test("handles malformed and empty reports",()=>{
  assert.equal(empty.valid,true);
 });
 
+test("rejects accepted records without a source identifier",()=>{
+ const report=structuredClone(valid);delete report.results[0].recordId;
+ const result=auditPoseBatchReport(report);
+ assert.ok(result.issues.includes("accepted-record-id-missing"));
+});
 test("detects duplicate accepted source record identifiers",()=>{
  const report=structuredClone(valid);
  report.results[0].recordId="same-frame";
