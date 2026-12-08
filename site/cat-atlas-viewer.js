@@ -244,8 +244,8 @@ async function loadAtlas() {
     populateRegions(window.DIGICAT?.brain?.snapshot?.().catlasLabels?.rows||[]);
     try {
       const [crosswalkResponse, metricsResponse] = await Promise.all([
-        fetch(new URL("../datasets/johnson-2020-s1-catlas-crosswalk.csv", import.meta.url)),
-        fetch(new URL("../datasets/johnson-2020-supplementary-table-s1.csv", import.meta.url))
+        fetch(new URL("./datasets/johnson-2020-s1-catlas-crosswalk.csv", import.meta.url)),
+        fetch(new URL("./datasets/johnson-2020-supplementary-table-s1.csv", import.meta.url))
       ]);
       if(!crosswalkResponse.ok || !metricsResponse.ok) throw new Error("S1 veri dosyaları indirilemedi.");
       regionMetricsByVoxel = buildCatlasRegionMetrics(await crosswalkResponse.text(), await metricsResponse.text());
