@@ -774,3 +774,36 @@ Bu özellik yalnızca uygulamanın bellek kullanımını sınırlar. Veri kayna�
 - `reset()` tüm geçmişi ve çıkarma sayacını sıfırlar; `reset(subjectId)` yalnızca ilgili öznenin geçmişini temizler.
 
 Bu rapor yazılımın kendi bellek/kayıt defteri tutarlılığını denetler; veri etiketlerinin veya biyolojik yorumların doğruluğunu ölçmez.
+
+
+## Etap 53 — kaynak kayıt geçmişi anlık görüntülerini dışa aktarma ve karşılaştırma
+
+`site/cat-pose-source-history-snapshots.js`, Etap 52 çalışma zamanı raporunu dışa aktarılabilir JSON anlık görüntüsüne dönüştürür.
+
+Örnek:
+```js
+import { CatPoseBrainBridge } from "./site/cat-pose-brain-bridge.js";
+import {
+  createCatPoseSourceHistorySnapshot,
+  exportCatPoseSourceHistorySnapshot,
+  compareCatPoseSourceHistorySnapshots
+} from "./site/cat-pose-source-history-snapshots.js";
+
+const bridge = new CatPoseBrainBridge(brain);
+const first = createCatPoseSourceHistorySnapshot(bridge.getSourceRecordHistoryReport(), {
+  snapshotId: "capture-001",
+  capturedAt: "2026-12-08T12:00:00.000Z"
+});
+const json = exportCatPoseSourceHistorySnapshot(first);
+// json metnini uygulamanın kendi dosya indirme/saklama katmanına aktar.
+
+const comparison = compareCatPoseSourceHistorySnapshots(first, laterSnapshot);
+console.log(comparison);
+```
+
+- Her anlık görüntü benzersiz bir kayıt kimliği ve sağlayıcı tarafından verilen kanonik ISO 8601 UTC zaman damgası ister; araç kendi zamanını uydurmaz.
+- Dışa aktarma öncesinde şema, sayaçlar, kullanım oranı ve bütünlük işaretleri denetlenir.
+- İki görüntü yalnızca zamanları artan, kimlikleri farklı ve bellek sınırları aynıysa karşılaştırılır.
+- Farklar yalnızca kayıt defteri sayaçlarıdır: takip edilen kayıt, özne, kuyruk girdisi ve FIFO çıkarma sayıları.
+- JSON metni döndürülür; otomatik dosya indirme, kalıcı saklama veya bulut yükleme yapılmaz.
+- Bu kayıtlar yazılımın bellek/kayıt defteri durumunu izler; biyolojik öğrenme, davranış, duygu veya sinirsel gelişim ölçmez.
