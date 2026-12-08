@@ -33,3 +33,19 @@ test("handles malformed and empty reports",()=>{
  const empty=auditPoseBatchReport({total:0,accepted:0,rejected:0,validMotion:0,subjects:[],results:[]});
  assert.equal(empty.valid,true);
 });
+
+test("detects duplicate accepted source record identifiers",()=>{
+ const report=structuredClone(valid);
+ report.results[0].recordId="same-frame";
+ report.results[1].recordId="same-frame";
+ const result=auditPoseBatchReport(report);
+ assert.equal(result.valid,false);
+ assert.ok(result.issues.includes("duplicate-accepted-record-id"));
+});
+test("does not treat rejected records as accepted duplicate identifiers",()=>{
+ const report=structuredClone(valid);
+ report.results[2].recordId="same-frame";
+ report.results[0].recordId="same-frame";
+ const result=auditPoseBatchReport(report);
+ assert.equal(result.valid,true);
+});
