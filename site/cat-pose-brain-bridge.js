@@ -18,6 +18,7 @@ export class CatPoseBrainBridge {
     this.gain=Math.max(0,Math.min(4,Number(gain)||0));
     this.maxGapSeconds=Math.max(.01,Number(maxGapSeconds)||2);
     this.previousBySubject=new Map();
+    this.seenSourceRecordsBySubject=new Map();
     this.samples=0;
     this.rejectedOutOfOrder=0;
   }
@@ -48,17 +49,19 @@ export class CatPoseBrainBridge {
   ingestPoseRecords(records) {
     if(!Array.isArray(records))
       throw new TypeError("Pose batch must be an array");
-    const seenSourceSubjects=new Set();
     const results=records.map(record=>{
       const recordId=String(record?.record_id??"").trim();
       const subjectId=String(record?.subject_id??"").trim();
       const hasIdentity=recordId.length>0&&subjectId.length>0;
-      const pairKey=hasIdentity?JSON.stringify([recordId,subjectId]):null;
-      if(pairKey!==null&&seenSourceSubjects.has(pairKey))
+      const seenForSubject=hasIdentity?this.seenSourceRecordsBySubject.get(subjectId):null;
+      if(seenForSubject?.has(recordId))
         return {available:false,reason:"duplicate-source-record-subject",subjectId,recordId};
       const result=this.ingestPoseRecord(record);
-      // Only a successfully ingested record reserves its source-frame/subject pair.
-      if(result.available&&pairKey!==null) seenSourceSubjects.add(pairKey);
+      // Only successful records reserve their identity across subsequent batches.
+      if(result.available&&hasIdentity) {
+        if(!seenForSubject) this.seenSourceRecordsBySubject.set(subjectId,new Set([recordId]));
+        else seenForSubject.add(recordId);
+      }
       return result;
     });
     const accepted=results.filter(result=>result.available);
@@ -106,7 +109,12 @@ export class CatPoseBrainBridge {
   }
   reset(subjectId) {
     if(subjectId===undefined) {
-      this.previousBySubject.clear();this.samples=0;this.rejectedOutOfOrder=0;
-    } else this.previousBySubject.delete(String(subjectId));
+      this.previousBySubject.clear();this.seenSourceRecordsBySubject.clear();
+      this.samples=0;this.rejectedOutOfOrder=0;
+    } else {
+      const subject=String(subjectId);
+      this.previousBySubject.delete(subject);
+      this.seenSourceRecordsBySubject.delete(subject);
+    }
   }
 }
