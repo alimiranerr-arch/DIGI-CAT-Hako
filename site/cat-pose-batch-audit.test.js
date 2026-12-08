@@ -1,0 +1,35 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {auditPoseBatchReport} from "./cat-pose-batch-audit.js";
+
+const valid={total:3,accepted:2,rejected:1,validMotion:1,subjects:["a","b"],results:[
+ {available:true,subjectId:"a",validMotion:false,visualIntensity:0},
+ {available:true,subjectId:"a",validMotion:true,visualIntensity:.4},
+ {available:false,subjectId:"b",reason:"missing-body-landmarks"}
+]};
+test("accepts a consistent bridge batch report",()=>{
+ const result=auditPoseBatchReport(valid);
+ assert.equal(result.valid,true);assert.deepEqual(result.issues,[]);
+ assert.equal(result.subjectCount,2);
+});
+test("detects altered summary counters and subject list",()=>{
+ const result=auditPoseBatchReport({...valid,accepted:9,subjects:["a"]});
+ assert.equal(result.valid,false);
+ assert.ok(result.issues.includes("accepted-mismatch"));
+ assert.ok(result.issues.includes("subject-summary-mismatch"));
+});
+test("rejects accepted visual intensities outside the bounded range",()=>{
+ const report=structuredClone(valid);report.results[1].visualIntensity=1.2;
+ const result=auditPoseBatchReport(report);
+ assert.ok(result.issues.includes("invalid-accepted-result"));
+});
+test("detects missing rejection reason and unknown result status",()=>{
+ const report=structuredClone(valid);report.results[2]={available:false};
+ const result=auditPoseBatchReport(report);
+ assert.ok(result.issues.includes("rejection-reason-missing"));
+});
+test("handles malformed and empty reports",()=>{
+ assert.equal(auditPoseBatchReport(null).valid,false);
+ const empty=auditPoseBatchReport({total:0,accepted:0,rejected:0,validMotion:0,subjects:[],results:[]});
+ assert.equal(empty.valid,true);
+});
