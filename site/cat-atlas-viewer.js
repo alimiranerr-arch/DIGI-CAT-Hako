@@ -1,3 +1,4 @@
+import { buildCatlasRegionMetrics, formatCatlasRegionMetrics } from "./cat-atlas-region-metrics.js";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
@@ -8,6 +9,7 @@ const loadButton = $("loadCatAtlas");
 const regionSelect = $("catAtlasRegion");
 const detail = $("catAtlasDetails");
 let renderer, scene, camera, controls, atlasMesh, baseColors = [], triangleLabels = [], labelRows = [], selectedLabel = "all";
+let regionMetricsByVoxel = new Map();
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 
@@ -180,6 +182,10 @@ function applySelection(value) {
   detail.textContent=row
     ? row.label+" · "+(row.hemisphere==="B"?"iki taraf":row.hemisphere==="L"?"sol yarımküre":"sağ yarımküre")+" · CATLAS voxel etiketi "+row.voxelValue
     : "Tüm etiketli bölgeler görünür. Bir yüzeye tıklayarak veya listeden seçim yaparak tek bölgeyi vurgula.";
+  const metricsPanel=document.getElementById("catAtlasRegionMetrics");
+  if(metricsPanel) metricsPanel.textContent=value==="all"
+    ? "Bir bölge seçildiğinde Johnson S1 düğüm ölçümleri burada gösterilir."
+    : formatCatlasRegionMetrics(regionMetricsByVoxel.get(Number(value)));
 }
 function selectFromPointer(event) {
   if(!atlasMesh||event.target!==renderer.domElement) return;
@@ -236,6 +242,19 @@ async function loadAtlas() {
     controls.maxDistance=radius*12;
     controls.update();
     populateRegions(window.DIGICAT?.brain?.snapshot?.().catlasLabels?.rows||[]);
+    try {
+      const [crosswalkResponse, metricsResponse] = await Promise.all([
+        fetch("../datasets/johnson-2020-s1-catlas-crosswalk.csv"),
+        fetch("../datasets/johnson-2020-supplementary-table-s1.csv")
+      ]);
+      if(!crosswalkResponse.ok || !metricsResponse.ok) throw new Error("S1 veri dosyaları indirilemedi.");
+      regionMetricsByVoxel = buildCatlasRegionMetrics(await crosswalkResponse.text(), await metricsResponse.text());
+    } catch(metricsError) {
+      console.warn("Johnson S1 bölge ölçümleri yüklenemedi:",metricsError);
+      regionMetricsByVoxel = new Map();
+      const metricsPanel=document.getElementById("catAtlasRegionMetrics");
+      if(metricsPanel) metricsPanel.textContent="Johnson S1 ölçümleri şu anda yüklenemedi; 3D atlas kullanılabilir durumda.";
+    }
     applySelection("all");
     const orient=typeof header.convertNiftiSFormToNEMA==="function"
       ? header.convertNiftiSFormToNEMA(header.affine)
