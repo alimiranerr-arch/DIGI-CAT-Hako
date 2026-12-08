@@ -28,7 +28,7 @@ function parseCsv(text) {
   return rows.map(values => Object.fromEntries(headers.map((header, index) => [header, values[index] ?? ""])));
 }
 
-export function buildCatlasRegionMetrics(crosswalkCsv, metricsCsv) {
+export function buildCatlasRegionMetrics(crosswalkCsv, metricsCsv, expectedRows = 151) {
   const crosswalk = parseCsv(crosswalkCsv);
   const metrics = parseCsv(metricsCsv);
   const byRegion = new Map();
@@ -61,8 +61,8 @@ export function buildCatlasRegionMetrics(crosswalkCsv, metricsCsv) {
       clusteringCoefficient: Number(metric.clustering_coefficient)
     }));
   }
-  if (crosswalk.length !== 151 || byRegion.size !== 151 || byVoxel.size !== 151) {
-    throw new Error("Beklenen 151 S1/CATLAS bölgesinin tamamı eşlenmedi.");
+  if (crosswalk.length !== expectedRows || byRegion.size !== expectedRows || byVoxel.size !== expectedRows) {
+    throw new Error("Beklenen " + expectedRows + " S1/CATLAS bölgesinin tamamı eşlenmedi.");
   }
   return byVoxel;
 }
