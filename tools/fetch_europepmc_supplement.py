@@ -32,7 +32,7 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     request = urllib.request.Request(
         URL,
-        headers={"User-Agent": "DIGI-CAT-Hako research-data retrieval/1.0"},
+        headers={\n            "User-Agent": "DIGI-CAT-Hako research-data retrieval/1.0",\n            "Accept": "application/zip",\n        },
     )
     try:
         with urllib.request.urlopen(request, timeout=45) as response:
