@@ -78,3 +78,8 @@ Mimarinin başarısı en büyük nöron sayısı değil; kaynakla izlenebilir bi
 ## Hücre sınıfı × bölge kanıt eşlemesi
 
 `brain/original/cat-cell-region-evidence.js`, yayımlanmış kedi korteks elektrofizyolojisi referansında açıkça bildirilen ateşleme örüntülerini yalnızca raporlandıkları kortikal alanlara eşler. Bu eşleme hücre sayısı veya yaygınlık tahmini değildir. Ateşleme örüntüsü; hücre morfolojisi ve nörotransmitter kimliğiyle aynı şey değildir. Mevcut genel simülatör rolleri (pyramidal, interneuron, relay, motor) bölgeye özgü deneysel kalibrasyon bulunmadığı için biyolojik ateşleme sınıflarına atanmaz.
+
+
+## Bölgeler arası bağlantı kanıt kaydı
+
+`brain/original/cat-region-connectivity-evidence.js`, Johnson et al. (2020) kedi DTI beyaz cevher atlasında listelenen makroskopik yol ailelerini kayıt altına alır. Bu sürüm, yalnızca atlasın yol adını ve sınıfını doğrular. Yolun kesin başlangıç/bitiş bölgeleri, tekil akson/sinaps topolojisi ve yönlü bilgi akışı bu metadata'dan çıkarılamaz; uç noktalar ve yön bu yüzden bilinmiyor olarak kalır. Mevcut simülasyon bağlantıları ayrıca yazılım varsayımıdır ve bu kayıtlarla biyolojik connectome'a dönüştürülmez.
