@@ -695,3 +695,12 @@ Bu rapor yalnızca veri aktarımının yazılımsal özetidir. Hareket adayı sa
 - Bu denetim yalnızca rapor bütünlüğünü kontrol eder; poz tahmininin, davranış etiketinin veya biyolojik yorumun doğruluğunu kanıtlamaz.
 - Kaynak rapor değiştirilmez.
 
+
+## Etap 46 — kaynak kayıt kimliği tekilliği
+
+Etap 45'teki `auditPoseBatchReport()`, kabul edilmiş poz kayıtlarının `recordId` alanlarını da denetler. Aynı kaynak kayıt kimliği bir partide birden fazla kabul edilmiş sonuçta görünürse `duplicate-accepted-record-id` hatası üretir.
+
+- Yalnızca kabul edilmiş sonuçların kimlikleri karşılaştırılır.
+- Kimliği olmayan sonuçlar bu tekillik kontrolüne dahil edilmez.
+- Reddedilmiş kayıtlar kabul edilmiş kaynak veriyi çoğaltmış sayılmaz.
+- Bu kontrol kayıt kimliği bütünlüğünü denetler; poz tahmininin veya davranış yorumunun doğruluğunu kanıtlamaz.
