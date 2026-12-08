@@ -1,0 +1,76 @@
+# Çok Çözünürlüklü Kedi Sinir Sistemi Mimarisi — Tasarım Taslağı
+
+**Durum:** Tasarım önerisi; henüz biyolojik doğrulama veya tam uygulama değildir.  
+**İlke:** Her katman, yalnızca dayandığı kanıtın izin verdiği ayrıntı düzeyinde modellenir.
+
+## Hedef
+
+Kedi sinir sistemini tek bir devasa tek-hücre simülasyonu olarak varsaymak yerine, farklı veri ve hesaplama ölçeklerini bir araya getiren, birbirine açıkça eşlenmiş bir model kurmak.
+
+## Katmanlar
+
+### A. Kaynak ve anatomi katmanı
+- CATLAS gibi kediye özgü atlasların bölge/koordinat/etiket bilgisi.
+- Her kayıtta kaynak DOI/URL, örneklem, tür, ölçüm yöntemi, çözünürlük ve lisans bilgisi.
+- Ölçülmeyen alt bölge sayıları `null/unknown` kalır; toplam değer keyfî alt bölgelere dağıtılmaz.
+
+### B. Hücre sayımı ve popülasyon envanteri
+- Bölge ve mümkün olduğunda hücre sınıfı başına sayı.
+- Kanıt durumları: `measured_estimate`, `derived_estimate`, `inferred`, `unknown`.
+- Bir milyon nöronluk sanal birim yalnızca muhasebe/toplulaştırma birimidir; bireysel hücre değildir.
+- Birimleri hesaplarken `ceil(count / scale)` kullanılır; son birim kalan hücreleri temsil eder. Birimlerdeki `representedNeurons` toplamı kaynak sayıya tam eşit olmalıdır.
+
+### C. Bölgesel popülasyon dinamiği
+- Büyük nüfuslar için toplu etkinlik, ateşleme oranı veya uygun olduğunda diferansiyel denklem temsilleri.
+- Her değişkenin birimi ve biyolojik karşılığı belgelenir.
+- Toplu model sonuçları tek nöron spike dizisi gibi sunulmaz.
+
+### D. Hücre sınıfı ve mikrodevre modelleri
+- Tek tek nöron simülasyonu yalnızca veri/hesaplama gerekçesi olan seçilmiş devrelerde.
+- Mevcut 96 hücrelik ağ bu katmanda bir başlangıç yazılım prototipidir.
+- Hücre parametreleri, kediye özgü deneysel veriyle desteklenmiyorsa açıkça `illustrative` olarak etiketlenir.
+- Gerçek devre bağlantısı bilinmiyorsa yapay bağlantılar anatomik gerçek gibi adlandırılmaz.
+
+### E. Bölgeler arası bağlantı katmanı
+Her bağlantı kaydı en az şu alanları taşımalıdır:
+- kaynak ve hedef bölge/hücre sınıfı,
+- yön ve bağlantı türü,
+- kanıt kaynağı ve veri sürümü,
+- güven/kanıt seviyesi,
+- ölçülmüş mü, çıkarılmış mı, yoksa yalnızca model varsayımı mı olduğu.
+
+DTI/tractography makroskopik beyaz cevher yollarını destekleyebilir; tekil sinaps topolojisini doğrudan vermez.
+
+### F. Ölçekler arası eşleme
+- Mikrodevre -> popülasyon: spike sayısı/oranı, zaman penceresi ve normalizasyon açıkça tanımlanır.
+- Popülasyon -> bölge: yalnızca aynı bölgeye ve tanımlı ölçü birimlerine ait sinyaller toplanır.
+- Geri besleme, ayrı bir model varsayımı olarak kaydedilir.
+- Eşleme katsayıları kaynaklı değilse kalibre edilmemiş parametre olarak işaretlenir.
+
+### G. Doğrulama ve belirsizlik
+- Yazılım testleri, sayısal doğrulama, parametre kalibrasyonu ve bağımsız biyolojik doğrulama ayrı raporlanır.
+- Aynı veri hem kalibrasyon hem bağımsız test için kullanılmaz.
+- Her sonuçta kullanılan kaynak veri sürümü, parametre seti, zaman adımı ve rastgelelik tohumu saklanır.
+- Veri yetersizse model kapsamı daraltılır; eksik biyoloji uydurularak doldurulmaz.
+
+## Uygulama sırası
+
+1. **Sayım tutarlılığı:** sanal birim sayısı ile ayrılan toplulaştırma kutularının birebir eşleşmesi. (İlk teknik düzeltme.)
+2. **Kanıt şeması:** her bölge/hücre/bağlantı kaydına standart kanıt metadata'sı.
+3. **Popülasyon kayıtları:** yalnızca kaynakta desteklenen bölge × hücre sınıfı değerleri.
+4. **Bölgesel dinamik prototipi:** en iyi veri bulunan az sayıda bölgeyle başlama.
+5. **Mikrodevre entegrasyonu:** 96 hücrelik modeli sınırlı, açıkça tanımlı devre prototipi olarak bağlama.
+6. **Ölçekler arası testler:** korunum, birim, zaman adımı, duyarlılık ve yeniden üretilebilirlik.
+7. **Bağımsız biyolojik karşılaştırma:** kullanılabilir kedi verisi bulunduğunda, önceden tanımlanmış metriklerle.
+
+## Şimdilik yapılmayacaklar
+
+- Kedinin tüm nöronlarını tek tek simüle ettiğimizi iddia etmek.
+- Kaynak olmadan bölgesel veya hücre tipi nöron sayıları üretmek.
+- 96 hücrelik sentetik ağı gerçek connectome gibi sunmak.
+- Model aktivitesini doğrudan duygu, niyet veya bilinç ölçümü olarak yorumlamak.
+- Sırf sayı büyüsün diye milyonlarca yapay nöron nesnesi oluşturmak.
+
+## Başarı ölçütü
+
+Mimarinin başarısı en büyük nöron sayısı değil; kaynakla izlenebilir biyolojik kapsam, doğru ölçek eşlemesi, hesaplanabilirlik, belirsizliğin dürüst raporlanması ve bağımsız veriye karşı sınanabilir tahminler üretmesidir.
