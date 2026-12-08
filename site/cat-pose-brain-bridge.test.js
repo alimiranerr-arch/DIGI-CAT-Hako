@@ -227,3 +227,48 @@ test("full reset clears source identity history for all subjects",()=>{
  bridge.reset();
  assert.equal(bridge.ingestPoseRecords([make(1)]).accepted,1);
 });
+
+
+test("source identity history stays within its configured global bound",()=>{
+ const bridge=new CatPoseBrainBridge({stimulate:()=>{}},{maxTrackedSourceRecords:2});
+ const make=(id,time,subject="cat-a")=>({subject_id:subject,record_id:id,coordinate_system:"image-normalized-0-to-1",
+  timestamp_seconds:time,features:{shoulder_center:{x:.2,y:.2},hip_center:{x:.2,y:.6},mean_visible_confidence:.9}});
+ assert.equal(bridge.ingestPoseRecords([make("frame-1",0),make("frame-2",1)]).accepted,2);
+ assert.equal(bridge.trackedSourceRecordCount,2);
+ assert.equal(bridge.ingestPoseRecords([make("frame-3",2)]).accepted,1);
+ assert.equal(bridge.trackedSourceRecordCount,2);
+ assert.equal(bridge.ingestPoseRecords([make("frame-2",3)]).rejected,1);
+ // The oldest identity has left the bounded window and can be seen again.
+ assert.equal(bridge.ingestPoseRecords([make("frame-1",4)]).accepted,1);
+ assert.equal(bridge.trackedSourceRecordCount,2);
+});
+
+test("source identity history bound is shared across subjects",()=>{
+ const bridge=new CatPoseBrainBridge({stimulate:()=>{}},{maxTrackedSourceRecords:2});
+ const make=(subject,id,time)=>({subject_id:subject,record_id:id,coordinate_system:"image-normalized-0-to-1",
+  timestamp_seconds:time,features:{shoulder_center:{x:.2,y:.2},hip_center:{x:.2,y:.6},mean_visible_confidence:.9}});
+ bridge.ingestPoseRecords([make("cat-a","a-1",0),make("cat-b","b-1",0)]);
+ bridge.ingestPoseRecords([make("cat-a","a-2",1)]);
+ assert.equal(bridge.trackedSourceRecordCount,2);
+ assert.equal(bridge.ingestPoseRecords([make("cat-b","b-1",1)]).rejected,1);
+ assert.equal(bridge.ingestPoseRecords([make("cat-a","a-1",2)]).accepted,1);
+});
+
+test("subject reset and reused identifiers do not let stale queue entries erase new history",()=>{
+ const bridge=new CatPoseBrainBridge({stimulate:()=>{}},{maxTrackedSourceRecords:2});
+ const make=(time)=>({subject_id:"cat-a",record_id:"reused",coordinate_system:"image-normalized-0-to-1",
+  timestamp_seconds:time,features:{shoulder_center:{x:.2,y:.2},hip_center:{x:.2,y:.6},mean_visible_confidence:.9}});
+ bridge.ingestPoseRecords([make(0)]);
+ bridge.reset("cat-a");
+ bridge.ingestPoseRecords([make(1)]);
+ bridge.ingestPoseRecords([{...make(2),record_id:"other"}]);
+ assert.equal(bridge.ingestPoseRecords([make(3)]).rejected,1);
+ assert.equal(bridge.trackedSourceRecordCount,2);
+});
+
+test("source identity history limit must be an integer from 1 to 100000",()=>{
+ const brain={stimulate:()=>{}};
+ assert.throws(()=>new CatPoseBrainBridge(brain,{maxTrackedSourceRecords:0}),RangeError);
+ assert.throws(()=>new CatPoseBrainBridge(brain,{maxTrackedSourceRecords:1.5}),RangeError);
+ assert.throws(()=>new CatPoseBrainBridge(brain,{maxTrackedSourceRecords:100001}),RangeError);
+});
