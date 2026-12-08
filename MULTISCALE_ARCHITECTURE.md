@@ -88,3 +88,21 @@ Mimarinin başarısı en büyük nöron sayısı değil; kaynakla izlenebilir bi
 ## Yazılım yolu × anatomik kanıt uyumluluğu
 
 `brain/original/cat-model-pathway-compatibility-audit.js`, `CAT_NEURAL_PATHWAYS` içindeki davranışsal popülasyonlar arası 12 yazılım yolunu DTI atlası kayıtlarıyla karşılaştırır. `eat`, `play`, `rest` ve `explore` anatomik bölge adları değildir. DTI yol ailelerinin uç noktaları bu kayıtlarda çözülmediği için mevcut model yollarının hiçbiri anatomik bağlantı olarak doğrulanmaz. Denetim, her yolu açıkça model varsayımı olarak tutar; ileride karşılaştırma yapılabilmesi için kaynaklı anatomik uç noktalar ve popülasyon-bölge eşlemesi ister.
+
+
+## Etap 59 — kaynaklı anatomik yol açıklamaları
+
+`brain/original/cat-region-endpoint-evidence.js`, Johnson et al. (2020) makalesinde açıkça tarif edilen kedi beyaz cevher yollarını bölge düzeyinde kaydeder. Kaynak sekiz yetişkin kedinin in-vivo DTI verisini kullanır; makalede CATLAS üzerinden 151 bölge düğümlü makroskopik yapısal connectome oluşturulduğu açıklanır.
+
+Kayıtlı tarif örnekleri:
+- Forniks: mammiller cisimler ve hipokampus.
+- Korona radiata: talamus ve serebral korteks.
+- Kortikospinal yol: frontoparietal korteks ve omurilik.
+- Unsinat fasikül: rostral temporal lob ve orbitofrontal korteks.
+- İnferior longitudinal fasikül: oksipital extrastriate korteks ve temporal kutup/orta-alt temporal giruslar.
+- Korpus kallozum: iki hemisferdeki homolog kortikal alanlar.
+- Singulum: singulat girus içinde frontal, parietal, oksipital ve temporal loblarla ilişkili dağınık lifler.
+
+Bu kayıtlar kaynakta tarif edilen anatomik kapsamı korur; tek tek CATLAS parselleri arasında yeni kenarlar, sinapslar, bağlantı ağırlıkları veya nedensel/yönlü sinyal akışı türetmez. Dört beyincik yolu ayrı adlarla kaydedilir. Denetleyici yalnızca kayıt şemasını ve kaynak izini denetler; bağımsız biyolojik doğrulama yapmaz.
+
+Kaynak: Johnson et al. (2020), [Stereotaxic Diffusion Tensor Imaging White Matter Atlas for the in vivo Domestic Feline Brain](https://doi.org/10.3389/fnana.2020.00001).
