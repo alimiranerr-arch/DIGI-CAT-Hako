@@ -272,3 +272,58 @@ test("source identity history limit must be an integer from 1 to 100000",()=>{
  assert.throws(()=>new CatPoseBrainBridge(brain,{maxTrackedSourceRecords:1.5}),RangeError);
  assert.throws(()=>new CatPoseBrainBridge(brain,{maxTrackedSourceRecords:100001}),RangeError);
 });
+
+
+test("source history report exposes bounded counts, utilization and evictions",()=>{
+ const bridge=new CatPoseBrainBridge({stimulate:()=>{}},{maxTrackedSourceRecords:2});
+ const make=(id,time,subject="cat-a")=>({subject_id:subject,record_id:id,coordinate_system:"image-normalized-0-to-1",
+  timestamp_seconds:time,features:{shoulder_center:{x:.2,y:.2},hip_center:{x:.2,y:.6},mean_visible_confidence:.9}});
+ bridge.ingestPoseRecords([make("frame-1",0),make("frame-2",1,"cat-b")]);
+ let report=bridge.getSourceRecordHistoryReport();
+ assert.equal(report.schema,"digicat-pose-source-history-report-1.0");
+ assert.equal(report.limit,2);
+ assert.equal(report.trackedRecords,2);
+ assert.equal(report.subjectCount,2);
+ assert.equal(report.utilization,1);
+ assert.equal(report.evictions,0);
+ assert.equal(report.withinLimit,true);
+ assert.equal(report.consistent,true);
+ assert.deepEqual(report.issues,[]);
+ assert.equal(Object.isFrozen(report),true);
+ assert.equal(Object.isFrozen(report.issues),true);
+ bridge.ingestPoseRecords([make("frame-3",2)]);
+ report=bridge.getSourceRecordHistoryReport();
+ assert.equal(report.trackedRecords,2);
+ assert.equal(report.subjectCount,2);
+ assert.equal(report.evictions,1);
+ assert.equal(report.utilization,1);
+ assert.equal(report.consistent,true);
+ bridge.reset("cat-a");
+ report=bridge.getSourceRecordHistoryReport();
+ assert.equal(report.trackedRecords,1);
+ assert.equal(report.subjectCount,1);
+ assert.equal(report.consistent,true);
+ bridge.reset();
+ report=bridge.getSourceRecordHistoryReport();
+ assert.equal(report.trackedRecords,0);
+ assert.equal(report.subjectCount,0);
+ assert.equal(report.evictions,0);
+ assert.equal(report.utilization,0);
+ assert.equal(report.consistent,true);
+});
+
+test("source history report stays consistent during repeated FIFO eviction and queue compaction",()=>{
+ const bridge=new CatPoseBrainBridge({stimulate:()=>{}},{maxTrackedSourceRecords:1});
+ const records=Array.from({length:2500},(_,i)=>({subject_id:"cat-a",record_id:"frame-"+i,
+  coordinate_system:"image-normalized-0-to-1",timestamp_seconds:i,
+  features:{shoulder_center:{x:.2,y:.2},hip_center:{x:.2,y:.6},mean_visible_confidence:.9}}));
+ const batch=bridge.ingestPoseRecords(records);
+ const report=bridge.getSourceRecordHistoryReport();
+ assert.equal(batch.accepted,2500);
+ assert.equal(report.trackedRecords,1);
+ assert.equal(report.evictions,2499);
+ assert.equal(report.withinLimit,true);
+ assert.equal(report.consistent,true);
+ assert.ok(report.queuedEntries<=1025);
+ assert.deepEqual(report.issues,[]);
+});
