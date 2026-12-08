@@ -30,7 +30,7 @@ class ConnectomeMatrixAuditTests(unittest.TestCase):
         self.assertTrue(any("expected 151" in error for error in report["errors"]))
 
     def test_asymmetric_matrix_is_rejected(self):
-        report = audit_connectome_payload(payload([[0, 0.2], [0.1, 0]]),
+        report = audit_connectome_payload(payload([[0, 0.2], [0.1, 0]], ["A", "B"]),
                                           expected_nodes=2)
         self.assertFalse(report["valid"])
         self.assertTrue(any("not symmetric" in error for error in report["errors"]))
