@@ -45,7 +45,7 @@ test("detects duplicate accepted source record identifiers",()=>{
  report.results[1].recordId="same-frame";
  const result=auditPoseBatchReport(report);
  assert.equal(result.valid,false);
- assert.ok(result.issues.includes("duplicate-accepted-record-id"));
+ assert.ok(result.issues.includes("duplicate-accepted-record-subject-pair"));
 });
 test("does not treat rejected records as accepted duplicate identifiers",()=>{
  const report=structuredClone(valid);
@@ -53,4 +53,14 @@ test("does not treat rejected records as accepted duplicate identifiers",()=>{
  report.results[0].recordId="same-frame";
  const result=auditPoseBatchReport(report);
  assert.equal(result.valid,true);
+});
+
+test("allows the same image frame for two different tracked subjects",()=>{
+ const report={total:2,accepted:2,rejected:0,validMotion:0,subjects:["cat-a","cat-b"],results:[
+  {available:true,recordId:"shared-frame-7",subjectId:"cat-a",validMotion:false,visualIntensity:0},
+  {available:true,recordId:"shared-frame-7",subjectId:"cat-b",validMotion:false,visualIntensity:0}
+ ]};
+ const result=auditPoseBatchReport(report);
+ assert.equal(result.valid,true);
+ assert.deepEqual(result.issues,[]);
 });
