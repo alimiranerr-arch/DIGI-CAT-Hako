@@ -1,0 +1,60 @@
+{
+  "schema": "digicat-johnson-supplementary-table-s1-1.0",
+  "citation": "Johnson et al. (2020), Stereotaxic Diffusion Tensor Imaging White Matter Atlas for the in vivo Domestic Feline Brain, Frontiers in Neuroanatomy 14:1. DOI: 10.3389/fnana.2020.00001.",
+  "articleUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7026623/",
+  "supplementaryPdfUrl": "https://pmc.ncbi.nlm.nih.gov/articles/instance/7026623/bin/Table_1.pdf",
+  "retrievalUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7026623/supplementaryFiles",
+  "retrievedAtUtc": "2026-12-08T17:39:13Z",
+  "retrievalHttpStatus": 200,
+  "archiveSha256": "84cf0ca81636e5103ccdccad971926b1c4c963bfbf9f7d0e048e254221428096",
+  "pdfSha256": "1bd9275e7d628142c9a748447fbdc642ddff4f1bbfa5799149cb42e69eeb4040",
+  "pdfPages": 6,
+  "tablePagesPdfOneBased": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "recordCount": 151,
+  "fields": [
+    "region_number",
+    "label",
+    "lobe_parcellation",
+    "betweenness_centrality",
+    "degree",
+    "participation_coefficient",
+    "clustering_coefficient"
+  ],
+  "printedColumnHeaders": [
+    "Regions",
+    "Regions Labels",
+    "Lobe Parcellation",
+    "Betweenness Centrality",
+    "Degree",
+    "Participation Coefficient",
+    "Clustering Coefficient"
+  ],
+  "captionDescribedMetrics": [
+    "betweenness centrality",
+    "degree of connectivity",
+    "clustering coefficient",
+    "strength"
+  ],
+  "sourceDiscrepancies": [
+    "The table caption prose mentions strength, but the visible table header has Participation Coefficient and no separate Strength column.",
+    "The visible Clustering Coefficient column contains 1.14 for CNB (region 6) and PFdlR (region 109); values are preserved verbatim and flagged rather than normalized."
+  ],
+  "interpretationLimits": [
+    "This is a node-level metrics table, not a 151-by-151 pairwise adjacency matrix.",
+    "The table is not used as synaptic weights or as direct biological calibration for the simulator.",
+    "Column meaning is not silently inferred beyond the printed table headers."
+  ],
+  "license": {
+    "value": "CC-BY-4.0",
+    "basis": "Frontiers states its articles are published under CC-BY 4.0.",
+    "attributionRequired": true,
+    "thirdPartyMaterialExclusionsMustBeRespected": true,
+    "policyUrl": "https://www.frontiersin.org/guidelines/author-guidelines"
+  },
+  "dataTranscription": "Values transcribed from the downloaded supplementary PDF; numeric values are not synthesized."
+}
