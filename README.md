@@ -994,3 +994,16 @@ Johnson S1 tablosundaki 151 satırın tamamı CATLAS etiket tablosuyla tam metin
 - S1 CSV URL'leri artık görüntüleyici modülünün konumuna göre `new URL(..., import.meta.url)` ile çözülür; sayfanın kökte veya `site/` altında açılmasına bağlı değildir.
 - Ölçüm biçimleyicisi gerçek satır sonları üretir.
 - Canlı 3D WebGL etkileşimi bu aşamada gerçek tarayıcıda henüz uçtan uca doğrulanmadı; CI testleri bu sınırlamayı ortadan kaldırmaz.
+
+
+## Etap 610 — CATLAS yüzey örnekleme kapsamı denetimi
+
+3D yüzey, performans için NIfTI etiket hacmini örnekleyerek oluşturulur. Bu nedenle tam hacimde bulunan her küçük etiketin örneklenmiş yüzeyde temsil edilmesi garanti değildir. Önceki arayüzde bu ayrım görünür değildi.
+
+- `site/cat-atlas-coverage.js`, tam voxel hacmindeki etiketleri yüzey üçgenlerinde bulunan etiketlerle karşılaştırır.
+- Görüntüleyici artık toplam hacim etiket sayısını, yüzeyde temsil edilen etiket sayısını ve örnekleme nedeniyle yüzeyde görünmeyen etiketleri raporlar.
+- Bölge listesindeki bir etiketin yüzeyde görünmemesi, etiketin anatomik hacimde bulunmadığı anlamına gelmez; yalnızca mevcut yüzey örneklemesinin onu temsil etmediğini gösterir.
+- Denetim sayısal etiket kapsamını ölçer; anatomik doğruluk, bölge sınırlarının kalitesi veya klinik uygunluk hakkında hüküm vermez.
+- Testler sentetik etiket haritaları kullanır; gerçek CATLAS dosyasındaki kapsam sonucu tarayıcıda ayrıca gözlemlenmelidir.
+
+Test: `site/cat-atlas-coverage.test.js`.
