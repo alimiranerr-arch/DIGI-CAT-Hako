@@ -44,6 +44,22 @@ export class CatPoseBrainBridge {
     return this.ingest({subject_id:subject,timestamp_seconds:record.timestamp_seconds,
       center,confidence,record_id:record.record_id});
   }
+  // Process a converter batch in its supplied order; each record keeps its own result.
+  ingestPoseRecords(records) {
+    if(!Array.isArray(records))
+      throw new TypeError("Pose batch must be an array");
+    const results=records.map(record=>this.ingestPoseRecord(record));
+    const accepted=results.filter(result=>result.available);
+    const rejected=results.filter(result=>!result.available);
+    return {
+      total:results.length,
+      accepted:accepted.length,
+      rejected:rejected.length,
+      validMotion:accepted.filter(result=>result.validMotion).length,
+      subjects:[...new Set(results.map(result=>result.subjectId))].sort(),
+      results
+    };
+  }
   ingest(record) {
     const subject=String(record?.subject_id??"unknown");
     const time=Number(record?.timestamp_seconds);
