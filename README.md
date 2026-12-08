@@ -846,3 +846,19 @@ console.log(comparison);
 - Bu kaynak kayıt denetimi biyolojik doğrulama değildir; yalnızca verinin makale açıklamasıyla izlenebilirliğini denetler.
 
 Kaynak: Johnson et al. (2020), [Frontiers in Neuroanatomy](https://doi.org/10.3389/fnana.2020.00001).
+
+
+## Etap 60 — connectome matrisi içe aktarma denetimi
+
+`tools/audit_connectome_matrix.py`, kaynak dosyası bulunduğunda 151×151 kedi yapısal bağlantı matrisini JSON veya etiketli CSV biçiminde denetlemek için eklendi. Denetim; düğüm sayısı ve etiket benzersizliği, matris boyutu, sayısal/sonlu değerler, negatif değerler ve simetriyi kontrol eder. Köşegen değerlerini otomatik değiştirmez; sıfır olmayan köşegenleri uyarı olarak raporlar.
+
+**Veri erişimi notu:** Cornell'in CC0 veri kaydında görünür dosya listesi README, popülasyon haritaları, beyaz cevher maske arşivi ve tractography dosyalarını içeriyor. Kayıt sayfasında 151×151 bağlantı matrisi ayrı bir indirme dosyası olarak listelenmiyor. Makale 151 bölge düğümlü, 2 milyon izli tractogram ve SIFT2 ağırlıklarından oluşturulmuş connectome tarif ediyor; ancak gerçek matris dosyası elde edilip doğrulanmadan DIGI-CAT'a aktarılmış gibi sunulmayacak.
+
+Komut örneği:
+`python tools/audit_connectome_matrix.py connectome.json --expected-nodes 151 --output audit-report.json`
+
+JSON şeması: `digicat-connectome-matrix-1.0`; rapor şeması: `digicat-connectome-matrix-audit-1.0`. Testlerde küçük sentetik matrisler kullanılır; bunlar kedi biyolojik verisi değildir.
+
+Kaynaklar:
+- Johnson et al. (2020), [makale](https://doi.org/10.3389/fnana.2020.00001).
+- Johnson et al. (2019), [Cornell CC0 veri kaydı](https://doi.org/10.7298/X48W3BHQ.2).
