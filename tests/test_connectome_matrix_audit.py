@@ -66,7 +66,7 @@ class ConnectomeMatrixAuditTests(unittest.TestCase):
     def test_csv_loader_preserves_labels_and_values(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "matrix.csv"
-            path.write_text(",A,B\\nA,0,0.5\\nB,0.5,0\\n", encoding="utf-8")
+            path.write_text(",A,B\nA,0,0.5\nB,0.5,0\n", encoding="utf-8")
             loaded = load_connectome_file(path)
             report = audit_connectome_payload(loaded, expected_nodes=2)
             self.assertTrue(report["valid"], report["errors"])
@@ -75,7 +75,7 @@ class ConnectomeMatrixAuditTests(unittest.TestCase):
     def test_csv_label_order_mismatch_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "bad.csv"
-            path.write_text(",A,B\\nB,0,1\\nA,1,0\\n", encoding="utf-8")
+            path.write_text(",A,B\nB,0,1\nA,1,0\n", encoding="utf-8")
             with self.assertRaises(ValueError):
                 load_connectome_file(path)
 
