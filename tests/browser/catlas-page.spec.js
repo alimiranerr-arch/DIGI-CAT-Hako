@@ -99,6 +99,8 @@ test("official CATLAS NIfTI file downloads and renders its real anatomical label
   await expect(page.locator("#catAtlasStatus")).toContainText("77 × 99 × 55 voxel");
   await expect(page.locator("#catAtlasViewport canvas")).toHaveCount(1);
   await expect(page.locator("#catAtlasRegion option")).toHaveCount(156);
+  await expect(page.locator("#catAtlasDetails")).toContainText("yüzey etiketi kapsamı:");
+  await expect(page.locator("#catAtlasDetails")).toContainText("yüzeyde örneklenmeyen etiket:");
   await page.locator("#catAtlasRegion").selectOption("1");
   await expect(page.locator("#catAtlasRegionMetrics")).toContainText("Johnson S1 bölgesi: HippB (#1)");
   expect(externalFailures).toEqual([]);
