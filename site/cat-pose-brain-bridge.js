@@ -4,7 +4,7 @@ function validCenter(point) {
   return point && Number.isFinite(Number(point.x)) && Number.isFinite(Number(point.y))
     ? {x:Number(point.x),y:Number(point.y)} : null;
 }
-function midpoint(a,b) {
+function normalizedCenter(point) {\n  const center=validCenter(point);\n  return center&&center.x>=0&&center.x<=1&&center.y>=0&&center.y<=1?center:null;\n}\nfunction midpoint(a,b) {
   return a&&b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2}:null;
 }
 export class CatPoseBrainBridge {
