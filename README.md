@@ -833,3 +833,16 @@ console.log(comparison);
 ## Etap 58 — model bağlantı varsayımları ve kanıt uyumluluğu
 
 `brain/original/cat-model-pathway-compatibility-audit.js`, mevcut 12 yazılım yolunu kedi DTI atlası kayıtlarının kanıt çözünürlüğüyle karşılaştırır. `eat/play/rest/explore` uçları anatomik bölge değildir; DTI kayıtlarında da bu sürümde kesin bölgesel uç noktalar bulunmadığından yollar biyolojik olarak doğrulanmış kenar sayılmaz. Denetim, eşleşme uydurmak yerine model varsayımlarını ve eksik kanıt gereksinimlerini raporlar.
+
+
+## Etap 59 — kaynaklı anatomik yol açıklamaları
+
+`brain/original/cat-region-endpoint-evidence.js`, Johnson et al. (2020) kedi DTI makalesinde açıkça tarif edilen makroskopik yol bölgelerini ayrı bir kanıt kaydı olarak tutar. Kayıt; forniks (mammiller cisimler–hipokampus), kortikospinal yol (frontoparietal korteks–omurilik), unsinat fasikül (rostral temporal lob–orbitofrontal korteks), korona radiata (talamus–serebral korteks) ve diğer tarif edilmiş yolları kapsar.
+
+- Makale sekiz yetişkin kedinin in-vivo DTI verisini ve 151 CATLAS bölgesine dayalı yapısal connectome oluşturma yöntemini bildirir.
+- Kayıt, makaledeki yol açıklamalarını bölge düzeyinde özetler; her CATLAS parseli için ayrı kenar veya yönlü sinyal akışı üretmez.
+- Dört beyincik yolu, makaledeki ayrı adlarıyla kaydedilir; eski atlas kaydındaki genel `cerebellar_tracts` ailesiyle ilişkilidir.
+- Bağlantı gücü, sinaps sayısı ve yönlü nöral bilgi akışı uydurulmaz.
+- Bu kaynak kayıt denetimi biyolojik doğrulama değildir; yalnızca verinin makale açıklamasıyla izlenebilirliğini denetler.
+
+Kaynak: Johnson et al. (2020), [Frontiers in Neuroanatomy](https://doi.org/10.3389/fnana.2020.00001).
