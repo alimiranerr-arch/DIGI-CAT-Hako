@@ -722,3 +722,15 @@ Etap 46'daki tekillik denetimi, aynı görüntü karesinde birden fazla kedinin 
 - Aynı kaynak kare kimliğinin iki farklı takip edilen özne için kullanılması geçerlidir.
 - Aynı kaynak kare ve aynı özne ikilisinin bir partide iki kez kabul edilmesi hata üretir.
 - Bu kontrol veri ilişkilendirme tutarlılığıdır; özne takibinin gerçek hayattaki kedi kimliğini doğru belirlediğini kanıtlamaz.
+
+
+## Etap 49 — poz paketlerinde çift beyin girdisini engelleme
+
+`CatPoseBrainBridge.ingestPoseRecords()`, aynı pakette aynı `recordId + subjectId` ikilisi için yalnızca ilk başarılı kaydı kabul eder.
+
+- Aynı kaynak kare ve aynı takip edilen özne ikinci kez gelirse tekrar reddedilir; ikinci beyin uyarımı yapılmaz.
+- Aynı kaynak karede farklı takip edilen özneler ayrı kayıtlar olarak kabul edilir.
+- Geçersiz bir kayıt kimlik çiftini rezerve etmez; ardından gelen geçerli kayıt işlenebilir.
+- Tekil `ingest()` ve `ingestPoseRecord()` çağrılarının mevcut davranışı korunur.
+
+Bu koruma yalnızca parti içindeki tekrarları önler; farklı partiler arasında kalıcı tekrar takibi veya gerçek hayvan kimliği doğrulaması sağlamaz.
