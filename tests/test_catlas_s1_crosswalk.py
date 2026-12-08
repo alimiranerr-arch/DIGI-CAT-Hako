@@ -54,7 +54,7 @@ class CatlasS1CrosswalkTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "atlas.js"
             import json
-            path.write_text("const LABEL_ROWS = " + json.dumps(altered) + "\\n];", encoding="utf-8")
+            path.write_text("const LABEL_ROWS = " + json.dumps(altered) + "\n];", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "keys are not unique"):
                 MODULE.load_atlas(path)
 
