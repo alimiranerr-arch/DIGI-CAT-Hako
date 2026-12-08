@@ -942,3 +942,19 @@ Europe PMC'nin resmî REST uç noktası `/{PMCID}/supplementaryFiles` ile ek dos
 - Bu otomasyonun canlı sonucu henüz doğrulanmadı.
 
 Test: `tests/test_europepmc_supplement_fetcher.py`.
+
+
+## Etap 66 — Johnson S1 tablosu içe aktarıldı
+
+Europe PMC REST uç noktası `PMC7026623/supplementaryFiles` başarıyla yanıt verdi (HTTP 200). ZIP arşivinden `Table_1.pdf` çıkarıldı; PDF 6 sayfa ve tablo PDF'nin 2–5. sayfalarında yer alıyor. Görsel ve metin incelemesiyle 1–151 arası 151 benzersiz bölge satırı doğrulandı.
+
+- Veri: `datasets/johnson-2020-supplementary-table-s1.csv`
+- Kaynak/provenans: `datasets/johnson-2020-supplementary-table-s1.metadata.json`
+- Kaynak PDF SHA-256: `1bd9275e7d628142c9a748447fbdc642ddff4f1bbfa5799149cb42e69eeb4040`
+- Kaynak ZIP SHA-256: `84cf0ca81636e5103ccdccad971926b1c4c963bfbf9f7d0e048e254221428096`
+- Tablo başlıkları, PDF'de göründüğü şekilde tutuldu. Açıklama paragrafında “strength” geçerken görünür tablo başlığında “participation coefficient” var; ayrı bir strength sütunu görünmüyor.
+- `CNB` ve `PFdlR` satırlarında görünür “Clustering Coefficient” sütun değeri 1.14. Kaynak değeri değiştirilmedi; anomali olarak işaretlendi.
+- Bu tablo düğüm başına ölçümler içerir; 151×151 çiftli bağlantı matrisi değildir. Simülatör sinaptik ağırlıkları olarak kullanılmaz.
+- Kaynak Frontiers makalesi CC-BY 4.0 ilkelerine göre atıfla yeniden kullanım sunar; üçüncü taraf materyal istisnaları korunmalıdır.
+
+Testler: `tests/test_johnson_s1_dataset.py` ve `brain/original/cat-connectome-source-evidence.test.js`.
