@@ -4,6 +4,10 @@ DIGI-CAT, kedi davranışlarını basit bir simülasyon ortamında incelemek iç
 
 > **Bilimsel sınır:** Bu proje gerçek bir kedinin beynini kopyalamaz; bilinç veya öznel deneyim simüle ettiğini iddia etmez. Etap 2, kedi nörobiyolojisinden esinlenen çok bölgeli, açıklanabilir bir hesaplamalı beyin prototipidir.
 
+## Çok çözünürlüklü mimari taslağı
+
+Biyolojik kaynakları, bölgesel popülasyonları ve seçilmiş mikrodevreleri bir araya getirmeye yönelik aşamalı tasarım [Çok Çözünürlüklü Mimari Taslağı](MULTISCALE_ARCHITECTURE.md) belgesindedir.
+
 ## Biyolojik ölçek denetimi
 
 Mevcut açık nöron prototipi, anatomik toplulaştırma ve gerçek biyolojik ölçek arasındaki farklar ile sonraki mimari gereksinimler [Biyolojik Ölçek Denetimi](BIOLOGICAL_SCALE_AUDIT.md) belgesinde açıklanır.
