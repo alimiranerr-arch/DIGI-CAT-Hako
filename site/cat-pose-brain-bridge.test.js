@@ -116,3 +116,37 @@ test("normalized pose ingestion accepts boundary coordinates",()=>{
   features:{shoulder_center:{x:0,y:1},mean_visible_confidence:.8}});
  assert.equal(result.available,true);
 });
+
+
+test("batch ingestion preserves order and reports accepted, rejected and motion totals",()=>{
+ const inputs=[];
+ const bridge=new CatPoseBrainBridge({stimulate:(kind,value)=>inputs.push({kind,value})});
+ const make=(subject,time,x,coordinate="image-normalized-0-to-1")=>({
+  subject_id:subject,record_id:subject+"-"+time,coordinate_system:coordinate,timestamp_seconds:time,
+  features:{shoulder_center:{x,y:.2},hip_center:{x,y:.6},mean_visible_confidence:.9}
+ });
+ const report=bridge.ingestPoseRecords([
+  make("cat-a",0,.1),make("cat-a",1,.3),make("cat-b",0,.7),make("cat-c",0,.5,"pixels")
+ ]);
+ assert.equal(report.total,4);
+ assert.equal(report.accepted,3);
+ assert.equal(report.rejected,1);
+ assert.equal(report.validMotion,1);
+ assert.deepEqual(report.subjects,["cat-a","cat-b","cat-c"]);
+ assert.deepEqual(report.results.map(result=>result.available),[true,true,true,false]);
+ assert.equal(inputs.length,3);
+});
+
+test("empty pose batches return a zeroed report without changing bridge state",()=>{
+ const bridge=new CatPoseBrainBridge({stimulate:()=>{}});
+ const report=bridge.ingestPoseRecords([]);
+ assert.deepEqual({total:report.total,accepted:report.accepted,rejected:report.rejected,validMotion:report.validMotion},
+  {total:0,accepted:0,rejected:0,validMotion:0});
+ assert.equal(bridge.samples,0);
+ assert.equal(bridge.previousBySubject.size,0);
+});
+
+test("batch ingestion rejects non-array input clearly",()=>{
+ const bridge=new CatPoseBrainBridge({stimulate:()=>{}});
+ assert.throws(()=>bridge.ingestPoseRecords(null),{name:"TypeError",message:"Pose batch must be an array"});
+});
