@@ -613,3 +613,23 @@ console.log(analyzeCatNeuronQualityReportHistory(history));
 - Raporlanan farklar yalnızca yazılım kalite kontrol sayaçlarıdır; biyolojik gelişme, öğrenme veya davranış değişimi anlamına gelmez.
 - Bu modül kalite raporlarını saklamaz veya otomatik zaman damgası eklemez; geçmiş kayıtlarını çağıran uygulama sağlamalıdır.
 - Tarih ve kayıt kimlikleri veri sağlayıcı tarafından verilmelidir; kaynak kayıtlar değiştirilmez.
+
+
+## Etap 41 — kronolojik geçmiş analizi bütünlük denetimi
+
+`brain/original/cat-neuron-quality-report-history-audit.js`, Etap 40 geçmiş analizini özgün anlık kayıtları kullanarak yeniden üretir ve saklanan analizle karşılaştırır.
+
+Örnek:
+```js
+import { analyzeCatNeuronQualityReportHistory } from "./brain/original/cat-neuron-quality-report-history.js";
+import { auditCatNeuronQualityReportHistory } from "./brain/original/cat-neuron-quality-report-history-audit.js";
+
+const analysis = analyzeCatNeuronQualityReportHistory(history);
+const audit = auditCatNeuronQualityReportHistory(history, analysis);
+console.log(audit.valid, audit.errors);
+```
+
+- Karşılaştırma farkları, özet sayaçları ve uyumluluk işaretleri kaynak geçmişten yeniden hesaplanır.
+- Değiştirilmiş analizler ve biyolojik doğrulama iddiaları yakalanır.
+- Geçerli ve engellenmiş analiz çıktıları denetlenebilir; kaynak geçmiş ve analiz değiştirilmez.
+- Bu kontrol yalnızca yazılım raporu bütünlüğüdür; biyolojik doğrulama değildir.
