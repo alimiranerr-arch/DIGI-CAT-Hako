@@ -657,3 +657,16 @@ console.log(audit.valid, audit.errors);
 - Kayıt kimliği sonuçta korunur; doğrudan merkez gönderen eski `ingest()` çağrıları geriye dönük uyumludur.
 
 Bu bağlantı yalnızca 2B poz hareketini basit görsel girdi yoğunluğuna dönüştürür. Güven puanı, anotasyon kalitesine ilişkin bir işarettir; biyolojik kesinlik, duygu veya niyet ölçümü değildir.
+
+
+## Etap 44 — poz koordinat sistemi doğrulaması
+
+`ingestPoseRecord()` artık dönüştürücü çıktısının `image-normalized-0-to-1` koordinat sistemini açıkça bildirmesini ister.
+
+- Omuz/kalça merkezleri yalnızca 0–1 aralığındaki normalize görüntü koordinatlarıysa kabul edilir.
+- Görüntü sınırları dışındaki veya bozuk landmark değerleri beyin girdisine ulaşmadan reddedilir.
+- Desteklenmeyen koordinat sistemleri reddedilir; piksel koordinatları normalizeymiş gibi yorumlanmaz.
+- 0 ve 1 sınır değerleri geçerlidir.
+- Reddedilen kayıtlar özne hareket geçmişini değiştirmez.
+
+Bu denetim, veri biçimi ve koordinat güvenliğidir; gerçek 3B konum veya biyolojik doğruluk sağlamaz.
