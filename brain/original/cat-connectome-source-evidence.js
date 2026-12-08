@@ -53,6 +53,18 @@ export const CAT_CONNECTOME_SOURCE_EVIDENCE = Object.freeze({
     linkedFromArticleSupplementaryMaterialSection: true,
     contentRetrievedAndInspected: false,
     expectedContent: "supplementary-table-s1-node-level-connectivity-metrics",
+    accessRoutes: Object.freeze([
+      Object.freeze({
+        provider: "Europe PMC",
+        method: "getSupplementaryFiles",
+        transport: "SOAP",
+        requestId: "PMC7026623",
+        response: "ZIP attachment",
+        documentationUrl: "https://dev.europepmc.org/docs/EBI_Europe_PMC_Web_Service_Reference.pdf",
+        documentationStatus: "officially_documented",
+        liveRetrievalTested: false,
+      }),
+    ]),
   }),
   cornellFiles: Object.freeze([
     "Johnson_FelineWhiteMatterAtlas_Readme_2019.txt",
@@ -112,6 +124,16 @@ export function auditCatConnectomeSourceEvidence(evidence = CAT_CONNECTOME_SOURC
   }
   if (supplement?.contentRetrievedAndInspected !== false) {
     errors.push({ code: "unsupported_supplement_content_inspection_claim", message: "The supplementary PDF has not yet been downloaded and inspected." });
+  }
+  const accessRoute = supplement?.accessRoutes?.find(route => route?.provider === "Europe PMC" && route?.method === "getSupplementaryFiles");
+  if (!accessRoute
+    || accessRoute.transport !== "SOAP"
+    || accessRoute.requestId !== "PMC7026623"
+    || accessRoute.response !== "ZIP attachment"
+    || accessRoute.documentationStatus !== "officially_documented"
+    || accessRoute.liveRetrievalTested !== false
+    || !accessRoute.documentationUrl) {
+    errors.push({ code: "supplementary_access_route_mismatch", message: "The documented Europe PMC SOAP route must remain marked as documented but not live-tested." });
   }
   if (!Array.isArray(evidence?.cornellFiles) || evidence.cornellFiles.length !== 4) {
     errors.push({ code: "cornell_file_inventory_mismatch", message: "The verified visible Cornell listing contains four named files." });
