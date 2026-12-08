@@ -18,8 +18,7 @@ def load_atlas(path=ATLAS_JS):
     text = Path(path).read_text(encoding="utf-8")
     marker = "const LABEL_ROWS = "
     start = text.index(marker) + len(marker)
-    end = text.index("\n];", start) + 2
-    rows = json.loads(text[start:end])
+    rows, _ = json.JSONDecoder().raw_decode(text[start:])
     keys = [f"{r['label']}{r['hemisphere']}" for r in rows]
     if len(keys) != len(set(keys)):
         raise ValueError("CATLAS concatenated label/hemisphere keys are not unique")
