@@ -971,3 +971,17 @@ Johnson S1 tablosundaki 151 satırın tamamı CATLAS etiket tablosuyla tam metin
 - Sonuç: 151/151 S1 satırı eşleşti; 155 CATLAS etiketinden 4'ü S1'de bulunmuyor: ALd-L, ALd-R, ALv-L, ALv-R.
 - S1'nin lobar parcellation alanı ile CATLAS'ın atlas grubu ayrı sınıflandırmalar olarak tutulur; aynı şeymiş gibi birleştirilmez.
 - Bu yalnızca tanımlayıcı etiket eşlemesidir; anatomik sınırların, lif yollarının veya sinaptik bağlantıların doğrulandığı anlamına gelmez.
+
+
+## Etap 68 — CATLAS seçili bölge S1 ölçümleri
+
+3D CATLAS görüntüleyicisine Johnson et al. (2020) S1 düğüm ölçümleri bağlandı. Kullanıcı bir CATLAS bölgesini listeden veya 3D yüzeyden seçtiğinde, voxel değeri üzerinden kesin S1 crosswalk kaydı bulunur ve dört kaynak ölçümü ayrı panelde gösterilir: betweenness centrality, degree, participation coefficient ve clustering coefficient.
+
+- Lookup modülü: `site/cat-atlas-region-metrics.js`
+- Testler: `site/cat-atlas-region-metrics.test.js`
+- Görüntüleyici: `site/cat-atlas-viewer.js`
+- Arayüz: `site/index.html`
+- Üretim varsayılanında 151 satırın tamamı zorunludur; eksik, yinelenen veya etiket uyuşmazlığı bulunan eşlemeler reddedilir.
+- Ölçümler başarısız yüklenirse 3D atlas çalışmaya devam eder ve panel açıklayıcı hata mesajı gösterir.
+- Bu düğüm ölçümleri sinaptik ağırlık, bağlantı matrisi, davranış veya duygu ölçümü değildir.
+- Tarayıcıda gerçek CATLAS dosyasıyla WebGL uçtan uca testi bu CI adımında yapılmaz; CI lookup mantığını ve JavaScript sözdizimini doğrular.
