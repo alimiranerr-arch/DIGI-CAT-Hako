@@ -106,3 +106,14 @@ Kayıtlı tarif örnekleri:
 Bu kayıtlar kaynakta tarif edilen anatomik kapsamı korur; tek tek CATLAS parselleri arasında yeni kenarlar, sinapslar, bağlantı ağırlıkları veya nedensel/yönlü sinyal akışı türetmez. Dört beyincik yolu ayrı adlarla kaydedilir. Denetleyici yalnızca kayıt şemasını ve kaynak izini denetler; bağımsız biyolojik doğrulama yapmaz.
 
 Kaynak: Johnson et al. (2020), [Stereotaxic Diffusion Tensor Imaging White Matter Atlas for the in vivo Domestic Feline Brain](https://doi.org/10.3389/fnana.2020.00001).
+
+
+## Etap 60 — connectome matrisi içe aktarma denetimi
+
+`tools/audit_connectome_matrix.py`, ileride elde edilecek kaynaklı bir yapısal bağlantı matrisinin 151 düğüm, etiket, boyut, sayısal değer, negatif değer ve simetri bütünlüğünü denetler. JSON ve etiketli CSV kabul edilir. Köşegen değerleri kaynakta belirtilen konvansiyon doğrulanmadan sıfırlanmaz; sıfır olmayan değerler uyarı olarak raporlanır.
+
+Johnson et al. (2020), 2 milyon streamline ve SIFT2 ağırlıklarıyla 151 CATLAS bölgesini düğüm olarak kullanan yapısal connectome oluşturduğunu bildirir. Cornell CC0 kaydının görünür dosya listesinde popülasyon haritaları, beyaz cevher maskeleri ve tractography dosyaları bulunur; 151×151 matris ayrı dosya olarak listelenmemiştir. Bu nedenle bu etap matrisi içe aktarmış değildir. Kaynak matris elde edilince dosya önce bu denetimden geçirilecek, kaynak etiketleri ve veri sürümü korunacaktır.
+
+Denetim yazılım/veri biçimi tutarlılığını ölçer; biyolojik doğruluk, sinaps topolojisi veya yönlü sinyal akışı doğrulamaz. Testlerdeki küçük matrisler yalnızca sentetik yazılım fikstürleridir.
+
+Kaynaklar: [Johnson et al. (2020)](https://doi.org/10.3389/fnana.2020.00001); [Cornell CC0 dataset](https://doi.org/10.7298/X48W3BHQ.2).
