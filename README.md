@@ -683,3 +683,15 @@ Bu denetim, veri biçimi ve koordinat güvenliğidir; gerçek 3B konum veya biyo
 - Boş paket sıfır sayaçlı rapor verir; dizi olmayan girdi açık bir `TypeError` üretir.
 
 Bu rapor yalnızca veri aktarımının yazılımsal özetidir. Hareket adayı sayısı, biyolojik davranış veya sinirsel aktivite kanıtı değildir.
+
+
+## Etap 45 — pose veri partisi rapor denetimi
+
+`site/cat-pose-batch-audit.js`, Etap 43'teki `ingestPoseRecords()` çıktısını yapısal olarak denetler. Toplam/kabul/red/hareket sayaçlarını, benzersiz özne özetini, sonuç durumlarını, ret nedenlerini ve kabul edilen görsel girdilerin 0–1 aralığını yeniden kontrol eder.
+
+- Rapor sayaçları sonuç kayıtlarıyla uyuşmuyorsa denetim başarısız olur.
+- Kabul edilen girdilerde görsel yoğunluk 0–1 dışında olamaz.
+- Reddedilen girdilerde açıklayıcı neden kodu bulunmalıdır.
+- Bu denetim yalnızca rapor bütünlüğünü kontrol eder; poz tahmininin, davranış etiketinin veya biyolojik yorumun doğruluğunu kanıtlamaz.
+- Kaynak rapor değiştirilmez.
+
