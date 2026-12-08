@@ -4,7 +4,7 @@ export const CAT_POSE_SOURCE_HISTORY_SNAPSHOT_SCHEMA="digicat-pose-source-histor
 export const CAT_POSE_SOURCE_HISTORY_REPORT_SCHEMA="digicat-pose-source-history-report-1.0";
 
 function canonicalUtc(value) {
-  if(typeof value!=="string"||!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$/.test(value)) return false;
+  if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)) return false;
   const time=Date.parse(value);
   return Number.isFinite(time)&&new Date(time).toISOString()===value;
 }
