@@ -184,3 +184,46 @@ test("an invalid record does not reserve its source frame and subject pair",()=>
  assert.equal(report.rejected,1);
  assert.equal(report.results[1].available,true);
 });
+
+
+test("duplicate source frame and subject are rejected across separate batches",()=>{
+ const inputs=[];const bridge=new CatPoseBrainBridge({stimulate:(kind,value)=>inputs.push(value)});
+ const make=(time)=>({subject_id:"cat-a",record_id:"frame-shared",coordinate_system:"image-normalized-0-to-1",
+  timestamp_seconds:time,features:{shoulder_center:{x:.2,y:.2},hip_center:{x:.2,y:.6},mean_visible_confidence:.9}});
+ const first=bridge.ingestPoseRecords([make(0)]);
+ const second=bridge.ingestPoseRecords([make(1)]);
+ assert.equal(first.accepted,1);
+ assert.equal(second.accepted,0);
+ assert.equal(second.rejected,1);
+ assert.equal(second.results[0].reason,"duplicate-source-record-subject");
+ assert.equal(inputs.length,1);
+ assert.equal(bridge.samples,1);
+});
+
+test("cross-batch source identity tracking remains separate for different subjects",()=>{
+ const inputs=[];const bridge=new CatPoseBrainBridge({stimulate:()=>inputs.push(true)});
+ const make=(subject,time)=>({subject_id:subject,record_id:"shared-frame",coordinate_system:"image-normalized-0-to-1",
+  timestamp_seconds:time,features:{shoulder_center:{x:.2,y:.2},hip_center:{x:.2,y:.6},mean_visible_confidence:.9}});
+ assert.equal(bridge.ingestPoseRecords([make("cat-a",0)]).accepted,1);
+ assert.equal(bridge.ingestPoseRecords([make("cat-b",0)]).accepted,1);
+ assert.equal(inputs.length,2);
+});
+
+test("reset for one subject clears only that subject's source identity history",()=>{
+ const bridge=new CatPoseBrainBridge({stimulate:()=>{}});
+ const make=(subject,time)=>({subject_id:subject,record_id:"frame-1",coordinate_system:"image-normalized-0-to-1",
+  timestamp_seconds:time,features:{shoulder_center:{x:.2,y:.2},hip_center:{x:.2,y:.6},mean_visible_confidence:.9}});
+ bridge.ingestPoseRecords([make("cat-a",0),make("cat-b",0)]);
+ bridge.reset("cat-a");
+ assert.equal(bridge.ingestPoseRecords([make("cat-a",1)]).accepted,1);
+ assert.equal(bridge.ingestPoseRecords([make("cat-b",1)]).rejected,1);
+});
+
+test("full reset clears source identity history for all subjects",()=>{
+ const bridge=new CatPoseBrainBridge({stimulate:()=>{}});
+ const make=(time)=>({subject_id:"cat-a",record_id:"frame-1",coordinate_system:"image-normalized-0-to-1",
+  timestamp_seconds:time,features:{shoulder_center:{x:.2,y:.2},hip_center:{x:.2,y:.6},mean_visible_confidence:.9}});
+ bridge.ingestPoseRecords([make(0)]);
+ bridge.reset();
+ assert.equal(bridge.ingestPoseRecords([make(1)]).accepted,1);
+});
