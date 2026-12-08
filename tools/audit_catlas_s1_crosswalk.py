@@ -18,7 +18,7 @@ def load_atlas(path=ATLAS_JS):
     text = Path(path).read_text(encoding="utf-8")
     marker = "const LABEL_ROWS = "
     start = text.index(marker) + len(marker)
-    end = text.index("\\n];", start) + 2
+    end = text.index("\n];", start) + 2
     rows = json.loads(text[start:end])
     keys = [f"{r['label']}{r['hemisphere']}" for r in rows]
     if len(keys) != len(set(keys)):
@@ -96,7 +96,7 @@ def main():
         ],
         "biologicalValidation": "not_performed"
     }
-    args.metadata.write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    args.metadata.write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({"sourceRows":len(source),"atlasRows":len(atlas),"matched":len(crosswalk),"atlasOnly":len(extras)}, indent=2))
 
 
