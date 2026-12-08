@@ -670,3 +670,16 @@ Bu bağlantı yalnızca 2B poz hareketini basit görsel girdi yoğunluğuna dön
 - Reddedilen kayıtlar özne hareket geçmişini değiştirmez.
 
 Bu denetim, veri biçimi ve koordinat güvenliğidir; gerçek 3B konum veya biyolojik doğruluk sağlamaz.
+
+
+## Etap 45 — sıralı poz paketi işleme ve özet raporu
+
+`CatPoseBrainBridge.ingestPoseRecords(records)`, dönüştürücüden gelen normalize poz kayıtlarını tek çağrıda, verilen sırayı koruyarak işler.
+
+- Her kayıt için ayrı kabul/ret sonucu döndürür; kayıtların sırası değiştirilmez.
+- Toplam, kabul edilen, reddedilen ve hareket hesabı yapılabilen kayıt sayıları raporlanır.
+- Pakette görülen özne kimlikleri sıralı ve tekrarsız listelenir.
+- Bozuk koordinat sistemli kayıt reddedilirken diğer geçerli kayıtlar işlenmeye devam eder.
+- Boş paket sıfır sayaçlı rapor verir; dizi olmayan girdi açık bir `TypeError` üretir.
+
+Bu rapor yalnızca veri aktarımının yazılımsal özetidir. Hareket adayı sayısı, biyolojik davranış veya sinirsel aktivite kanıtı değildir.
