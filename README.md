@@ -862,3 +862,19 @@ JSON şeması: `digicat-connectome-matrix-1.0`; rapor şeması: `digicat-connect
 Kaynaklar:
 - Johnson et al. (2020), [makale](https://doi.org/10.3389/fnana.2020.00001).
 - Johnson et al. (2019), [Cornell CC0 veri kaydı](https://doi.org/10.7298/X48W3BHQ.2).
+
+
+## Etap 61 — yayımlanmış connectome kaynağı ve veri erişilebilirliği denetimi
+
+`brain/original/cat-connectome-source-evidence.js`, Johnson et al. (2020) makalesinin bildirdiği kedi yapısal connectome'unu ve Cornell veri kaydında gerçekten listelenen dosyaları birbirinden ayırır.
+
+- Makale, sekiz yetişkin kediden elde edilen in-vivo DTI verisiyle, 2 milyon streamline ve SIFT2 ağırlıkları kullanılarak 151 CATLAS düğümlü ağırlıklı/yönsüz bir bağlantı matrisi oluşturulduğunu bildirir.
+- Bağlantı ağırlıkları, kaynakta seed ve target bölgelerinin voxel toplamlarına göre normalize edilmiştir.
+- Makaledeki Figure 5 matrisi görsel olarak sunar. Görselden piksel renkleriyle sayısal kenar ağırlığı türetilmez.
+- Supplementary Table S1 bölge etiketi ve lobar parselasyonun yanında betweenness centrality, degree, clustering coefficient ve strength gibi düğüm düzeyi ölçümleri verir. Bu tablo 151×151 çiftli kenar matrisi değildir.
+- Cornell CC0 kaydının doğrulanmış görünür dosya listesi README, population maps, WM tract masks ve WM tract tractography arşivlerinden oluşur. Ayrı bir sayısal 151×151 matris dosyası bu listede tanımlanmamıştır.
+- Denetim hiçbir bağlantı ağırlığı üretmez veya içe aktarılmış gibi göstermez. Gerçek matris dosyası bulunana kadar `importedIntoProject: false` kalır.
+
+Denetim raporu şeması: `digicat-connectome-source-audit-1.0`. Bu kaynak erişilebilirliği/iddia tutarlılığı denetimidir; biyolojik doğrulama değildir.
+
+Kaynaklar: [Johnson et al. (2020) makalesi](https://doi.org/10.3389/fnana.2020.00001); [Cornell CC0 veri kaydı](https://doi.org/10.7298/X48W3BHQ.2).
