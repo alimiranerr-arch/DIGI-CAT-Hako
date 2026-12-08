@@ -644,3 +644,16 @@ console.log(audit.valid, audit.errors);
 - İzin verilen zaman aralığından daha büyük boşlukta yeni temel alınır; bu boşluk hareket olarak yorumlanmaz.
 - Her öznenin zaman çizgisi ayrı tutulur; sayaçlar test edilebilir.
 - Bu köprü yalnızca 2B görüntü hareketinden sınırlı bir görsel girdi üretir. Duygu, niyet, gerçek sinir etkinliği veya biyolojik kedi davranışı çıkarımı yapmaz.
+
+
+## Etap 43 — normalize edilmiş poz verisini görsel girdiye bağlama
+
+`site/cat-pose-brain-bridge.js` artık `tools/convert_crcd_pose.py` çıktısındaki kayıtları doğrudan `ingestPoseRecord()` ile kabul eder.
+
+- Gövde merkezi, mevcut omuz ve kalça merkezlerinin ortalamasından hesaplanır; yalnızca biri varsa o kullanılır.
+- Gövde işaretleri yoksa kayıt reddedilir; konum tahmin edilmez.
+- `mean_visible_confidence` geçerli 0–1 aralığında değilse kayıt reddedilir.
+- Görsel girdi şiddeti, poz güveniyle çarpılarak düşük güvenli karelerin etkisi azaltılır.
+- Kayıt kimliği sonuçta korunur; doğrudan merkez gönderen eski `ingest()` çağrıları geriye dönük uyumludur.
+
+Bu bağlantı yalnızca 2B poz hareketini basit görsel girdi yoğunluğuna dönüştürür. Güven puanı, anotasyon kalitesine ilişkin bir işarettir; biyolojik kesinlik, duygu veya niyet ölçümü değildir.
