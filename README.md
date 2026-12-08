@@ -761,3 +761,16 @@ Kayıt defteri kalıcı disk/veritabanı saklaması değildir; sayfa/köprü ör
 - Sınır geçersizse köprü kurulurken açık `RangeError` üretilir.
 
 Bu özellik yalnızca uygulamanın bellek kullanımını sınırlar. Veri kaynağı kimliklerinin kalitesini, gerçek hayvan kimliğini veya davranış etiketlerinin biyolojik doğruluğunu doğrulamaz.
+
+
+## Etap 52 — kaynak kayıt geçmişi çalışma zamanı raporu
+
+`CatPoseBrainBridge.getSourceRecordHistoryReport()` çağrısı, yinelenen kaynak kare/özne geçmişinin o anki bellek durumunu salt-okunur bir rapor olarak sunar.
+
+- Şema: `digicat-pose-source-history-report-1.0`
+- Takip edilen kayıt sayısı, sınır, kullanım oranı, özne sayısı ve FIFO çıkarma sayısı raporlanır.
+- İç harita sayısı ile kuyruktaki etkin kayıtlar karşılaştırılır; tutarsızlıklar `issues` alanında belirtilir.
+- Rapor ve `issues` dizisi dondurulmuş olarak döndürülür; köprü iç durumunu değiştirmez.
+- `reset()` tüm geçmişi ve çıkarma sayacını sıfırlar; `reset(subjectId)` yalnızca ilgili öznenin geçmişini temizler.
+
+Bu rapor yazılımın kendi bellek/kayıt defteri tutarlılığını denetler; veri etiketlerinin veya biyolojik yorumların doğruluğunu ölçmez.
