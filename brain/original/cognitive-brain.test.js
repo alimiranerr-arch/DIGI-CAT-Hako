@@ -776,3 +776,16 @@ test("browser video bridge feeds only measured visual motion into brain sensory 
   assert.equal(bridge.samples,0);
   assert.equal(bridge.sample({videoWidth:0,videoHeight:0,readyState:0}).available,false);
 });
+
+test("virtual neuron counts use ceiling and match allocated aggregate units",()=>{
+  assert.equal(getVirtualNeuronCount("hippocampus"),9);
+  assert.equal(getVirtualNeuronCount("cerebral_cortex"),242);
+  assert.equal(getVirtualNeuronCount("cerebellum"),943);
+  assert.equal(getVirtualNeuronCount("rest_of_brain"),23);
+  assert.equal(getVirtualNeuronCount("olfactory_bulb"),null);
+  const b=brain();
+  for(const [region,units] of Object.entries(b.anatomicalPopulations)){
+    assert.equal(b.virtualNeuronCounts[region],units.length);
+    assert.equal(units.reduce((sum,unit)=>sum+unit.representedNeurons,0),CAT_NEURON_ATLAS.regions[region].neurons);
+  }
+});
