@@ -12,15 +12,45 @@ function midpoint(a,b) {
   return a&&b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2}:null;
 }
 export class CatPoseBrainBridge {
-  constructor(brain,{gain=1,maxGapSeconds=2}={}) {
+  constructor(brain,{gain=1,maxGapSeconds=2,maxTrackedSourceRecords=10000}={}) {
     if(!brain||typeof brain.stimulate!=="function") throw new TypeError("A brain with stimulate(kind,intensity) is required");
+    if(!Number.isSafeInteger(maxTrackedSourceRecords)||maxTrackedSourceRecords<1||maxTrackedSourceRecords>100000)
+      throw new RangeError("maxTrackedSourceRecords must be an integer from 1 to 100000");
     this.brain=brain;
     this.gain=Math.max(0,Math.min(4,Number(gain)||0));
     this.maxGapSeconds=Math.max(.01,Number(maxGapSeconds)||2);
+    this.maxTrackedSourceRecords=maxTrackedSourceRecords;
     this.previousBySubject=new Map();
     this.seenSourceRecordsBySubject=new Map();
+    this.sourceRecordOrder=[];
+    this.sourceRecordOrderHead=0;
+    this.trackedSourceRecordCount=0;
     this.samples=0;
     this.rejectedOutOfOrder=0;
+  }
+  rememberSourceRecord(subjectId,recordId) {
+    let records=this.seenSourceRecordsBySubject.get(subjectId);
+    if(!records) { records=new Map();this.seenSourceRecordsBySubject.set(subjectId,records); }
+    const token=Symbol("source-record");
+    records.set(recordId,token);
+    this.sourceRecordOrder.push({subjectId,recordId,token});
+    this.trackedSourceRecordCount++;
+    while(this.trackedSourceRecordCount>this.maxTrackedSourceRecords) {
+      const oldest=this.sourceRecordOrder[this.sourceRecordOrderHead++];
+      const current=this.seenSourceRecordsBySubject.get(oldest.subjectId);
+      if(current?.get(oldest.recordId)===oldest.token) {
+        current.delete(oldest.recordId);
+        this.trackedSourceRecordCount--;
+        if(current.size===0) this.seenSourceRecordsBySubject.delete(oldest.subjectId);
+      }
+    }
+    this.compactSourceRecordOrder();
+  }
+  compactSourceRecordOrder() {
+    if(this.sourceRecordOrderHead>1024&&this.sourceRecordOrderHead*2>=this.sourceRecordOrder.length) {
+      this.sourceRecordOrder=this.sourceRecordOrder.slice(this.sourceRecordOrderHead);
+      this.sourceRecordOrderHead=0;
+    }
   }
   // Accepts one normalized record emitted by tools/convert_crcd_pose.py.
   ingestPoseRecord(record) {
@@ -58,10 +88,7 @@ export class CatPoseBrainBridge {
         return {available:false,reason:"duplicate-source-record-subject",subjectId,recordId};
       const result=this.ingestPoseRecord(record);
       // Only successful records reserve their identity across subsequent batches.
-      if(result.available&&hasIdentity) {
-        if(!seenForSubject) this.seenSourceRecordsBySubject.set(subjectId,new Set([recordId]));
-        else seenForSubject.add(recordId);
-      }
+      if(result.available&&hasIdentity) this.rememberSourceRecord(subjectId,recordId);
       return result;
     });
     const accepted=results.filter(result=>result.available);
@@ -110,11 +137,18 @@ export class CatPoseBrainBridge {
   reset(subjectId) {
     if(subjectId===undefined) {
       this.previousBySubject.clear();this.seenSourceRecordsBySubject.clear();
+      this.sourceRecordOrder=[];this.sourceRecordOrderHead=0;this.trackedSourceRecordCount=0;
       this.samples=0;this.rejectedOutOfOrder=0;
     } else {
       const subject=String(subjectId);
       this.previousBySubject.delete(subject);
+      const records=this.seenSourceRecordsBySubject.get(subject);
+      if(records) this.trackedSourceRecordCount-=records.size;
       this.seenSourceRecordsBySubject.delete(subject);
+      // Drop stale queue entries so repeated subject resets cannot grow the queue.
+      this.sourceRecordOrder=this.sourceRecordOrder.slice(this.sourceRecordOrderHead)
+        .filter(entry=>this.seenSourceRecordsBySubject.get(entry.subjectId)?.get(entry.recordId)===entry.token);
+      this.sourceRecordOrderHead=0;
     }
   }
 }
