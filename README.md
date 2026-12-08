@@ -878,3 +878,18 @@ Kaynaklar:
 Denetim raporu şeması: `digicat-connectome-source-audit-1.0`. Bu kaynak erişilebilirliği/iddia tutarlılığı denetimidir; biyolojik doğrulama değildir.
 
 Kaynaklar: [Johnson et al. (2020) makalesi](https://doi.org/10.3389/fnana.2020.00001); [Cornell CC0 veri kaydı](https://doi.org/10.7298/X48W3BHQ.2).
+
+## Etap 62 — connectome düğüm ölçümleri denetimi
+
+`tools/audit_connectome_node_metrics.py`, Johnson et al. (2020) Supplementary Table S1 biçimindeki bölge bazlı ölçümleri JSON veya CSV olarak denetler. Zorunlu alanlar bölge kimliği/etiketi, lobar parselasyon, betweenness centrality, degree, clustering coefficient ve strength değerleridir.
+
+- Bölge kimliklerinin benzersizliği, eksik etiketler ve kaynak kimliği kontrol edilir.
+- Sayısal değerlerin sonlu ve geçerli aralıkta olması denetlenir; degree tam sayı, clustering coefficient 0–1 aralığında olmalıdır.
+- Beklenen satır sayısı yalnızca açıkça `--expected-rows` ile verilirse kontrol edilir; Supplementary Table S1'in satır kapsamı doğrulanmadan 151 varsayılmaz.
+- Bu veri düğüm başına özet ölçümlerdir; 151×151 kenar ağırlığı matrisi değildir.
+- Test verileri sentetiktir. Gerçek Supplementary Table S1 dosyası bu etapta projeye aktarılmış değildir.
+
+JSON şeması: `digicat-connectome-node-metrics-1.0`; rapor şeması: `digicat-connectome-node-metrics-audit-1.0`.
+
+Örnek:
+`python tools/audit_connectome_node_metrics.py node-metrics.csv --output node-metrics-audit.json`
