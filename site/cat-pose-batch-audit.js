@@ -19,6 +19,9 @@ export function auditPoseBatchReport(report) {
   if(!isInt(report.rejected)||report.rejected!==rejected.length) issues.push("rejected-mismatch");
   if(!isInt(report.validMotion)||report.validMotion!==validMotion.length) issues.push("valid-motion-mismatch");
   if(accepted.length+rejected.length!==total) issues.push("invalid-result-status");
+  const acceptedRecordIds=accepted.map(r=>r.recordId).filter(id=>typeof id==="string"&&id.length>0);
+  if(new Set(acceptedRecordIds).size!==acceptedRecordIds.length)
+    issues.push("duplicate-accepted-record-id");
   const subjects=[...new Set(results.map(r=>String(r?.subjectId??"unknown")))].sort();
   if(!Array.isArray(report.subjects)||JSON.stringify(report.subjects)!==JSON.stringify(subjects))
     issues.push("subject-summary-mismatch");
