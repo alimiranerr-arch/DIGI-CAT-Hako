@@ -985,3 +985,12 @@ Johnson S1 tablosundaki 151 satırın tamamı CATLAS etiket tablosuyla tam metin
 - Ölçümler başarısız yüklenirse 3D atlas çalışmaya devam eder ve panel açıklayıcı hata mesajı gösterir.
 - Bu düğüm ölçümleri sinaptik ağırlık, bağlantı matrisi, davranış veya duygu ölçümü değildir.
 - Tarayıcıda gerçek CATLAS dosyasıyla WebGL uçtan uca testi bu CI adımında yapılmaz; CI lookup mantığını ve JavaScript sözdizimini doğrular.
+
+
+## Etap 69 — GitHub Pages giriş sayfasına CATLAS entegrasyonu
+
+Önceki Etap 68 arayüzü `site/index.html` içinde bulunuyordu; GitHub Pages ise depo kökündeki `index.html` dosyasını yayınladığı için gerçek canlı giriş sayfasında atlas bölümü henüz görünmüyordu. Bu aşamada CATLAS bölümü, S1 ölçüm paneli ve görüntüleyici modül yüklemesi kök `index.html` dosyasına da eklendi. NIfTI okuyucu import map'e eklendi.
+
+- S1 CSV URL'leri artık görüntüleyici modülünün konumuna göre `new URL(..., import.meta.url)` ile çözülür; sayfanın kökte veya `site/` altında açılmasına bağlı değildir.
+- Ölçüm biçimleyicisi gerçek satır sonları üretir.
+- Canlı 3D WebGL etkileşimi bu aşamada gerçek tarayıcıda henüz uçtan uca doğrulanmadı; CI testleri bu sınırlamayı ortadan kaldırmaz.
