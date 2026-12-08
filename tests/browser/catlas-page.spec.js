@@ -34,3 +34,50 @@ import { test, expect } from "@playwright/test";
   expect(failedLocalResponses).toEqual([]);
   expect(pageErrors).toEqual([]);
 });
+
+
+test("CATLAS atlas renders a synthetic NIfTI surface and selects mapped S1 region", async ({ page }) => {
+  const niftiStub = `
+    export function isCompressed() { return false; }
+    export function decompress(bytes) { return bytes; }
+    export function isNIFTI() { return true; }
+    export function readHeader() {
+      return {
+        dims: [4, 4, 4, 4],
+        datatypeCode: 2,
+        numBitsPerVoxel: 8,
+        bitpix: 8,
+        littleEndian: true,
+        scl_slope: 1,
+        scl_inter: 0,
+        affine: [[1,0,0,0],[0,1,0,0],[0,0,1,0]],
+        qform_code: 1,
+        sform_code: 0
+      };
+    }
+    export function readImage() {
+      const voxels = new Uint8Array(64);
+      voxels[21] = 1;
+      voxels[22] = 2;
+      return voxels.buffer;
+    }
+  `;
+  await page.route("**/nifti-reader-js@0.8.1/+esm", route =>
+    route.fulfill({ status: 200, contentType: "text/javascript", body: niftiStub })
+  );
+  await page.route("https://raw.githubusercontent.com/CerebralSystemsLab/CATLAS/main/CATLAS.nii", route =>
+    route.fulfill({ status: 200, contentType: "application/octet-stream", body: "synthetic-nifti-fixture" })
+  );
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Gerçek CATLAS atlasını yükle" }).click();
+  await expect(page.locator("#catAtlasStatus")).toContainText("3D atlas hazır", { timeout: 20000 });
+  await expect(page.locator("#catAtlasViewport canvas")).toHaveCount(1);
+  const region = page.locator("#catAtlasRegion");
+  await expect(region.locator('option[value="1"]')).toContainText("Hipp");
+  await region.selectOption("1");
+  await expect(page.locator("#catAtlasRegionMetrics")).toContainText("Johnson S1 bölgesi: HippB (#1)");
+  await expect(page.locator("#catAtlasDetails")).toContainText("Yüzey üçgenleri:");
+  expect(pageErrors).toEqual([]);
+});
