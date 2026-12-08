@@ -136,3 +136,11 @@ Johnson et al. (2020) Supplementary Table S1, bölge kimliği/etiketi ve lobar p
 `tools/audit_connectome_node_metrics.py` JSON/CSV girişleri için ayrı bir denetim kapısı sağlar. Kimlik tekrarı, eksik bölge bilgisi, sayısal geçerlilik, negatif ölçümler, degree tam sayı koşulu ve clustering coefficient aralığını denetler. Beklenen satır sayısı varsayılan olarak zorunlu değildir; gerçek tablo kapsamı doğrulanmadan 151 satır kabulü yapılmaz.
 
 Bu araç yalnızca tablo biçimi ve kaynak izini denetler. Gerçek S1 dosyası henüz alınmadı; test fikstürleri sentetiktir. Kenar matrisi oluşturmaz ve biyolojik doğrulama yapmaz.
+
+## Etap 63 — kaynak bölge numarası / CATLAS etiket çapraz eşleme
+
+Johnson et al. (2020) makalesinin ek materyal bağlantısı Supplementary Table S1'i işaret eder. Makale bu tabloda bölge numarası, bölge etiketi, lobar parselasyon ve düğüm düzeyi bağlantı ölçümlerini sayar. S1 dosyası henüz indirilip doğrulanmadığından gerçek kaynak satırları projeye eklenmiş değildir.
+
+`cat-connectome-catlas-crosswalk.js` yalnızca açıkça verilmiş kaynak bölge numarası ve CATLAS voxel değerlerini eşleştirir. Etiket ve yarıküre, `catlas-label-atlas.js` içindeki kaynak CATLAS.txt satırıyla tam uyuşmalıdır. Eşleme otomatik etiket benzerliği, satır sırası veya tahmini yarıküre üzerinden yapılmaz.
+
+CATLAS etiket tablosunun 155 voxel satırı ile makalede connectome için bildirilen 151 düğüm farklı sayımlardır; doğrulanmış çapraz eşleme olmadan bunlar aynı kabul edilmez. Bu denetim yalnızca kimlik eşleşmesini kontrol eder; biyolojik doğrulama değildir.
