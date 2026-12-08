@@ -45,6 +45,15 @@ export const CAT_CONNECTOME_SOURCE_EVIDENCE = Object.freeze({
     representsPairwiseAdjacencyMatrix: false,
     note: "Node-level connectivity metrics are not the pairwise 151-by-151 edge-weight matrix.",
   }),
+  supplementaryAsset: Object.freeze({
+    id: "johnson-2020-supplementary-data-file",
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/instance/7026623/bin/Table_1.pdf",
+    format: "pdf",
+    reportedSizeBytes: 178500,
+    linkedFromArticleSupplementaryMaterialSection: true,
+    contentRetrievedAndInspected: false,
+    expectedContent: "supplementary-table-s1-node-level-connectivity-metrics",
+  }),
   cornellFiles: Object.freeze([
     "Johnson_FelineWhiteMatterAtlas_Readme_2019.txt",
     "Johnson_etal_2019_Population_maps.zip",
@@ -66,6 +75,7 @@ export function auditCatConnectomeSourceEvidence(evidence = CAT_CONNECTOME_SOURC
   const source = evidence?.source;
   const matrix = evidence?.matrix;
   const table = evidence?.supplementaryTable;
+  const supplement = evidence?.supplementaryAsset;
 
   if (evidence?.schema !== "digicat-connectome-source-evidence-1.0") {
     errors.push({ code: "unsupported_schema", message: "Unsupported connectome source evidence schema." });
@@ -94,6 +104,15 @@ export function auditCatConnectomeSourceEvidence(evidence = CAT_CONNECTOME_SOURC
   if (table?.representsPairwiseAdjacencyMatrix !== false) {
     errors.push({ code: "supplementary_table_misclassified", message: "Supplementary Table S1 contains node metrics, not pairwise adjacency weights." });
   }
+  if (supplement?.url !== "https://pmc.ncbi.nlm.nih.gov/articles/instance/7026623/bin/Table_1.pdf"
+    || supplement?.format !== "pdf"
+    || supplement?.reportedSizeBytes !== 178500
+    || supplement?.linkedFromArticleSupplementaryMaterialSection !== true) {
+    errors.push({ code: "supplementary_asset_metadata_mismatch", message: "The linked supplementary PDF metadata must match the article record." });
+  }
+  if (supplement?.contentRetrievedAndInspected !== false) {
+    errors.push({ code: "unsupported_supplement_content_inspection_claim", message: "The supplementary PDF has not yet been downloaded and inspected." });
+  }
   if (!Array.isArray(evidence?.cornellFiles) || evidence.cornellFiles.length !== 4) {
     errors.push({ code: "cornell_file_inventory_mismatch", message: "The verified visible Cornell listing contains four named files." });
   }
@@ -112,6 +131,8 @@ export function auditCatConnectomeSourceEvidence(evidence = CAT_CONNECTOME_SOURC
       cornellFileCount: Array.isArray(evidence?.cornellFiles) ? evidence.cornellFiles.length : null,
       matrixImported: matrix?.importedIntoProject === true,
       supplementaryTableIsAdjacencyMatrix: table?.representsPairwiseAdjacencyMatrix === true,
+      supplementaryPdfLinked: Boolean(supplement?.url),
+      supplementaryPdfInspected: supplement?.contentRetrievedAndInspected === true,
     }),
     biologicalValidation: "not_performed",
     interpretation: "This is a source-availability and claim-consistency audit, not a biological validation or matrix reconstruction.",
