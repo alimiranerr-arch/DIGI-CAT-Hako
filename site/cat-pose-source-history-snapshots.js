@@ -11,6 +11,13 @@ function canonicalUtc(value) {
 function validId(value) {
   return typeof value==="string"&&value.trim().length>0;
 }
+function snapshotFingerprint(payload) {
+  // FNV-1a is a lightweight accidental-change check, not a cryptographic signature.
+  const source=JSON.stringify(payload);
+  let hash=0x811c9dc5;
+  for(let i=0;i<source.length;i++) hash=Math.imul(hash^source.charCodeAt(i),0x01000193)>>>0;
+  return hash.toString(16).padStart(8,"0");
+}
 function validateReport(report) {
   if(!report||typeof report!=="object"||report.schema!==CAT_POSE_SOURCE_HISTORY_REPORT_SCHEMA)
     throw new TypeError("A supported source history report is required");
@@ -42,12 +49,13 @@ function validateReport(report) {
 export function createCatPoseSourceHistorySnapshot(report,{snapshotId,capturedAt}={}) {
   if(!validId(snapshotId)) throw new TypeError("snapshotId must be a non-empty string");
   if(!canonicalUtc(capturedAt)) throw new TypeError("capturedAt must be a canonical ISO 8601 UTC timestamp");
-  const snapshot={
+  const payload={
     schema:CAT_POSE_SOURCE_HISTORY_SNAPSHOT_SCHEMA,
     snapshotId:snapshotId.trim(),
     capturedAt,
     report:validateReport(report)
   };
+  const snapshot={...payload,fingerprint:snapshotFingerprint(payload)};
   return Object.freeze({...snapshot,report:Object.freeze({...snapshot.report,issues:Object.freeze([])})});
 }
 export function auditCatPoseSourceHistorySnapshot(snapshot) {
@@ -59,6 +67,9 @@ export function auditCatPoseSourceHistorySnapshot(snapshot) {
   try {
     const normalized=validateReport(snapshot.report);
     if(JSON.stringify(normalized)!==JSON.stringify(snapshot.report)) errors.push("report-content-mismatch");
+    const payload={schema:snapshot.schema,snapshotId:snapshot.snapshotId,capturedAt:snapshot.capturedAt,report:normalized};
+    if(typeof snapshot.fingerprint!=="string"||snapshot.fingerprint!==snapshotFingerprint(payload))
+      errors.push("fingerprint-mismatch");
   } catch(error) {
     errors.push("invalid-report");
   }
