@@ -83,3 +83,8 @@ Mimarinin başarısı en büyük nöron sayısı değil; kaynakla izlenebilir bi
 ## Bölgeler arası bağlantı kanıt kaydı
 
 `brain/original/cat-region-connectivity-evidence.js`, Johnson et al. (2020) kedi DTI beyaz cevher atlasında listelenen makroskopik yol ailelerini kayıt altına alır. Bu sürüm, yalnızca atlasın yol adını ve sınıfını doğrular. Yolun kesin başlangıç/bitiş bölgeleri, tekil akson/sinaps topolojisi ve yönlü bilgi akışı bu metadata'dan çıkarılamaz; uç noktalar ve yön bu yüzden bilinmiyor olarak kalır. Mevcut simülasyon bağlantıları ayrıca yazılım varsayımıdır ve bu kayıtlarla biyolojik connectome'a dönüştürülmez.
+
+
+## Yazılım yolu × anatomik kanıt uyumluluğu
+
+`brain/original/cat-model-pathway-compatibility-audit.js`, `CAT_NEURAL_PATHWAYS` içindeki davranışsal popülasyonlar arası 12 yazılım yolunu DTI atlası kayıtlarıyla karşılaştırır. `eat`, `play`, `rest` ve `explore` anatomik bölge adları değildir. DTI yol ailelerinin uç noktaları bu kayıtlarda çözülmediği için mevcut model yollarının hiçbiri anatomik bağlantı olarak doğrulanmaz. Denetim, her yolu açıkça model varsayımı olarak tutar; ileride karşılaştırma yapılabilmesi için kaynaklı anatomik uç noktalar ve popülasyon-bölge eşlemesi ister.
