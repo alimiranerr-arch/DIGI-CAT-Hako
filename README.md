@@ -704,3 +704,12 @@ Etap 45'teki `auditPoseBatchReport()`, kabul edilmiş poz kayıtlarının `recor
 - Kimliği olmayan sonuçlar bu tekillik kontrolüne dahil edilmez.
 - Reddedilmiş kayıtlar kabul edilmiş kaynak veriyi çoğaltmış sayılmaz.
 - Bu kontrol kayıt kimliği bütünlüğünü denetler; poz tahmininin veya davranış yorumunun doğruluğunu kanıtlamaz.
+
+
+## Etap 47 — kaynak kimliklerinin zorunlu tutulması
+
+`tools/convert_crcd_pose.py`, her poz kaydı için boş olmayan `record_id` veya `image_id` ile `subject_id` veya `cat_id` ister. Kimliği olmayan kayıtlar artık sessizce `unknown` etiketiyle dönüştürülmez. `site/cat-pose-batch-audit.js` de kabul edilmiş her sonucun boş olmayan `recordId` taşımasını denetler.
+
+- Kaynak kare kimliği ve takip edilen özne kimliği eksikse dönüştürme açık hata verir.
+- Kabul edilmiş poz sonucu kaynak kayıt kimliği taşımıyorsa parti denetimi başarısız olur.
+- Bu, izlenebilirlik ve veri ilişkilendirme kontrolüdür; özne kimliğinin gerçek dünyadaki hayvanı doğruladığı veya poz etiketinin doğru olduğu anlamına gelmez.
