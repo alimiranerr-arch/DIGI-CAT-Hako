@@ -150,3 +150,37 @@ test("batch ingestion rejects non-array input clearly",()=>{
  const bridge=new CatPoseBrainBridge({stimulate:()=>{}});
  assert.throws(()=>bridge.ingestPoseRecords(null),{name:"TypeError",message:"Pose batch must be an array"});
 });
+
+
+test("batch ingestion rejects a repeated source frame and subject before a second brain stimulus",()=>{
+ const inputs=[];const bridge=new CatPoseBrainBridge({stimulate:(kind,value)=>inputs.push({kind,value})});
+ const make=(time)=>({subject_id:"cat-a",record_id:"frame-1",coordinate_system:"image-normalized-0-to-1",
+  timestamp_seconds:time,features:{shoulder_center:{x:.2,y:.2},hip_center:{x:.2,y:.6},mean_visible_confidence:.9}});
+ const report=bridge.ingestPoseRecords([make(0),make(1)]);
+ assert.equal(report.accepted,1);
+ assert.equal(report.rejected,1);
+ assert.equal(report.results[1].reason,"duplicate-source-record-subject");
+ assert.equal(inputs.length,1);
+ assert.equal(bridge.samples,1);
+});
+
+test("same source frame remains valid for two different tracked subjects",()=>{
+ const inputs=[];const bridge=new CatPoseBrainBridge({stimulate:(kind,value)=>inputs.push(value)});
+ const make=(subject,x)=>({subject_id:subject,record_id:"shared-frame",coordinate_system:"image-normalized-0-to-1",
+  timestamp_seconds:0,features:{shoulder_center:{x,y:.2},hip_center:{x,y:.6},mean_visible_confidence:.9}});
+ const report=bridge.ingestPoseRecords([make("cat-a",.2),make("cat-b",.8)]);
+ assert.equal(report.accepted,2);
+ assert.equal(report.rejected,0);
+ assert.equal(inputs.length,2);
+});
+
+test("an invalid record does not reserve its source frame and subject pair",()=>{
+ const bridge=new CatPoseBrainBridge({stimulate:()=>{}});
+ const invalid={subject_id:"cat-a",record_id:"frame-1",coordinate_system:"pixels",timestamp_seconds:0,
+  features:{shoulder_center:{x:.2,y:.2},mean_visible_confidence:.9}};
+ const valid={...invalid,coordinate_system:"image-normalized-0-to-1"};
+ const report=bridge.ingestPoseRecords([invalid,valid]);
+ assert.equal(report.accepted,1);
+ assert.equal(report.rejected,1);
+ assert.equal(report.results[1].available,true);
+});
