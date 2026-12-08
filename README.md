@@ -828,3 +828,8 @@ console.log(comparison);
 ## Etap 57 — bölgeler arası bağlantı kanıt kaydı
 
 `brain/original/cat-region-connectivity-evidence.js`, kedi DTI beyaz cevher atlasında listelenen makroskopik yolları kaynaklarıyla kaydeder. DTI/tractography tek başına yolun iki anatomik uç noktasını, sinaptik bağlantıyı veya bilgi akış yönünü kanıtlamadığından uç bölgeler ve yön `null`/belirlenmemiş bırakılır. Bu nedenle kayıtlar gerçek bir bölge-bölge connectome kenarı gibi sunulmaz; denetleyici kaynak, yol sınıfı, benzersiz kimlik ve kanıt sınırlarını kontrol eder.
+
+
+## Etap 58 — model bağlantı varsayımları ve kanıt uyumluluğu
+
+`brain/original/cat-model-pathway-compatibility-audit.js`, mevcut 12 yazılım yolunu kedi DTI atlası kayıtlarının kanıt çözünürlüğüyle karşılaştırır. `eat/play/rest/explore` uçları anatomik bölge değildir; DTI kayıtlarında da bu sürümde kesin bölgesel uç noktalar bulunmadığından yollar biyolojik olarak doğrulanmış kenar sayılmaz. Denetim, eşleşme uydurmak yerine model varsayımlarını ve eksik kanıt gereksinimlerini raporlar.
