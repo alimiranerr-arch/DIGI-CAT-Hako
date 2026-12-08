@@ -907,3 +907,10 @@ Makalenin resmi sayfası Supplementary Table S1 bağlantısını doğrular; tabl
 - CATLAS'ın mevcut etiket tablosunda 155 voxel etiketi bulunması, makalede connectome için bildirilen 151 düğümle otomatik olarak bire bir eşitlik anlamına gelmez.
 
 Test: `brain/original/cat-connectome-catlas-crosswalk.test.js`.
+
+
+## Etap 63 — connectome ek dosya kaydı
+
+Johnson ve arkadaşlarının makalesinin PMC sayfasındaki Supplementary Material bölümünden ek bir PDF bağlantısı doğrulandı: [Table_1.pdf](https://pmc.ncbi.nlm.nih.gov/articles/instance/7026623/bin/Table_1.pdf) (sayfada bildirilen boyut: 178.5 KB). Makale, Supplementary Table S1'in bölge kimliği/etiketi, lobar parcellation, betweenness centrality, degree, clustering coefficient ve strength alanlarını içerdiğini açıklıyor.
+
+**Sınır:** PDF bağlantısı kayda alındı; bu çalışma turunda dosyanın kendisi indirilemedi ve içeriği incelenemedi. Bu nedenle henüz hiçbir satır projeye aktarılmadı. S1 düğüm ölçümleri, 151×151 çiftli bağlantı ağırlıkları matrisi değildir. Gerçek matrisin sayısal dosyası da hâlâ projeye aktarılmış değildir. Kaynak denetimi bu iki iddiayı ayrı tutar.
