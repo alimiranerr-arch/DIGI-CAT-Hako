@@ -926,3 +926,19 @@ PMC'nin doğrudan PDF bağlantısı bu çalışma oturumunda CAPTCHA kontrolüne
 - PDF/S1 verisi içeriği doğrulanmadan projeye aktarılmaz. S1 düğüm ölçümleri ile 151×151 kenar matrisi birbirine karıştırılmaz.
 
 Kaynak erişim denemesi ve veri içe aktarma durumu ayrı tutulur; API'nin belgelenmiş olması, dosyanın başarıyla indirildiği anlamına gelmez.
+
+
+## Etap 65 — gerçek ek dosya alımı için otomatik deneme
+
+Europe PMC'nin resmî REST uç noktası `/{PMCID}/supplementaryFiles` ile ek dosyaları ZIP olarak sunuyor. [Servis belgesi](https://dev.europepmc.org/docs/EBI_Europe_PMC_Web_Service_Reference.pdf) ayrıca SOAP yöntemini açıklıyor; bu etapta REST indirme yolunu kontrollü biçimde deniyoruz.
+
+- İndirme aracı: `tools/fetch_europepmc_supplement.py`
+- Hedef kayıt: `PMC7026623`
+- Yanıt boyutu üst sınırı: 20 MiB; seçilecek PDF için 5 MiB.
+- ZIP bütünlüğü, beklenen `Table_1.pdf` adı ve PDF imzası kontrol edilir.
+- Başarılı indirme ve PDF metin çıkarımı, GitHub Actions artifact'inde 7 gün tutulur; kaynak dosya repoya otomatik eklenmez.
+- Erişim hatasında tanılama JSON'u artifact olarak korunur.
+- PDF'den metin çıkarılması bilimsel doğrulama sayılmaz; S1 satırları ayrıca kaynakla karşılaştırılmadan projeye aktarılmaz.
+- Bu otomasyonun canlı sonucu henüz doğrulanmadı.
+
+Test: `tests/test_europepmc_supplement_fetcher.py`.
