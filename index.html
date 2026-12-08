@@ -78,6 +78,21 @@
     </section>
   </div>
 </section>
+<section class="card cat-atlas-card" id="catAtlas">
+  <div class="card-head"><div><span>06 / GERÇEK KEDİ BEYİN ATLASI</span><h3>CATLAS · Anatomik 3D yüzeyler</h3></div><small class="live-tag">SOURCE MRI</small></div>
+  <p class="sub">Araştırmacıların MRI tabanlı CATLAS anotasyon hacmi. Kaynak voxel etiketlerinden, NIfTI anatomik koordinat dönüşümü kullanılarak seçilebilir 3D yüzeyler oluşturulur.</p>
+  <div class="atlas-toolbar">
+    <button class="atlas-load" id="loadCatAtlas" type="button">Gerçek CATLAS atlasını yükle</button>
+    <label for="catAtlasRegion">Bölge/etiket seç</label><select id="catAtlasRegion"><option value="all">Önce atlası yükle</option></select>
+  </div>
+  <div id="catAtlasViewport" class="atlas-viewport"><div class="atlas-placeholder">Gerçek CATLAS atlası henüz yüklenmedi.<br>Yükleme düğmesine bas.</div></div>
+  <p id="catAtlasStatus" class="atlas-status" role="status">Hazır · Dosya yalnızca düğmeye basınca indirilir.</p>
+  <p id="catAtlasDetails" class="atlas-details">3D görünüm yüklendikten sonra fareyle döndürülebilir ve yakınlaştırılabilir.</p>
+  <p id="catAtlasRegionMetrics" class="atlas-details" aria-live="polite">Bir bölge seçildiğinde Johnson S1 düğüm ölçümleri burada gösterilir.</p>
+  <p class="atlas-caveat" id="catAtlasCaveat">Bilimsel not: Kaynak dosya ham MRI yoğunluk görüntüsü değil, MRI tabanlı anotasyon/etiket hacmidir. Yükleme sonrasında qform/sform affine dönüşümü uygulanarak örneklenmiş voxel sınırlarından yüzey oluşturulur.</p>
+</section>
+
+
 <section class="science" id="science">
   <div class="section-title"><div><span>06 / ARAŞTIRMA ÇERÇEVESİ</span><h2>Bilimsel sınırlar</h2></div></div>
   <div class="science-grid"><article><b>ARAŞTIRMA SORUSU</b><p>Bir canlının bazı davranışlarını taklit etmek için beynini birebir simüle etmek zorunda mıyız?</p></article><article><b>YÖNTEM</b><p>Açlık, enerji, merak ve stres girdileri basitleştirilmiş LIF nöron gruplarına aktarılır; seçilen davranış 3D evde gösterilir.</p></article><article><b>ŞEFFAFLIK</b><p>DIGI-CAT gerçek kedi beynini kopyalamaz; bilinç veya gerçek duygu iddiasında bulunmaz. İç durum göstergeleri simülasyon değişkenleridir.</p></article></div>
@@ -86,8 +101,9 @@
 </main>
 <footer><span>© DIGI-CAT · 3D Behaviour Lab</span><span>Simülasyon verileri gerçek hayvan duygularını ölçmez.</span></footer>
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","nifti-reader-js":"https://cdn.jsdelivr.net/npm/nifti-reader-js@0.8.1/+esm"}}
 </script>
 <script type="module" src="./site/three-lab.js"></script>
 <script type="module" src="./site/etap1-systems.js"></script>
+<script type="module" src="./site/cat-atlas-viewer.js"></script>
 </body></html>
