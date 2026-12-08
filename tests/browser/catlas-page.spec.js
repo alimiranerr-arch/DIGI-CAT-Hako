@@ -125,3 +125,25 @@ test("real nifti-reader-js parses a NIfTI-1 fixture used by the CATLAS viewer", 
   await expect(page.locator("#catAtlasRegionMetrics")).toContainText("Johnson S1 bölgesi: HippB (#1)");
   expect(pageErrors).toEqual([]);
 });
+
+
+test("official CATLAS NIfTI file downloads and renders its real anatomical labels", async ({ page }) => {
+  const pageErrors = [];
+  const externalFailures = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("response", response => {
+    if (response.url().includes("raw.githubusercontent.com/CerebralSystemsLab/CATLAS/main/CATLAS.nii") && !response.ok()) {
+      externalFailures.push(`${response.status()} ${response.url()}`);
+    }
+  });
+  await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Gerçek CATLAS atlasını yükle" }).click();
+  await expect(page.locator("#catAtlasStatus")).toContainText("3D atlas hazır", { timeout: 60000 });
+  await expect(page.locator("#catAtlasStatus")).toContainText("77 × 99 × 55 voxel");
+  await expect(page.locator("#catAtlasViewport canvas")).toHaveCount(1);
+  await expect(page.locator("#catAtlasRegion option")).toHaveCount(156);
+  await page.locator("#catAtlasRegion").selectOption("1");
+  await expect(page.locator("#catAtlasRegionMetrics")).toContainText("Johnson S1 bölgesi: HippB (#1)");
+  expect(externalFailures).toEqual([]);
+  expect(pageErrors).toEqual([]);
+});
