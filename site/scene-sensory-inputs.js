@@ -15,3 +15,11 @@ export function deriveSceneSensoryInputs(near={},current={}) {
     smell:Math.max(unit(current.smell),unit(near.foodScent))
   };
 }
+
+export function mergeSceneSensoryInputs(near={},current={}) {
+  current=record(current);
+  return {
+    ...current,
+    ...deriveSceneSensoryInputs(near,current)
+  };
+}

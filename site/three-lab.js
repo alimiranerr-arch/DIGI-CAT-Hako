@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CognitiveCatBrain, REGION_LABELS } from "../brain/original/cognitive-brain.js";
-import { deriveSceneSensoryInputs } from "./scene-sensory-inputs.js";
+import { mergeSceneSensoryInputs } from "./scene-sensory-inputs.js";
 
 const $=id=>document.getElementById(id), clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
 const body=document.body;
@@ -275,7 +275,8 @@ function neural(dt){
   ownerRecognized:ownerDistance<3?1-ownerDistance/3:0,socialBond:ownerDistance<2?.45:0,
   groomingNeed:clamp(state.stress/100*.32),mapConfidence:.72,targetDistance:toyDistance/12,jumpReadiness:toyDistance<2?.5:0,routeMemory:.45,
   territoryFamiliarity:.7,territoryIntrusion:0,pain:state.pain??0,threat:state.threat??0,
-  foodScent:Math.max(0,1-foodDistance/6),scentNovelty:.16,
+  foodScent:Math.max(0,1-foodDistance/6), // Distance-based smell proxy, not a measured olfactory sensor.
+  scentNovelty:.16,
   bodyAwareness:clamp(catRoot.position.length()/12),problemSolving:clamp((toyDistance>2.8&&toyDistance<4.5)? .35:0),
   attention:{toy:Math.max(0,1-toyDistance/5),food:Math.max(0,1-foodDistance/5),owner:ownerDistance<4?1-ownerDistance/4:0,novelty:.16},
   humanGesture:ownerDistance<3?1-ownerDistance/3:0,preference:Math.max(0,...Object.values(cognitiveBrain.values).map(v=>(v+1)/2)),
@@ -283,7 +284,7 @@ function neural(dt){
   expectation:Math.abs(cognitiveBrain.lastPredictionError),socialObservation:0,impulseControl:1-clamp(state.stress/100)*.55
  };
  // Scene-derived sensory input: visible objects drive visual activity; food proximity drives smell.
- Object.assign(brainStimuli,deriveSceneSensoryInputs(near,brainStimuli));
+ brainStimuli=mergeSceneSensoryInputs(near,brainStimuli);
  const best=cognitiveBrain.step(dt,state,near,brainStimuli);
  brainStimuli={};
  const snap=cognitiveBrain.snapshot();liveInstincts=snap.instincts;
