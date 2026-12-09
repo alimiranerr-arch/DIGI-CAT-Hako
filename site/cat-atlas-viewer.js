@@ -113,7 +113,7 @@ function faceCorners(x, y, z, half, face) {
 function makeSurface(readVoxel, dims, transform) {
   const [nx,ny,nz] = dims;
   const total = nx*ny*nz;
-  const stride = Math.max(1, Math.ceil(Math.cbrt(total/45000)));
+  const stride = Math.max(1, Math.ceil(Math.cbrt(total/120000)));
   const positions=[], colors=[], triLabels=[];
   const dirs=[ [stride,0,0],[-stride,0,0],[0,stride,0],[0,-stride,0],[0,0,stride],[0,0,-stride] ];
   const half = stride/2;
