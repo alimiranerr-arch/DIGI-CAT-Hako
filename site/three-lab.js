@@ -281,6 +281,9 @@ function neural(dt){
   objectId:"play-toy",objectVisible:Math.max(0,1-toyDistance/5),objectDistance:toyDistance/12,positionX:catRoot.position.x,positionZ:catRoot.position.z,mapConfidence:.72,targetVelocity:.35,similarTaskSuccess:Math.max(0,1-toyDistance/6),socialResponse:ownerDistance<3?1-ownerDistance/3:0,uncertainty:toyDistance>5?.7:.25,play:state.curiosity/100,hour:new Date().getHours()+new Date().getMinutes()/60,routineEvent:cognitiveBrain.lastAction,lifeEvent:cognitiveBrain.lastAction,sleeping:cognitiveBrain.lastAction==="rest"&&state.energy<35,sleepDepth:cognitiveBrain.snapshot().sleep.pressure,manipulatedObject:"play-toy",manipulation:toyDistance<1.15,manipulationSuccess:toyDistance<.75?1:0,communicationResponse:ownerDistance<3?1-ownerDistance/3:0,safeExploration:.72,personId:"owner",personEvent:ownerDistance<2?"owner-nearby":"",
   expectation:Math.abs(cognitiveBrain.lastPredictionError),socialObservation:0,impulseControl:1-clamp(state.stress/100)*.55
  };
+ // Scene-derived sensory input: visible objects drive visual activity; food proximity drives smell.
+ brainStimuli.visual=Math.max(brainStimuli.visual||0,near.attention?.toy||0,near.attention?.food||0,near.attention?.owner||0);
+ brainStimuli.smell=Math.max(brainStimuli.smell||0,near.foodScent||0);
  const best=cognitiveBrain.step(dt,state,near,brainStimuli);
  brainStimuli={};
  const snap=cognitiveBrain.snapshot();liveInstincts=snap.instincts;
@@ -302,7 +305,7 @@ $("reset").addEventListener("click",()=>{state={hunger:48,energy:76,curiosity:62
 
 window.addEventListener("keydown",e=>{if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName))return;const k=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){keys.add(k);e.preventDefault();}});
 window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
-window.addEventListener("keydown",e=>{if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(e.key.toLowerCase()))brainStimuli.sound=.28;});
+// Keyboard movement is not treated as an acoustic event; sound input remains reserved for real audio sources.
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 renderer.domElement.addEventListener("pointerup",e=>{if(cameraMode!=="free"||dragging||mode!=="manual")return;const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const p=new THREE.Vector3();if(raycaster.ray.intersectPlane(floorPlane,p)){targetPos.set(clamp(p.x,-8,8),0,clamp(p.z,-6,6));$("target").textContent="Seçilen zemin noktası";}});
 // Basit fizik çarpışmaları: kedinin mobilyaların ve dış duvarların içinden geçmesini engeller.
