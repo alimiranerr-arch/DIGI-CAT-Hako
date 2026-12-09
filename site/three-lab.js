@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CognitiveCatBrain, REGION_LABELS } from "../brain/original/cognitive-brain.js";
+import { deriveSceneSensoryInputs } from "./scene-sensory-inputs.js";
 
 const $=id=>document.getElementById(id), clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
 const body=document.body;
@@ -282,8 +283,7 @@ function neural(dt){
   expectation:Math.abs(cognitiveBrain.lastPredictionError),socialObservation:0,impulseControl:1-clamp(state.stress/100)*.55
  };
  // Scene-derived sensory input: visible objects drive visual activity; food proximity drives smell.
- brainStimuli.visual=Math.max(brainStimuli.visual||0,near.attention?.toy||0,near.attention?.food||0,near.attention?.owner||0);
- brainStimuli.smell=Math.max(brainStimuli.smell||0,near.foodScent||0);
+ Object.assign(brainStimuli,deriveSceneSensoryInputs(near,brainStimuli));
  const best=cognitiveBrain.step(dt,state,near,brainStimuli);
  brainStimuli={};
  const snap=cognitiveBrain.snapshot();liveInstincts=snap.instincts;
