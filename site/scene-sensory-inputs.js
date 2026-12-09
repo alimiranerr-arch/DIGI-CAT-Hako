@@ -1,7 +1,11 @@
+function unit(value) {
+  return Number.isFinite(value) ? Math.max(0,Math.min(1,value)) : 0;
+}
+
 export function deriveSceneSensoryInputs(near={},current={}) {
   const attention=near.attention||{};
   return {
-    visual:Math.max(current.visual||0,attention.toy||0,attention.food||0,attention.owner||0),
-    smell:Math.max(current.smell||0,near.foodScent||0)
+    visual:Math.max(unit(current.visual),unit(attention.toy),unit(attention.food),unit(attention.owner)),
+    smell:Math.max(unit(current.smell),unit(near.foodScent))
   };
 }
