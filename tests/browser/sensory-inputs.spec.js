@@ -1,0 +1,18 @@
+import { test, expect } from "@playwright/test";
+
+test("scene visibility and food scent become sensory inputs", async ({ page }) => {
+  await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+  const result = await page.evaluate(async () => {
+    const { deriveSceneSensoryInputs } = await import("/scene-sensory-inputs.js");
+    return {
+      visibleToy: deriveSceneSensoryInputs({ attention: { toy: 0.8, food: 0.2, owner: 0.4 }, foodScent: 0.3 }),
+      nearbyFood: deriveSceneSensoryInputs({ attention: { food: 0.65 }, foodScent: 0.9 }),
+      preserveStrongerInput: deriveSceneSensoryInputs({ attention: { toy: 0.3 }, foodScent: 0.2 }, { visual: 0.7, smell: 0.6 }),
+      emptyScene: deriveSceneSensoryInputs({})
+    };
+  });
+  expect(result.visibleToy).toEqual({ visual: 0.8, smell: 0.3 });
+  expect(result.nearbyFood).toEqual({ visual: 0.65, smell: 0.9 });
+  expect(result.preserveStrongerInput).toEqual({ visual: 0.7, smell: 0.6 });
+  expect(result.emptyScene).toEqual({ visual: 0, smell: 0 });
+});
