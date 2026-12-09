@@ -10,7 +10,7 @@ const status = $("catAtlasStatus");
 const loadButton = $("loadCatAtlas");
 const regionSelect = $("catAtlasRegion");
 const detail = $("catAtlasDetails");
-let renderer, scene, camera, controls, atlasMesh, baseColors = [], triangleLabels = [], labelRows = [], selectedLabel = "all";
+let renderer, scene, camera, controls, atlasMesh, baseColors = new Float32Array(), triangleLabels = [], labelRows = [], selectedLabel = "all";
 let regionMetricsByVoxel = new Map();
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
@@ -114,7 +114,7 @@ function makeSurface(readVoxel, dims, transform) {
   const [nx,ny,nz] = dims;
   const total = nx*ny*nz;
   const stride = Math.max(1, Math.ceil(Math.cbrt(total/120000)));
-  const positions=[], colors=[], triLabels=[];
+  const positions=[], colors=[], triLabels=[], triangleColors=[];
   const dirs=[ [stride,0,0],[-stride,0,0],[0,stride,0],[0,-stride,0],[0,0,stride],[0,0,-stride] ];
   const half = stride/2;
   let sampled=0, faces=0;
@@ -141,6 +141,7 @@ function makeSurface(readVoxel, dims, transform) {
         colors.push(color[0],color[1],color[2]);
       }
       triLabels.push(label,label);
+      triangleColors.push(color[0],color[1],color[2],color[0],color[1],color[2]);
       faces++;
     }
   }
@@ -158,7 +159,7 @@ function makeSurface(readVoxel, dims, transform) {
   mesh.userData.stride=stride;
   mesh.userData.sampledVoxels=sampled;
   mesh.userData.surfaceFaces=faces;
-  return {mesh,triLabels,colors,voxelCounts};
+  return {mesh,triLabels,triangleColors,voxelCounts};
 }
 function populateRegions(rows) {
   labelRows=rows||[];
@@ -180,9 +181,16 @@ function applySelection(value) {
   for(let t=0;t<triCount;t++) {
     const match=value==="all"||String(triangleLabels[t])===value;
     const factor=match?1:0.075;
-    const base=baseColors[t];
-    const start=t*3;
-    for(let v=0;v<3;v++) attr.setXYZ(start+v,base[0]*factor,base[1]*factor,base[2]*factor);
+    const colorStart=t*3;
+    const r=baseColors[colorStart]*factor;
+    const g=baseColors[colorStart+1]*factor;
+    const b=baseColors[colorStart+2]*factor;
+    const vertexStart=t*9;
+    for(let offset=0;offset<9;offset+=3) {
+      attr.array[vertexStart+offset]=r;
+      attr.array[vertexStart+offset+1]=g;
+      attr.array[vertexStart+offset+2]=b;
+    }
   }
   attr.needsUpdate=true;
   const row=labelRows.find(item=>String(item.voxelValue)===value);
@@ -237,7 +245,7 @@ async function loadAtlas() {
     atlasMesh=built.mesh;
     triangleLabels=built.triLabels;
     const coverage=summarizeCatlasSurfaceCoverage(built.voxelCounts, triangleLabels);
-    baseColors=Array.from({length:triangleLabels.length},(_,i)=>labelColor(triangleLabels[i]));
+    baseColors=new Float32Array(built.triangleColors);
     scene.add(atlasMesh);
     const sphere=atlasMesh.geometry.boundingSphere;
     const radius=Math.max(20,sphere.radius);
