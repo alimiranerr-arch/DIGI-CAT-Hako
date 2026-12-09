@@ -11,6 +11,8 @@ import { test, expect } from "@playwright/test";
     }
   });
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+  await expect(page.locator(".credit p").first()).toContainText("bir öğrenci tarafından yürütülen");
+  await expect(page.locator(".credit p").first()).not.toContainText("yaşındaki");
   await expect(page.locator("#catAtlas")).toBeVisible();
   await expect(page.getByRole("button", { name: "Gerçek CATLAS atlasını yükle" })).toBeVisible();
   await expect(page.locator("#catAtlasRegionMetrics")).toContainText("Johnson S1");
