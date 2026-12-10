@@ -191,7 +191,7 @@ export class CognitiveCatBrain {
  }
  stimulate(kind,intensity=.6){
   const key={sound:"auditory_cortex",touch:"somatosensory_cortex",smell:"olfactory_bulb",visual:"visual_cortex"}[kind];
-  if(key){if(Object.prototype.hasOwnProperty.call(this.sensoryInputs,kind))this.sensoryInputs[kind]=clamp(this.sensoryInputs[kind]+intensity);this.regions[key]=clamp(this.regions[key]+intensity);}
+  if(key){const amount=Number.isFinite(intensity)?clamp(intensity):0;if(Object.prototype.hasOwnProperty.call(this.sensoryInputs,kind))this.sensoryInputs[kind]=clamp(this.sensoryInputs[kind]+amount);this.regions[key]=clamp(this.regions[key]+amount);}
  }
  consolidateSleep(){
   const traces=this.shortTerm.slice(-32);

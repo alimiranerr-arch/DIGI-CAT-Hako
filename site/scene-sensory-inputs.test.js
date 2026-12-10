@@ -34,3 +34,44 @@ test("malformed scene containers do not discard existing stimulus channels", () 
     { sound: 0.5, visual: 0.2, smell: 0.1 }
   );
 });
+
+test("direct sensory stimulation decays by the model's configured factor", () => {
+  const brain = new CognitiveCatBrain();
+  const state = { hunger: 0, energy: 100, curiosity: 0, stress: 0 };
+  const near = { food: 0, toy: 0, rest: 0, novelty: 0 };
+  brain.stimulate("visual", 0.8);
+  brain.stimulate("smell", 0.8);
+  brain.step(0.01, state, near, {});
+  assert.ok(Math.abs(brain.sensoryInputs.visual - 0.576) < 1e-12);
+  assert.ok(Math.abs(brain.sensoryInputs.smell - 0.576) < 1e-12);
+  brain.step(0.01, state, near, {});
+  assert.ok(Math.abs(brain.sensoryInputs.visual - 0.41472) < 1e-12);
+  assert.ok(Math.abs(brain.sensoryInputs.smell - 0.41472) < 1e-12);
+});
+
+test("repeated sensory stimulation replenishes the decaying input", () => {
+  const brain = new CognitiveCatBrain();
+  const state = { hunger: 0, energy: 100, curiosity: 0, stress: 0 };
+  const near = { food: 0, toy: 0, rest: 0, novelty: 0 };
+  brain.stimulate("sound", 0.5);
+  brain.step(0.01, state, near, {});
+  const decayed = brain.sensoryInputs.sound;
+  brain.stimulate("sound", 0.3);
+  assert.ok(brain.sensoryInputs.sound > decayed);
+  brain.step(0.01, state, near, {});
+  assert.ok(brain.sensoryInputs.sound > decayed * 0.72);
+  assert.ok(brain.regions.auditory_cortex >= decayed * 0.72);
+});
+
+test("invalid or out-of-range direct stimulus cannot corrupt sensory state", () => {
+  const brain = new CognitiveCatBrain();
+  brain.stimulate("visual", Number.NaN);
+  brain.stimulate("smell", Number.POSITIVE_INFINITY);
+  brain.stimulate("sound", 4);
+  brain.stimulate("touch", -2);
+  assert.deepEqual(brain.sensoryInputs, {
+    visual: 0, sound: 1, touch: 0, smell: 0
+  });
+  assert.ok(Object.values(brain.regions).every(Number.isFinite));
+  assert.ok(Object.values(brain.regions).every(value => value >= 0 && value <= 1));
+});
