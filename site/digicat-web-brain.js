@@ -65,7 +65,7 @@ function getAction(observationJson) {
     targetX: 0,
     targetZ: 0,
     blockedGoal: obstacle > 0.85 ? 0.5 : 0
-  }, { visual: novelty });
+  }, { visual: clamp(observation.visualSignal ?? novelty) });
 
   previousAction = result.action;
   const packed = mapIntentToAnimalAI(result.action, fractions, totalDecisions);
