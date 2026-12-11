@@ -69,7 +69,7 @@ test("Etap63 requires source lobar parcellation", () => {
 
 test("Etap63 audits all 151 rows in the committed Johnson S1 to CATLAS crosswalk", () => {
   const csv = readFileSync(new URL("../../datasets/johnson-2020-s1-catlas-crosswalk.csv", import.meta.url), "utf8").trim();
-  const [headerLine, ...dataLines] = csv.split(/\\r?\\n/);
+  const [headerLine, ...dataLines] = csv.split(/\r?\n/);
   const headers = headerLine.split(",");
   const rows = dataLines.map((line) => {
     const values = line.split(",");
