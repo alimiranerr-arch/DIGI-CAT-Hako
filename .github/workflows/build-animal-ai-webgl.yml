@@ -23,7 +23,7 @@ jobs:
       - name: Build original Animal-AI environment for WebGL
         uses: game-ci/unity-builder@v4
         env:
-          UNITY_LICENSE: \${{ secrets.UNITY_LICENSE }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
         with:
           projectPath: animal-ai-unity
           unityVersion: 6000.0.85f2
@@ -65,7 +65,7 @@ jobs:
     needs: build-webgl
     environment:
       name: github-pages
-      url: \${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Deploy WebGL experiment
