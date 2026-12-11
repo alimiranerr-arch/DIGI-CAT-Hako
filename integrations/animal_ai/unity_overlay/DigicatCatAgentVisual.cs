@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.Networking;
 using GLTFast;
 
 /// <summary>
@@ -37,6 +38,9 @@ public sealed class DigicatCatAgentVisual : MonoBehaviour
         if (loading) return;
         loading = true;
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+        string path = Application.streamingAssetsPath.TrimEnd('/') + "/" + modelRelativePath;
+#else
         string path = Path.Combine(Application.streamingAssetsPath, modelRelativePath);
         if (!File.Exists(path))
         {
@@ -44,10 +48,11 @@ public sealed class DigicatCatAgentVisual : MonoBehaviour
             loading = false;
             return;
         }
+#endif
 
         try
         {
-            byte[] bytes = await File.ReadAllBytesAsync(path);
+            byte[] bytes = await ReadModelBytes(path);
             gltfImport = new GltfImport();
             bool loaded = await gltfImport.LoadGltfBinary(bytes, new Uri(path));
             if (!loaded)
@@ -79,6 +84,24 @@ public sealed class DigicatCatAgentVisual : MonoBehaviour
         {
             loading = false;
         }
+    }
+
+    private async Task<byte[]> ReadModelBytes(string path)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        using (var request = UnityWebRequest.Get(path))
+        {
+            var operation = request.SendWebRequest();
+            var completion = new TaskCompletionSource<bool>();
+            operation.completed += _ => completion.TrySetResult(true);
+            await completion.Task;
+            if (request.result != UnityWebRequest.Result.Success)
+                throw new IOException($"Could not download DIGI-CAT cat model: {request.error}");
+            return request.downloadHandler.data;
+        }
+#else
+        return await File.ReadAllBytesAsync(path);
+#endif
     }
 
     private void FitModelToAgent(Transform modelRoot)
