@@ -944,13 +944,14 @@ export const CATLAS_LABEL_ATLAS = Object.freeze({
   voxelLabelIndexing: "one_based_row_order",
   totalLabelRows: LABEL_ROWS.length,
   corticalLabelRows: LABEL_ROWS.filter(row => row.group === "cortical").length,
+  subcorticalOrCerebellarLabelRows: LABEL_ROWS.filter(row => row.group === "subcortical_or_cerebellar").length,
   uniqueCorticalLabelsInCurrentFile: ["17","18","19","20a","20b","21a","21b","7a","7m","7p","ALLS","AMLS","PLLS","PMLS","DLS","VLS","CVA","SVA","PS","RS","AEV","A1","A2","AAF","PAF","vPAF","DZ","IN","TE","FAES","VAF","dPE","iPE","pPE","vPE","1","2","3a","3b","S2","S2m","S3","S4","S5","5al","5am","5bl","5bm","5m","PFdl","PFdm","PFv","4Delta","4fu","4Gamma","4sfu","6aAlpha","6aBeta","6aGamma","6iffu","PL","ALd","ALv","GI","DI","AId","AIv","Pp","CGa","CGp","36","MZ","G"],
   uniqueCorticalLabelCountInCurrentFile: 73,
   rows: Object.freeze(LABEL_ROWS.map(row => Object.freeze(row))),
   notes: Object.freeze([
     "This is the exact row order of the current public CATLAS.txt file; row position maps to the integer label in CATLAS.nii.",
     "The published Catlas paper reports 71 mapped cerebral cortical areas, but the current CATLAS.txt contains 73 unique cortical label names (146 left/right rows). The discrepancy is preserved, not silently reconciled.",
-    "The first nine rows are subcortical/cerebellar labels present in the repository volume: Hipp, IC, SC, LGN, MGB, CN, PAG, Cbm L and Cbm R.",
+    "The source repository README.txt states that the original manuscript atlas covered cerebral hemispheres and that selected bilateral subcortical regions were added after the original manuscript; the first nine rows are those selected subcortical/cerebellar labels: Hipp, IC, SC, LGN, MGB, CN, PAG, Cbm L and Cbm R.",
     "A label table alone is not the MRI volume or a 3D mesh. Coordinates, surfaces and voxel geometry must be read from the NIfTI volume before spatial rendering.",
     "The atlas is not a complete whole-brain segmentation; the published cortical annotations and added selected subcortical labels have limited coverage."
   ])
