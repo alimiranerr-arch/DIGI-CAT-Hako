@@ -36,11 +36,14 @@ function getAction(observationJson) {
   const observation = JSON.parse(observationJson || "{}");
   const fractions = Array.isArray(observation.rayFractions) ? observation.rayFractions.map(value => clamp(value)) : [];
   const tags = Array.isArray(observation.rayTags) ? observation.rayTags : [];
-  const tagText = tags.join(" ").toLowerCase();
+  const normalizedTags = tags.map(tag => String(tag).trim().toLowerCase());
+  const hasTag = (...names) => normalizedTags.some(tag => names.includes(tag));
   const obstacle = fractions.length ? 1 - Math.min(...fractions) : 0;
-  const threat = /hazard|danger|lava|enemy|death/.test(tagText) ? 0.8 : 0;
-  const food = /food|reward|goal|apple|banana/.test(tagText) ? 1 : 0;
-  const toy = /toy|ball|play/.test(tagText) ? 1 : 0;
+  // Use Animal-AI's actual prefab tags. In particular, never mistake badGoal
+  // or DecoyGoal for a positive food/reward cue.
+  const threat = hasTag("badgoal", "badgoalmulti", "deathzone", "hotzone", "decoygoal", "decoygoalbounce") ? 0.8 : 0;
+  const food = hasTag("goodgoal", "goodgoalmulti") ? 1 : 0;
+  const toy = hasTag("movable", "toy", "ball", "play") ? 1 : 0;
   const novelty = fractions.length
     ? clamp(fractions.reduce((sum, value) => sum + Math.abs(value - 0.5), 0) / fractions.length * 2)
     : 0.12;
