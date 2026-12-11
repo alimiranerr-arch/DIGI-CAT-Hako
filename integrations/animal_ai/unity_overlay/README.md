@@ -5,6 +5,8 @@ This overlay preserves the upstream Animal-AI environment and adds two adapters:
 - the existing DIGI-CAT \`cat.glb\` visual, attached to the original \`TrainingAgent\`;
 - a WebGL-only decision bridge that forwards the original agent's ray observations, health and reward delta to the existing JavaScript \`CognitiveCatBrain\`.
 
+The upstream Animal-AI browser experiment disables raycasts for keyboard-only play. The installer makes one targeted WebGL settings change (`useRayCasts = true`) so DIGI-CAT can receive the original ray sensor observations. It leaves player mode, camera, arena generation, task YAML, physics, movement and reward logic unchanged.
+
 The original TrainingAgent, arena lifecycle, movement implementation, colliders, physics, sensors, rewards and task definitions remain in use. Only the visual attachment and the decision entry point are adapted.
 
 ## Automated hosted build
