@@ -1,24 +1,24 @@
 $ErrorActionPreference = "Stop"
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$root = (Resolve-Path (Join-Path $scriptDir "..\..\..")).Path
+$root = (Resolve-Path (Join-Path $scriptDir "../../..")).Path
 $unityProject = Join-Path $root "animal-ai-unity"
-$sourceModel = Join-Path $root "site\assets\cat.glb"
-$overlay = Join-Path $root "integrations\animal_ai\unity_overlay"
+$sourceModel = Join-Path $root "site/assets/cat.glb"
+$overlay = Join-Path $root "integrations/animal_ai/unity_overlay"
 $sourceVisual = Join-Path $overlay "DigicatCatAgentVisual.cs"
 $brainBridge = Join-Path $overlay "DigicatWebBrainBridge.cs"
 $webglPlugin = Join-Path $overlay "DigicatWebBrain.jslib"
-$agentSource = Join-Path $unityProject "Assets\Scripts\TrainingAgent.cs"
+$agentSource = Join-Path $unityProject "Assets/Scripts/TrainingAgent.cs"
 
-if (!(Test-Path (Join-Path $unityProject "Assets\Resources\AAI3Agent.prefab"))) {
+if (!(Test-Path (Join-Path $unityProject "Assets/Resources/AAI3Agent.prefab"))) {
     throw "Animal-AI Unity submodule not found. Run: git submodule update --init --recursive"
 }
 foreach ($required in @($sourceModel, $sourceVisual, $brainBridge, $webglPlugin, $agentSource)) {
     if (!(Test-Path $required)) { throw "Required DIGI-CAT/Animal-AI file missing: $required" }
 }
 
-$runtimeDir = Join-Path $unityProject "Assets\DIGICAT\Runtime"
-$streamingDir = Join-Path $unityProject "Assets\StreamingAssets\DIGICAT"
-$pluginDir = Join-Path $unityProject "Assets\Plugins\WebGL"
+$runtimeDir = Join-Path $unityProject "Assets/DIGICAT/Runtime"
+$streamingDir = Join-Path $unityProject "Assets/StreamingAssets/DIGICAT"
+$pluginDir = Join-Path $unityProject "Assets/Plugins/WebGL"
 New-Item -ItemType Directory -Force -Path $runtimeDir, $streamingDir, $pluginDir | Out-Null
 Copy-Item -Force $sourceVisual (Join-Path $runtimeDir "DigicatCatAgentVisual.cs")
 Copy-Item -Force $brainBridge (Join-Path $runtimeDir "DigicatWebBrainBridge.cs")
@@ -40,7 +40,7 @@ if (!$agentText.Contains("DigicatWebBrainBridge.TryGetAction(this, discreteActio
     Set-Content -Path $agentSource -Value $agentText -Encoding UTF8
 }
 
-$manifestPath = Join-Path $unityProject "Packages\manifest.json"
+$manifestPath = Join-Path $unityProject "Packages/manifest.json"
 $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
 if (-not $manifest.dependencies) { $manifest | Add-Member -NotePropertyName dependencies -NotePropertyValue ([pscustomobject]@{}) }
 $manifest.dependencies | Add-Member -Force -NotePropertyName "com.unity.cloud.gltfast" -NotePropertyValue "6.21.0"
