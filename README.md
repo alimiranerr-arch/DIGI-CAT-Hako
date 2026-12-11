@@ -20,6 +20,10 @@ Biyolojik kaynakları, bölgesel popülasyonları ve seçilmiş mikrodevreleri b
 
 Mevcut açık nöron prototipi, anatomik toplulaştırma ve gerçek biyolojik ölçek arasındaki farklar ile sonraki mimari gereksinimler [Biyolojik Ölçek Denetimi](BIOLOGICAL_SCALE_AUDIT.md) belgesinde açıklanır.
 
+## Duyusal girdi modeli ve bilimsel sınırlar
+
+Tarayıcı sahnesindeki görsel/koku vekilleri, duyusal kanal birleştirmesi, bölge etkinliği ve modelin ölçmediği biyolojik olgular [Duyusal Girdi Modeli](SENSORY_INPUTS_MODEL.md) belgesinde açıklanır.
+
 ## Özellikler
 - 2B ortamda kedi durumları: açlık, enerji, merak ve stres
 - Algı, karar, eylem ve hafıza katmanları
