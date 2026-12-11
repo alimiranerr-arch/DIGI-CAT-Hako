@@ -56,13 +56,16 @@ footer{border-top:1px solid var(--line);padding:24px;text-align:center;color:var
 <ol>
 <li>Depoyu bilgisayarına indir veya GitHub Desktop ile klonla.</li>
 <li>Python <b>3.14</b> kurulu olsun.</li>
-<li>Proje klasöründe <code>run-digicat-animal-ai.bat</code> dosyasını çalıştır.</li>
+<li>Proje klasöründe <code>integrations/animal_ai/unity_overlay/install-unity-cat.ps1</code> betiğini çalıştır.</li>
+<li><code>animal-ai-unity</code> Unity projesini aç, paketlerin kurulmasını bekle ve ortamı derle.</li>
+<li>Ardından <code>run-digicat-animal-ai.bat</code> ile Python beyin köprüsünü başlat.</li>
 <li>İlk açılışta Animal-AI çalıştırılabilir dosyası indirilebilir; internet bağlantısı gerekir.</li>
 </ol>
 <pre>py -3.14 -m venv .venv
 .venv\\Scripts\\activate
 python -m pip install -r requirements-animal-ai.txt
 python integrations/animal_ai/run_digicat.py</pre>
+<p>Unity kedi ajanı kurulumu: <code>powershell -ExecutionPolicy Bypass -File .\\integrations\\animal_ai\\unity_overlay\\install-unity-cat.ps1</code></p>
 <p><a href="https://github.com/Kinds-of-Intelligence-CFI/animal-ai">Animal-AI ana deposu ↗</a><br><a href="https://github.com/Kinds-of-Intelligence-CFI/animal-ai-python">Python arayüzü ↗</a></p>
 </section>
 </div>
