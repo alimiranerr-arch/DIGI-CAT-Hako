@@ -24,6 +24,10 @@ Mevcut açık nöron prototipi, anatomik toplulaştırma ve gerçek biyolojik ö
 
 Tarayıcı sahnesindeki görsel/koku vekilleri, duyusal kanal birleştirmesi, bölge etkinliği ve modelin ölçmediği biyolojik olgular [Duyusal Girdi Modeli](SENSORY_INPUTS_MODEL.md) belgesinde açıklanır.
 
+## Davranış ve duyusal doğrulama protokolü
+
+Gerçek kedi gözlemleriyle eylem uyumunu değerlendirme, veri bölme, ölçütler, CRCD etiket sınırları ve duyusal kanallar için ayrı doğrulama koşulları [Doğrulama Protokolü](VALIDATION_PROTOCOL.md) belgesinde tanımlanır.
+
 ## Özellikler
 - 2B ortamda kedi durumları: açlık, enerji, merak ve stres
 - Algı, karar, eylem ve hafıza katmanları

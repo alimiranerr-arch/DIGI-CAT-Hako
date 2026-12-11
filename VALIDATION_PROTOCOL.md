@@ -1,0 +1,95 @@
+# DIGI-CAT davranış ve duyusal model doğrulama protokolü
+
+## Amaç ve kapsam
+
+Bu belge, DIGI-CAT'in yazılım davranış çıktılarının bağımsız kedi gözlemleriyle nasıl karşılaştırılacağını tanımlar. Protokol, modelin biyolojik bir beyin olduğunu veya kedinin iç durumlarını (açlık, duygu, niyet, bilinç) davranış videosundan doğrudan çıkardığını varsaymaz.
+
+İki ayrı doğrulama sorusu birbirine karıştırılmamalıdır:
+
+1. **Davranış sınıfı uyumu:** Modelin `eat`, `play`, `rest`, `explore` kararları, gözlemcinin açıkça etiketlediği davranış sınıfıyla ne ölçüde uyuşuyor?
+2. **Duyusal kanal geçerliliği:** Görsel, işitsel, dokunsal, koku ve denge girdileri gerçekten ölçülmüş sensör/çevre verileriyle karşılaştırılabiliyor mu?
+
+Birinci soruya ait davranış etiketi, ikinci sorunun duyusal girdisini tek başına doğrulamaz. Örneğin videoda “yemek yiyor” etiketi bulunması, kedinin açlık düzeyini veya koku yoğunluğunu ölçmez.
+
+## Mevcut yazılım hattının gerçek kapsamı
+
+- `validateCatObservationDataset()`, tür adı, kaynak künyesi, lisans, gözlem yöntemi, gözlemci ve kayıt alanlarını denetler.
+- `evaluateCatObservationDataset()`, her kayıt için yeni bir beyin örneği oluşturur ve tek bir `step()` çağrısındaki eylemi gözlenen etiketle karşılaştırır. Bu nedenle mevcut değerlendirme **bağımsız tekil örneklerin karar uyumudur**; uzun süreli davranış dizisi, çevrimiçi öğrenme veya bireysel kedi gelişimi testi değildir.
+- `adaptCrCdActionAnnotation()`, CRCD-act içindeki sınırlı bir eylem etiketi alt kümesini dört DIGI-CAT eylemine eşler. Video görüntüsünden `state`, `near` veya `stimuli` özelliklerini çıkarmaz. Bu özellikler bağımsız biçimde ölçülmeli/etiketlenmeli ve kaynakları kaydedilmelidir.
+- `runCatBehaviorValidation()` içindeki dört senaryo deterministik yazılım regresyon kontrolüdür; gerçek kedi gözlem örneklemi değildir.
+
+Bu ayrım raporlarda korunmalıdır. Mevcut evaluator bir eğitim/öğrenme hattı değildir; test verisinde model ağırlıkları ayarlanmaz.
+
+## Veri kabul koşulları
+
+Her veri kümesi için aşağıdaki bilgiler kaydedilmelidir:
+
+- Tür: `Felis catus`.
+- Kaynak başlığı, kalıcı URL/DOI ve sürüm.
+- Lisans ve erişim/yeniden kullanım koşulları.
+- Gözlem yöntemi (ör. çoklu kamera videosu, doğrudan gözlem, sensör kaydı).
+- Etiketleyen kişi/kişiler ve kullanılan etogram sürümü.
+- Kedi kimliği için anonim bir kod; oturum/çekim kimliği ve zaman aralığı.
+- Etiket başlangıç/bitiş zamanı veya kareleri; belirsiz/karışık davranışlar için dışlama gerekçesi.
+- Model girdilerinin her biri için ölçüm/etiket kaynağı, birim, dönüşüm, zaman eşlemesi ve eksik veri politikası.
+
+Davranış etiketleri gözlenebilir eylemleri tanımlamalıdır. Açlık, korku, mutluluk, ağrı, niyet veya bilinç gibi iç durumlar, yalnızca davranış görüntüsünden kesin gerçek olarak etiketlenmemelidir. Bu alanlar için bağımsız ve uygun ölçüm/protokol yoksa veri kümesine eklenmez.
+
+## Etiket eşleme kuralları
+
+CRCD-act adaptörü şu sınırlı eşlemeleri yapar:
+
+| Kaynak etiketi | DIGI-CAT sınıfı |
+|---|---|
+| Eating | eat |
+| Object play | play |
+| Locomotor play | play |
+| Resting (lying down/loaf) | rest |
+| Resting (sitting) | rest |
+| Exploring the area or objects | explore |
+
+Diğer etiketler otomatik olarak dört sınıftan birine zorlanmaz; dışlanır ve gerekçesi raporlanır. Etiketlerin birleştirilmesi bilgi kaybı yaratır. Bu nedenle kaynak etiket, orijinal sınıf, dışlanan etiket sayısı ve her sınıfın desteği raporda tutulmalıdır. Yeni bir eşleme eklenmeden önce etogram tanımları ve gözlenebilir davranışlar karşılaştırılmalıdır.
+
+## Önerilen deney tasarımı
+
+1. **Protokolü önceden sabitle:** Model sürümünü/commit SHA'sını, giriş dönüşümlerini, sınıf eşlemesini, dışlama kurallarını ve başarı ölçütlerini veri test edilmeden önce kaydet.
+2. **Kayıtları bağımsız böl:** Aynı kedinin aynı oturumundan veya aynı video klibinden gelen ilişkili kareleri farklı veri bölümlerine dağıtma. Mümkünse eğitim/ayar ve test bölümlerini kedi kimliği ve oturum düzeyinde ayır.
+3. **Test kümesini kilitle:** Test etiketlerini veya sonuçlarını model kurallarını, katsayılarını ya da eşikleri ayarlamak için kullanma. Ayar yapıldıysa yeni, daha önce görülmemiş bir test kümesi gerekir.
+4. **Özellikleri bağımsız üret:** `state`, `near`, `stimuli` değerlerinin kaynağını belirt. Video eylem etiketini, model girdisi olarak yeniden kullanıp sonra aynı etikete karşı başarı iddiasında bulunma.
+5. **Karşılaştırma taban çizgileri kullan:** En sık görülen sınıf taban çizgisi ve açıkça tanımlanmış basit kural tabanlı taban çizgisiyle aynı test kayıtlarında karşılaştır.
+6. **Tekrarlanabilirliği sağla:** Kod SHA'sı, veri sürümü, kayıt kimlikleri, dışlamalar, parametreler ve çalıştırma komutunu sakla.
+7. **Bağımsız etiket kontrolü:** Mümkünse kayıtların bir bölümünü iki gözlemci birbirinden bağımsız etiketlesin. Gözlemciler arası uyumu model başarısından ayrı raporla.
+
+## Raporlanacak ölçütler
+
+Asgari rapor:
+
+- Kedi sayısı, oturum sayısı, kayıt/segment sayısı ve her sınıfın örnek sayısı.
+- Dışlanan kayıt sayısı ve nedenleri.
+- Dört sınıf için karışıklık matrisi.
+- Genel doğruluk, dengeli doğruluk, sınıf başına precision/recall/F1, macro-F1 ve Cohen kappa.
+- Veri bölme yöntemi ve bağımsız testte kullanılan kedi/oturum sayısı.
+- Mümkünse kedi/oturum kümelerini koruyan bootstrap ile belirsizlik aralıkları; tek tek kareleri bağımsız örnek sayarak yapay biçimde dar aralık üretme.
+- Başarısızlık örnekleri, etiket belirsizliği ve veri kümesinin temsil etmediği koşullar.
+
+Tek bir veri kümesindeki skor, tüm kedilere genellenebilir doğruluk veya biyolojik gerçekçilik kanıtı değildir.
+
+## Duyusal kanallar için ayrı doğrulama
+
+Duyusal kanal iddiası ancak uygun referans verisi mevcutsa değerlendirilmelidir:
+
+- Görme: görüntü/kamera girdisi, görünürlük ve örtülme bilgisi, zaman damgası.
+- İşitme: kalibre edilmiş mikrofon kaydı, örnekleme özellikleri ve ses olay etiketleri.
+- Dokunma: tanımlı temas/basınç ölçümü veya açıkça kodlanmış gözlem protokolü.
+- Koku: kalibre edilmiş koku sensörü veya kontrollü ve belgelenmiş uyaran protokolü; yalnızca mama mesafesi koku ölçümü değildir.
+- Denge: uygun hareket/vestibüler ölçüm veya etiketli postür verisi; yalnızca eylem etiketi vestibüler sinyal değildir.
+
+Her kanal için referans ölçüm, zaman eşlemesi, birim, kalibrasyon, eksik veri ve belirsizlik raporlanmalıdır. Bu veriler yoksa kanal “doğrulandı” olarak değil, “yazılım vekil girdisi; henüz ampirik olarak doğrulanmadı” olarak sunulur.
+
+## Veri lisansı ve etik kullanım
+
+`data/external-datasets.json` içindeki lisans ve kullanım notları her veri indirme/işleme öncesi yeniden kontrol edilmelidir. CRCD kaydı CC BY-NC-ND 4.0 olarak listelenmiştir ve proje kaydı hak/erişim incelemesi gerektirir; kaynak videoları, etiketleri veya uyarlanmış türevleri yeniden dağıtma izni varsayılmaz. Yalnızca gerekli küçük veri alt kümesini kullan; kaynak atfını, lisansını ve erişim tarihini sakla. Hayvanlara müdahale veya deney yapılması bu protokolün parçası değildir.
+
+## Başarı iddiasının sınırı
+
+Bu protokol tamamlandığında söylenebilecek en güçlü ifade, belirli ve lisansı uygun bir test örnekleminde, sabitlenmiş model sürümünün gözlenebilir eylem etiketleriyle belirli ölçüde uyuştuğudur. Bu sonuç; bilinç, duygu, niyet, gerçek kedi duyusal deneyimi, klinik yeterlilik veya biyolojik beyin eşdeğerliği kanıtlamaz.
