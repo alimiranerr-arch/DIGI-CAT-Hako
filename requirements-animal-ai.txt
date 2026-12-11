@@ -1,0 +1,2 @@
+# Animal-AI v6.2.x currently requires Python 3.14 or newer.
+animalai>=6.2.0
