@@ -25,7 +25,13 @@ The cat model is a visual skin in this first pass. It does not yet add articulat
 
 ## Important: build the Unity player
 
-The Python package normally launches a built Animal-AI Unity player. After the overlay compiles, build the Unity environment for the same operating system and point the Python adapter at that player using the Animal-AI package's supported executable-path setting. Do not expect GitHub Pages to run Unity WebGL or this local Unity project.
+The Python package normally launches a built Animal-AI Unity player. After the overlay compiles, open File > Build Profiles, select Windows, build the Unity environment (for example, to `animal-ai-unity/Build/AnimalAI.exe`), then run the DIGI-CAT launcher with that exact path:
+
+```powershell
+.\\run-digicat-animal-ai.bat --unity-executable ".\\animal-ai-unity\\Build\\AnimalAI.exe"
+```
+
+The Python adapter passes this path to `AnimalAIEnvironment(file_name=...)`, so it launches the cat-enabled Player rather than downloading the stock build. Do not expect GitHub Pages to run Unity WebGL or this local Unity project.
 
 ## Tuning
 
