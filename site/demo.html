@@ -37,7 +37,7 @@ footer{border-top:1px solid var(--line);padding:24px;text-align:center;color:var
 <div class="eyebrow">EXPERIMENT 01 · COGNITIVE AGENT</div>
 <h1>Animal-AI ortamında<br>kendi kararını veren beyin.</h1>
 <p class="lead">Bu deney alanı, DIGI-CAT'ın hesaplamalı beyin modelini gönderdiğin Animal-AI araştırma ortamına bağlar. Ev sahnesi, sahip kamerası veya hazır davranış animasyonu kullanılmaz.</p>
-<div class="status"><span class="dot"></span><div><b>Yerel Unity deneyi gerekli</b><small>GitHub Pages yalnızca bu kontrol panelini sunar. Animal-AI simülasyonu bilgisayarda Unity ortamı olarak çalışır.</small></div></div>
+<div class="status"><span class="dot"></span><div><b>WebGL uyarlaması hazırlanıyor</b><small>Hedef: Animal-AI ortamını GitHub Pages üzerinde tarayıcıdan açmak. Şu an yayımlanmış, çalışan bir WebGL deney sürümü yok.</small></div></div>
 <div class="grid">
 <section class="card">
 <span class="pill">BAĞLANTI MİMARİSİ</span>
@@ -51,28 +51,22 @@ footer{border-top:1px solid var(--line);padding:24px;text-align:center;color:var
 <p class="note">Önemli bilimsel sınır: Animal-AI görevleri mama, oyun veya dinlenme gibi kedi ihtiyaçlarının birebir karşılığı değildir. Bu entegrasyonda bu etiketler DIGI-CAT'ın soyut karar niyetleridir; gerçek kedi bilinci veya biyolojik beyin kopyası iddiası yoktur.</p>
 </section>
 <section class="card">
-<span class="pill">WINDOWS · İLK ÇALIŞTIRMA</span>
-<h2>Bilgisayarda başlat</h2>
+<span class="pill">TARAYICI · WEBGL HEDEFİ</span>
+<h2>Web sürümünün durumu</h2>
 <ol>
-<li>Depoyu bilgisayarına indir veya GitHub Desktop ile klonla.</li>
-<li>Python <b>3.14</b> kurulu olsun.</li>
-<li>Proje klasöründe <code>integrations/animal_ai/unity_overlay/install-unity-cat.ps1</code> betiğini çalıştır.</li>
-<li><code>animal-ai-unity</code> Unity projesini aç, paketlerin kurulmasını bekle ve ortamı derle.</li>
-<li>Ardından <code>run-digicat-animal-ai.bat</code> ile Python beyin köprüsünü başlat.</li>
-<li>İlk açılışta Animal-AI çalıştırılabilir dosyası indirilebilir; internet bağlantısı gerekir.</li>
+<li>Orijinal Animal-AI Unity projesi WebGL hedefiyle derlenecek.</li>
+<li>Mevcut <code>cat.glb</code> modeli aynı Animal-AI ajanına görsel katman olarak bağlanacak.</li>
+<li>Python/ML-Agents masaüstü köprüsü yerine tarayıcı içinde çalışan karar bağlantısı hazırlanacak.</li>
+<li>Orijinal arena, görev, fizik ve ödül kuralları korunarak test edilecek.</li>
 </ol>
-<pre>py -3.14 -m venv .venv
-.venv\\Scripts\\activate
-python -m pip install -r requirements-animal-ai.txt
-python integrations/animal_ai/run_digicat.py --unity-executable ".\\animal-ai-unity\\Build\\AnimalAI.exe"</pre>
-<p>Unity kedi ajanı kurulumu: <code>powershell -ExecutionPolicy Bypass -File .\\integrations\\animal_ai\\unity_overlay\\install-unity-cat.ps1</code></p>
-<p><a href="https://github.com/Kinds-of-Intelligence-CFI/animal-ai">Animal-AI ana deposu ↗</a><br><a href="https://github.com/Kinds-of-Intelligence-CFI/animal-ai-python">Python arayüzü ↗</a></p>
+<p class="note">WebGL derleme hattı depoya eklendi. Hosted Unity derlemesi için GitHub deposunda <code>UNITY_LICENSE</code> adlı Actions secret gerekir. Ayrıca DIGI-CAT beyni ile tarayıcıdaki Unity ajanı arasındaki çalışma zamanı bağlantısı henüz tamamlanmadı. Bu nedenle deney şu anda hazır veya canlı olarak gösterilmiyor.</p>
+<p><a href="https://github.com/alimiranerr-arch/DIGI-CAT-Hako/actions/workflows/build-animal-ai-webgl.yml">WebGL derleme iş akışını görüntüle ↗</a><br><a href="https://github.com/Kinds-of-Intelligence-CFI/animal-ai">Animal-AI ana deposu ↗</a></p>
 </section>
 </div>
 <section class="card" style="margin-top:18px">
-<span class="pill">GELİŞTİRME DURUMU</span>
-<h2>Bu ilk entegrasyon neleri yapıyor?</h2>
-<p>Python köprüsü, Animal-AI'nin ray gözlemlerini engel farkındalığı için kullanır; DIGI-CAT'ın <code>CognitiveBrain</code> modelinden gelen <code>eat / play / rest / explore</code> niyetini hareket eylemine çevirir ve ortam ödülünü öğrenme kuralına geri verir. Henüz Unity içindeki hazır Animal-AI ajan modelini anatomik kedi modeliyle değiştirmez. Bu, ayrı bir Unity prefab/rig entegrasyonu gerektirir.</p>
+<span class="pill">İÇERİK KORUMA İLKESİ</span>
+<h2>Deney içeriği değiştirilmeyecek</h2>
+<p>Web uyarlaması, Animal-AI'nin mevcut arena tanımlarını, görevlerini, fizik kurallarını, gözlem/ödül mantığını ve DIGI-CAT beyin modelini korumayı hedefler. Tarayıcıya taşınamayan bağlantı katmanları yeniden yazılabilir; görevlerin kendisi basitleştirilmeyecek veya başka bir simülasyonla değiştirilmeyecek.</p>
 </section>
 </main>
 <footer>DIGI-CAT · Araştırma prototipi · Sonuçlar deneysel olarak değerlendirilmelidir.</footer>
