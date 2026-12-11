@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { DigicatBodyControlAPI } from "./digicat-body-control.js";
+import { DigicatExpressionEngine } from "./digicat-expression-engine.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CognitiveCatBrain, REGION_LABELS } from "../brain/original/cognitive-brain.js";
@@ -110,7 +111,7 @@ const whiskerPoints=[];
 for(const side of [-1,1])for(let i=0;i<3;i++){const y=.88+(i-1)*.055;whiskerPoints.push(side*.22,y,-1.02,side*.78,y+(i-1)*.12,-1.08);}
 const whiskerGeometry=new THREE.BufferGeometry();whiskerGeometry.setAttribute("position",new THREE.Float32BufferAttribute(whiskerPoints,3));const whiskers=new THREE.LineSegments(whiskerGeometry,whiskerMaterial);catBody.add(whiskers);
 const tailPivot=group(catBody,"tailPivot",[-.08,.55,.66]);const tailMesh=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.75,4,8),mat(0xc5a986));tailMesh.position.set(0,.23,.38);tailMesh.rotation.x=-.7;tailPivot.add(tailMesh);
-let catModelKind="procedural 3D fallback", catMixer=null, catActions={}, activeAction=null, walkClock=0, importedCat=null, importedBaseY=0,catRig=null,ownerRig=null,catBodyController=null;
+let catModelKind="procedural 3D fallback", catMixer=null, catActions={}, activeAction=null, walkClock=0, importedCat=null, importedBaseY=0,catRig=null,ownerRig=null,catBodyController=null,catExpressionEngine=null;
 const catUrl=body.dataset.catSrc;
 function fitModel(root,targetSize){const b=new THREE.Box3().setFromObject(root);const size=b.getSize(new THREE.Vector3());const center=b.getCenter(new THREE.Vector3());const max=Math.max(size.x,size.y,size.z)||1;const scale=targetSize/max;root.scale.setScalar(scale);root.position.sub(center.multiplyScalar(scale));root.position.y+=(size.y*scale)/2;return new THREE.Box3().setFromObject(root);}
 function setModelMaterial(root){root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(!o.material){o.material=mat(0xd3c7b8);}}});}
@@ -164,8 +165,9 @@ setAssetStatus("Kedi modeli indiriliyor…",false);
 loader.load(catUrl,(gltf)=>{
   const imported=gltf.scene;setModelMaterial(imported);fitModel(imported,2.25);importedCat=imported;importedBaseY=imported.position.y;catRig=collectRig(imported);
   catBodyController=new DigicatBodyControlAPI({root:imported,actions:catActions,mode:"basic"});
+  catExpressionEngine=new DigicatExpressionEngine({root:imported});
   catBodyController.activeBasicAction=activeAction;
-  window.DIGICATBodyControl=Object.freeze({setMode:mode=>catBodyController.setMode(mode),setJointTarget:(name,target)=>catBodyController.setJointTarget(name,target),setGroupTarget:(group,target)=>catBodyController.setGroupTarget(group,target),getState:()=>catBodyController.getState(),getRigReport:()=>catBodyController.getRigReport()});
+  window.DIGICATBodyControl=Object.freeze({setMode:mode=>catBodyController.setMode(mode),setJointTarget:(name,target)=>catBodyController.setJointTarget(name,target),setGroupTarget:(group,target)=>catBodyController.setGroupTarget(group,target),getState:()=>catBodyController.getState(),getRigReport:()=>catBodyController.getRigReport(),getExpressionReport:()=>catExpressionEngine.getReport()});
   catBody.visible=false;catRoot.add(imported);catModelKind="cat.glb";
   if(gltf.animations&&gltf.animations.length){catMixer=new THREE.AnimationMixer(imported);gltf.animations.forEach(a=>catActions[a.name.toLowerCase()]=catMixer.clipAction(a));const idle=Object.keys(catActions).find(k=>k.includes("idle")||k.includes("stand"));if(idle){activeAction=catActions[idle];activeAction.play();}}
   if(catBodyController)catBodyController.activeBasicAction=activeAction;
@@ -376,12 +378,14 @@ function update(dt){
     fear:Math.max(clamp(state.stress/100,0,1),clamp(liveInstincts?.threatPain?.avoidance||0,0,1)),
     curiosity:clamp(state.curiosity/100,0,1),playfulness:catPlaying?0.8:clamp(liveInstincts?.hunting?.chase||0,0,1),
     alertness:clamp(liveInstincts?.sound?.orienting||0,0,1),soundDirection,lookDirection:soundDirection,
-    grooming:clamp(liveInstincts?.grooming?.activity||0,0,1)};
+    grooming:clamp(liveInstincts?.grooming?.activity||0,0,1),
+    startle:clamp(liveInstincts?.threatPain?.avoidance||0,0,1)};
    if(catBodyController.mode==="advanced")catBodyController.applyBrainSignals(signals,dt);
    else {
     catBodyController.applyBrainSignals(signals,dt);
     if(!catMixer)animateRig(catRig,sim,moving,catPlaying,liveInstincts);
    }
+   if(catExpressionEngine)catExpressionEngine.update(signals,dt);
   }else animateRig(catRig,sim,moving,catPlaying,liveInstincts);
   if(importedCat){
    const importedHop=catPlaying?Math.max(0,Math.sin(sim*5.5))**5*.34:0;
