@@ -96,6 +96,10 @@ test("evaluator reports unsupported model outputs instead of silently adding con
   assert.equal(result.metrics.invalidPredictionCount,2);
   assert.equal(result.invalidPredictions.length,2);
   assert.equal(result.results.every(row=>row.predictionValid===false&&row.correct===false),true);
-  assert.deepEqual(Object.keys(result.metrics.confusionMatrix.eat),["eat","play","rest","explore"]);
+  assert.deepEqual(Object.keys(result.metrics.confusionMatrix.eat),["eat","play","rest","explore","__invalid__"]);
   assert.equal(result.metrics.confusionMatrix.eat.eat,0);
+  assert.equal(result.metrics.perClass.find(row=>row.action==="eat").support,1);
+  assert.equal(result.metrics.perClass.find(row=>row.action==="eat").recall,0);
+  assert.equal(result.metrics.confusionMatrix.eat.__invalid__,1);
+  assert.equal(result.metrics.cohenKappa,0);
 });

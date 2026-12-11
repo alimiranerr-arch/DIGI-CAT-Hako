@@ -45,7 +45,7 @@ export function evaluateCatObservationDataset(BrainClass,dataset){
   if(typeof BrainClass!=="function")throw new TypeError("BrainClass must be a constructor");
   const validation=validateCatObservationDataset(dataset);
   if(!validation.valid)return {valid:false,validation,metrics:null,results:[],scope:"No evaluation was run because the observation dataset failed validation."};
-  const confusion=Object.fromEntries(ACTIONS.map(actual=>[actual,Object.fromEntries(ACTIONS.map(predicted=>[predicted,0]))]));
+  const confusion=Object.fromEntries(ACTIONS.map(actual=>[actual,Object.fromEntries([...ACTIONS,"__invalid__"].map(predicted=>[predicted,0]))]));
   const invalidPredictions=[];
   const results=dataset.records.map(row=>{
     const brain=new BrainClass();
@@ -53,7 +53,7 @@ export function evaluateCatObservationDataset(BrainClass,dataset){
     const predictionValid=ACTIONS.includes(rawPrediction);
     const predictedAction=predictionValid?rawPrediction:(typeof rawPrediction==="string"?rawPrediction:rawPrediction===null?"null":typeof rawPrediction);
     if(predictionValid)confusion[row.observedAction][predictedAction]++;
-    else invalidPredictions.push({id:row.id,predictedAction});
+    else {confusion[row.observedAction].__invalid__++;invalidPredictions.push({id:row.id,predictedAction});}
     return {id:row.id,observedAction:row.observedAction,predictedAction, predictionValid,correct:predictionValid&&predictedAction===row.observedAction};
   });
   const total=results.length,correct=results.filter(x=>x.correct).length;
