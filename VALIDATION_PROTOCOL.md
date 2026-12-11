@@ -93,7 +93,7 @@ Asgari rapor:
 - Kedi sayısı, oturum sayısı, kayıt/segment sayısı ve her sınıfın örnek sayısı.
 - Dışlanan kayıt sayısı ve nedenleri.
 - Dört sınıf için karışıklık matrisi.
-- Genel doğruluk, dengeli doğruluk, sınıf başına precision/recall/F1, macro-F1 ve Cohen kappa.
+- Genel doğruluk, dengeli doğruluk, sınıf başına precision/recall/F1, macro-F1 ve Cohen kappa. Dengeli doğruluk yalnızca test örnekleminde en az bir gerçek etiketi bulunan sınıfların recall ortalamasıdır; `balancedAccuracyClassCount` ve `unsupportedClasses` ile kapsamı ayrıca raporla. Sabit dört sınıf üzerinden hesaplanan `macroF1` ise örneği olmayan sınıfları sıfır F1 ile içerir; iki ölçüt aynı anlama gelmez.
 - Veri bölme yöntemi ve bağımsız testte kullanılan kedi/oturum sayısı.
 - Mümkünse kedi/oturum kümelerini koruyan bootstrap ile belirsizlik aralıkları; tek tek kareleri bağımsız örnek sayarak yapay biçimde dar aralık üretme.
 - Başarısızlık örnekleri, etiket belirsizliği ve veri kümesinin temsil etmediği koşullar.

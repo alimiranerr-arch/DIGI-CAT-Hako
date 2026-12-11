@@ -58,3 +58,25 @@ test("observation validator keeps warnings and provenance fields stable for malf
   assert.equal(result.recordCount,0);
   assert.equal(result.provenance,null);
 });
+
+
+test("balanced accuracy averages only classes represented in the observed sample",()=>{
+  class FixedBrain {
+    step(){return "eat";}
+  }
+  const dataset={
+    species:"Felis catus",sourceTitle:"fixture",sourceUrl:"https://example.org",license:"CC0",
+    observationMethod:"synthetic unit-test fixture",observer:"test",
+    records:[
+      {id:"e1",observedAction:"eat",state:{},near:{},stimuli:{}},
+      {id:"e2",observedAction:"eat",state:{},near:{},stimuli:{}},
+      {id:"r1",observedAction:"rest",state:{},near:{},stimuli:{}}
+    ]
+  };
+  const {evaluateCatObservationDataset}=await import("./cat-empirical-validation.js");
+  const result=evaluateCatObservationDataset(FixedBrain,dataset);
+  assert.equal(result.metrics.balancedAccuracy,0.5);
+  assert.equal(result.metrics.balancedAccuracyClassCount,2);
+  assert.deepEqual(result.metrics.unsupportedClasses,["play","explore"]);
+  assert.equal(result.metrics.macroF1,0.25);
+});

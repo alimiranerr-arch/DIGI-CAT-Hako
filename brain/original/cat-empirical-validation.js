@@ -65,7 +65,7 @@ export function evaluateCatObservationDataset(BrainClass,dataset){
   const expectedAgreement=observedCounts.reduce((s,n,i)=>s+n*predictedCounts[i],0)/(total*total);
   const observedAgreement=correct/total;
   const kappa=1-expectedAgreement===0?0:(observedAgreement-expectedAgreement)/(1-expectedAgreement);
-  return {valid:true,validation,metrics:{n:total,accuracy:correct/total,balancedAccuracy:perClass.reduce((s,x)=>s+x.recall,0)/ACTIONS.length,macroF1:perClass.reduce((s,x)=>s+x.f1,0)/ACTIONS.length,cohenKappa:kappa,perClass,confusionMatrix:confusion},results,scope:"Agreement with the supplied annotated sample only. Not population-level accuracy, clinical validation, or proof of biological equivalence."};
+  return {valid:true,validation,metrics:{n:total,accuracy:correct/total,balancedAccuracy:perClass.filter(x=>x.support>0).reduce((s,x)=>s+x.recall,0)/perClass.filter(x=>x.support>0).length,balancedAccuracyClassCount:perClass.filter(x=>x.support>0).length,unsupportedClasses:perClass.filter(x=>x.support===0).map(x=>x.action),macroF1:perClass.reduce((s,x)=>s+x.f1,0)/ACTIONS.length,cohenKappa:kappa,perClass,confusionMatrix:confusion},results,scope:"Agreement with the supplied annotated sample only. Not population-level accuracy, clinical validation, or proof of biological equivalence."};
 }
 export const CAT_OBSERVATION_DATASET_SCHEMA=Object.freeze({
   schemaVersion:"1.0",species:"Felis catus",actions:ACTIONS,
