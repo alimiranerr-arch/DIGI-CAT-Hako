@@ -107,6 +107,17 @@ WebGL derlemesi `.github/workflows/build-animal-ai-webgl.yml` üzerinden elle ba
 
 Tarayıcı sayfası: https://alimiranerr-arch.github.io/DIGI-CAT-Hako/demo.html
 
+## DIGI-CAT Body Control API — iki beden modu
+
+Tarayıcı 3D laboratuvarındaki GLB iskeletine `site/digicat-body-control.js` üzerinden bağlanan iki modlu beden kontrol katmanı eklendi:
+
+- **Basic Mode:** Beyin durumuna göre mevcut animasyon kliplerini seçer ve yumuşak geçişle oynatır.
+- **Advanced Body Mode:** Beyin sinyallerini kafa, boyun, kulak, kuyruk, omurga, ön/arka bacak, pati, çene, göz ve bıyık kemik gruplarına hedef dönüşler olarak aktarır. Tek tek eklemler `setJointTarget()` ile de hedeflenebilir.
+- İki mod aynı `CognitiveCatBrain` karar kaynağını kullanır; ayrı bir ikinci beyin oluşturmaz.
+- 3D laboratuvarında API `window.DIGICATBodyControl` üzerinden `setMode("basic" | "advanced")`, `setJointTarget()`, `setGroupTarget()` ve rig raporu ile erişilebilir.
+
+**Geliştirme durumu:** Bu, ilk yazılım entegrasyon katmanıdır; gerçek kedi modelinin kemik adları, eklem eksenleri, limitleri ve hiyerarşisi teslim edilen GLB üzerinde ayrıca kalibre edilmelidir. İki kemikli bacak IK'si, ayak yere basma, denge, çarpışma/fizik harmanlaması ve uzun animasyon geçiş testleri henüz tamamlanmış sayılmaz. Otomatik API testleri, Unity/WebGL veya gerçek model üzerinde görsel doğrulamanın yerine geçmez.
+
 ## Araştırma ve katkı açıklaması
 
 Proje, bir öğrenci tarafından başlatılmış ve bireysel olarak yürütülmektedir. Araştırma fikri, proje kararları ve deneyin yönlendirilmesi proje sahibine aittir. Yazılım geliştirme ve kod inceleme süreçlerinde yapay zekâ araçlarından destek alınmıştır. Harici model ve varlıkların kaynak/lisans bilgileri kullanıldıkları sürümde ayrıca belirtilmelidir.
