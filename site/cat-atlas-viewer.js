@@ -1,6 +1,7 @@
 import { buildCatlasRegionMetrics, formatCatlasRegionMetrics } from "./cat-atlas-region-metrics.js";
 import { summarizeCatlasSurfaceCoverage } from "./cat-atlas-coverage.js";
 import { getCatlasLabelRows } from "./brain/original/catlas-label-atlas.js";
+import { CATLAS_FUNCTIONAL_GROUPING } from "./brain/original/catlas-functional-grouping.js";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
@@ -9,9 +10,11 @@ const host = $("catAtlasViewport");
 const status = $("catAtlasStatus");
 const loadButton = $("loadCatAtlas");
 const regionSelect = $("catAtlasRegion");
+const softwareRegionSelect = $("catAtlasSoftwareRegion");
 const detail = $("catAtlasDetails");
 let renderer, scene, camera, controls, atlasMesh, baseColors = new Float32Array(), triangleLabels = [], labelRows = [], selectedLabel = "all";
 let regionMetricsByVoxel = new Map();
+let selectedVoxelValues = null;
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 
@@ -161,6 +164,39 @@ function makeSurface(readVoxel, dims, transform) {
   mesh.userData.surfaceFaces=faces;
   return {mesh,triLabels,triangleColors,voxelCounts};
 }
+function populateSoftwareRegions() {
+  if (!softwareRegionSelect) return;
+  softwareRegionSelect.innerHTML = '<option value="all">Yazılım bölgesi seç</option>';
+  for (const group of CATLAS_FUNCTIONAL_GROUPING.groups) {
+    const option = document.createElement("option");
+    option.value = group.softwareRegion;
+    option.textContent = group.softwareRegion.replaceAll("_", " ") + " · " + group.parcels.length + " etiket";
+    softwareRegionSelect.appendChild(option);
+  }
+}
+function applySoftwareRegion(regionId) {
+  const group = CATLAS_FUNCTIONAL_GROUPING.groups.find(item => item.softwareRegion === regionId);
+  if (!group || !atlasMesh) return;
+  selectedVoxelValues = new Set(group.parcels.map(parcel => String(parcel.voxelValue)));
+  selectedLabel = "group:" + regionId;
+  const attr = atlasMesh.geometry.getAttribute("color");
+  for (let t=0; t<triangleLabels.length; t++) {
+    const match = selectedVoxelValues.has(String(triangleLabels[t]));
+    const factor = match ? 1 : 0.075;
+    const colorStart=t*3, vertexStart=t*9;
+    const r=baseColors[colorStart]*factor, g=baseColors[colorStart+1]*factor, b=baseColors[colorStart+2]*factor;
+    for(let offset=0;offset<9;offset+=3) {
+      attr.array[vertexStart+offset]=r;
+      attr.array[vertexStart+offset+1]=g;
+      attr.array[vertexStart+offset+2]=b;
+    }
+  }
+  attr.needsUpdate=true;
+  const names = group.parcels.map(parcel => parcel.label + " (" + parcel.hemisphere + ", voxel " + parcel.voxelValue + ")");
+  detail.textContent = "DIGI-CAT yazılım grubu: " + regionId + " · " + names.join(", ") + ". Eşleştirme türü: kaba atlas etiket gruplaması; işlevsel doğrulama yapılmadı.";
+  const metricsPanel=document.getElementById("catAtlasRegionMetrics");
+  if(metricsPanel) metricsPanel.textContent="Birden fazla CATLAS etiketi seçildi. Johnson S1 ölçümleri yalnızca tekil etiket seçildiğinde gösterilir.";
+}
 function populateRegions(rows) {
   labelRows=rows||[];
   regionSelect.innerHTML='<option value="all">Bütün bölgeler</option>';
@@ -175,11 +211,13 @@ function populateRegions(rows) {
 }
 function applySelection(value) {
   selectedLabel=value;
+  selectedVoxelValues = value === "all" ? null : new Set([value]);
+  if (softwareRegionSelect) softwareRegionSelect.value = "all";
   if(!atlasMesh) return;
   const attr=atlasMesh.geometry.getAttribute("color");
   const triCount=triangleLabels.length;
   for(let t=0;t<triCount;t++) {
-    const match=value==="all"||String(triangleLabels[t])===value;
+    const match=value==="all"||(selectedVoxelValues ? selectedVoxelValues.has(String(triangleLabels[t])) : String(triangleLabels[t])===value);
     const factor=match?1:0.075;
     const colorStart=t*3;
     const r=baseColors[colorStart]*factor;
@@ -258,6 +296,7 @@ async function loadAtlas() {
     controls.maxDistance=radius*12;
     controls.update();
     populateRegions(getCatlasLabelRows());
+    populateSoftwareRegions();
     try {
       const [crosswalkResponse, metricsResponse] = await Promise.all([
         fetch(new URL("./datasets/johnson-2020-s1-catlas-crosswalk.csv", import.meta.url)),
@@ -293,3 +332,7 @@ async function loadAtlas() {
 }
 loadButton.addEventListener("click",loadAtlas);
 regionSelect.addEventListener("change",()=>applySelection(regionSelect.value));
+if (softwareRegionSelect) softwareRegionSelect.addEventListener("change",()=>{
+  if (softwareRegionSelect.value === "all") applySelection("all");
+  else applySoftwareRegion(softwareRegionSelect.value);
+});
