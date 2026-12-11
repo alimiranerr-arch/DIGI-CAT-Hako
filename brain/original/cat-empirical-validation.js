@@ -59,7 +59,7 @@ export function evaluateCatObservationDataset(BrainClass,dataset){
   const total=results.length,correct=results.filter(x=>x.correct).length;
   const perClass=ACTIONS.map(action=>{
     const tp=confusion[action][action];
-    const support=ACTIONS.reduce((sum,pred)=>sum+confusion[action][pred],0);
+    const support=[...ACTIONS,"__invalid__"].reduce((sum,pred)=>sum+confusion[action][pred],0);
     const predicted=ACTIONS.reduce((sum,actual)=>sum+confusion[actual][action],0);
     const precision=predicted?tp/predicted:0,recall=support?tp/support:0;
     return {action,support,precision,recall,f1:precision+recall?2*precision*recall/(precision+recall):0};
