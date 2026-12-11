@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { auditCatConnectomeCatlasCrosswalk } from "./cat-connectome-catlas-crosswalk.js";
 
 const validRow = {
@@ -63,4 +64,29 @@ test("Etap63 does not claim import when no crosswalk is supplied", () => {
 test("Etap63 requires source lobar parcellation", () => {
   const report = auditCatConnectomeCatlasCrosswalk([{ ...validRow, lobarParcellation: "" }]);
   assert.ok(report.errors.some((issue) => issue.code === "missing_lobar_parcellation"));
+});
+
+
+test("Etap63 audits all 151 rows in the committed Johnson S1 to CATLAS crosswalk", () => {
+  const csv = readFileSync(new URL("../../datasets/johnson-2020-s1-catlas-crosswalk.csv", import.meta.url), "utf8").trim();
+  const [headerLine, ...dataLines] = csv.split(/\\r?\\n/);
+  const headers = headerLine.split(",");
+  const rows = dataLines.map((line) => {
+    const values = line.split(",");
+    const record = Object.fromEntries(headers.map((header, index) => [header, values[index]]));
+    return {
+      sourceRegionNumber: Number(record.source_region_number),
+      catlasVoxelValue: Number(record.catlas_voxel_value),
+      label: record.catlas_label,
+      hemisphere: record.catlas_hemisphere,
+      lobarParcellation: record.source_lobe_parcellation,
+    };
+  });
+  const report = auditCatConnectomeCatlasCrosswalk(rows, { expectedRows: 151 });
+  assert.equal(report.valid, true, JSON.stringify(report.errors));
+  assert.equal(report.summary.suppliedRows, 151);
+  assert.equal(report.summary.uniqueSourceRegionNumbers, 151);
+  assert.equal(report.summary.uniqueCatlasVoxelValues, 151);
+  assert.equal(report.summary.sourceTableImported, true);
+  assert.equal(report.biologicalValidation, "not_performed");
 });
