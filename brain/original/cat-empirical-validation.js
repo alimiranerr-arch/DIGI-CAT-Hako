@@ -17,7 +17,7 @@ function validateInputGroup(value,schema,path,errors){
   }
 }
 export function validateCatObservationDataset(dataset){
-  const errors=[];
+  const errors=[],warnings=[];
   if(!dataset||typeof dataset!=="object")return {valid:false,errors:["dataset must be an object"]};
   if(dataset.species!=="Felis catus")errors.push("species must be Felis catus");
   for(const key of REQUIRED_META)if(typeof dataset[key]!=="string"||!dataset[key].trim())errors.push("metadata."+key+" is required");
@@ -33,9 +33,13 @@ export function validateCatObservationDataset(dataset){
     validateInputGroup(row.state,INPUT_FIELDS.state,p+".state",errors);
     validateInputGroup(row.near,INPUT_FIELDS.near,p+".near",errors);
     validateInputGroup(row.stimuli,INPUT_FIELDS.stimuli,p+".stimuli",errors);
+    for(const [group,schema] of Object.entries(INPUT_FIELDS)){
+      const values=row[group]&&typeof row[group]==="object"&&!Array.isArray(row[group])?row[group]:{};
+      for(const key of Object.keys(schema))if(values[key]===undefined)warnings.push(p+"."+group+"."+key+" is missing; the model may use a default or fallback");
+    }
     if(row.durationSeconds!==undefined&&(!finite(row.durationSeconds)||row.durationSeconds<=0))errors.push(p+".durationSeconds must be positive");
   }
-  return {valid:errors.length===0,errors,recordCount:Array.isArray(dataset.records)?dataset.records.length:0,provenance:{species:dataset.species,sourceTitle:dataset.sourceTitle||null,sourceUrl:dataset.sourceUrl||null,license:dataset.license||null,observationMethod:dataset.observationMethod||null,observer:dataset.observer||null}};
+  return {valid:errors.length===0,errors,warnings,recordCount:Array.isArray(dataset.records)?dataset.records.length:0,provenance:{species:dataset.species,sourceTitle:dataset.sourceTitle||null,sourceUrl:dataset.sourceUrl||null,license:dataset.license||null,observationMethod:dataset.observationMethod||null,observer:dataset.observer||null}};
 }
 export function evaluateCatObservationDataset(BrainClass,dataset){
   if(typeof BrainClass!=="function")throw new TypeError("BrainClass must be a constructor");
