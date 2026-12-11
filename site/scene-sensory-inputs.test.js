@@ -167,3 +167,23 @@ test("100-step mixed sensory and learning stress test stays finite and bounded",
   assert.ok(brain.longTerm.length <= 400);
   assert.ok(Object.values(brain.regions).every(value => Number.isFinite(value) && value >= 0 && value <= 1));
 });
+
+test("scene sensory merge is non-mutating and preserves unrelated channel references", () => {
+  const metadata = Object.freeze({ source: "test-fixture" });
+  const attention = Object.freeze({ toy: 0.7, food: 0.2, owner: 0.1 });
+  const near = Object.freeze({ attention, foodScent: 0.6 });
+  const current = Object.freeze({ sound: 0.4, touch: 0.3, metadata });
+  const nearBefore = JSON.stringify(near);
+  const currentBefore = JSON.stringify(current);
+
+  const merged = mergeSceneSensoryInputs(near, current);
+
+  assert.equal(JSON.stringify(near), nearBefore);
+  assert.equal(JSON.stringify(current), currentBefore);
+  assert.equal(merged.metadata, metadata);
+  assert.equal(merged.sound, 0.4);
+  assert.equal(merged.touch, 0.3);
+  assert.equal(merged.visual, 0.7);
+  assert.equal(merged.smell, 0.6);
+  assert.notEqual(merged, current);
+});
