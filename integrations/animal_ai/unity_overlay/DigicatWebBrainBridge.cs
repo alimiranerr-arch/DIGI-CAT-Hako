@@ -70,11 +70,14 @@ public sealed class DigicatWebBrainBridge : MonoBehaviour
         }
 
         float rewardNow = agent.GetCumulativeReward();
+        float rewardDelta = rewardNow - previousReward;
+        // ML-Agents resets cumulative reward at episode boundaries; ignore that reset jump.
+        if (Mathf.Abs(rewardDelta) > 1f) rewardDelta = 0f;
         var velocity = body != null ? transform.InverseTransformDirection(body.linearVelocity) : Vector3.zero;
         var observation = new DigicatWebObservation
         {
             health = agent.health,
-            reward = rewardNow - previousReward,
+            reward = rewardDelta,
             velocityX = velocity.x,
             velocityY = velocity.y,
             velocityZ = velocity.z,
