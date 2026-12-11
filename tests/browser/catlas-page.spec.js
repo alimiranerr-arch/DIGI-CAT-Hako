@@ -86,6 +86,13 @@ test("CATLAS atlas renders a synthetic NIfTI surface and selects mapped S1 regio
   await expect(page.locator("#catAtlasDetails")).toContainText("IC · iki taraf");
   await region.selectOption("all");
   await expect(page.locator("#catAtlasDetails")).toContainText("Tüm etiketli bölgeler görünür");
+  const softwareRegion = page.locator("#catAtlasSoftwareRegion");
+  await expect(softwareRegion.locator('option[value="hippocampus"]')).toContainText("hippocampus");
+  await softwareRegion.selectOption("hippocampus");
+  await expect(page.locator("#catAtlasDetails")).toContainText("DIGI-CAT yazılım grubu: hippocampus");
+  await expect(page.locator("#catAtlasDetails")).toContainText("Hipp");
+  await expect(page.locator("#catAtlasDetails")).toContainText("işlevsel doğrulama yapılmadı");
+  await expect(page.locator("#catAtlasRegionMetrics")).toContainText("Birden fazla CATLAS etiketi seçildi");
   expect(pageErrors).toEqual([]);
 });
 
