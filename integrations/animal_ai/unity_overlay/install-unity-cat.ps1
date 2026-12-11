@@ -50,12 +50,12 @@ $environmentText = Get-Content $environmentManagerSource -Raw
 $environmentText = $environmentText.Replace([string][char]13 + $lf, $lf)
 $webglSettingsNeedle = "playerMode = true;" + $lf + "            useCamera = true;" + $lf + "            resolution = 84;" + $lf + "            useRayCasts = false;"
 $webglSettingsReplacement = "playerMode = true;" + $lf + "            useCamera = true;" + $lf + "            resolution = 84;" + $lf + "            useRayCasts = true;"
-if (!$environmentText.Contains("useRayCasts = true;") -or $environmentText.Contains($webglSettingsNeedle)) {
-    if (!$environmentText.Contains($webglSettingsNeedle)) {
-        throw "AAI3EnvironmentManager WebGL settings changed; refusing to patch an unknown source version."
-    }
+if ($environmentText.Contains($webglSettingsNeedle)) {
     $environmentText = $environmentText.Replace($webglSettingsNeedle, $webglSettingsReplacement)
     Set-Content -Path $environmentManagerSource -Value $environmentText -Encoding UTF8
+}
+elseif (!$environmentText.Contains($webglSettingsReplacement)) {
+    throw "AAI3EnvironmentManager WebGL settings changed; refusing to patch an unknown source version."
 }
 
 $manifestPath = Join-Path $unityProject "Packages/manifest.json"
