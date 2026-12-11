@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {adaptCrCdActionAnnotation,getCrCdRecordingSessionId,validateCatObservationSplit,validateCatObservationDataset} from "./cat-empirical-validation.js";
+import {adaptCrCdActionAnnotation,getCrCdRecordingSessionId,validateCatObservationSplit,validateCatObservationDataset,evaluateCatObservationDataset} from "./cat-empirical-validation.js";
 
 test("CRCD recording session is derived from documented camera and recording timestamp",()=>{
   assert.equal(getCrCdRecordingSessionId("iPhone2_2023-03-20_09-57-57_clip_00-46-30_00-47-00_Bouncey_ball_run_part1of3.mkv"),"iPhone2_2023-03-20_09-57-57");
@@ -73,7 +73,6 @@ test("balanced accuracy averages only classes represented in the observed sample
       {id:"r1",observedAction:"rest",state:{},near:{},stimuli:{}}
     ]
   };
-  const {evaluateCatObservationDataset}=await import("./cat-empirical-validation.js");
   const result=evaluateCatObservationDataset(FixedBrain,dataset);
   assert.equal(result.metrics.balancedAccuracy,0.5);
   assert.equal(result.metrics.balancedAccuracyClassCount,2);
