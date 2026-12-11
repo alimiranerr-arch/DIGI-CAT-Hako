@@ -130,9 +130,10 @@ export function validateCatObservationSplit(trainRecords,testRecords){
   };
   const train=collect(trainRecords,"trainRecords"),test=collect(testRecords,"testRecords");
   const overlap=(left,right)=>[...left].filter(value=>right.has(value)).sort();
-  const catOverlap=overlap(train.cats,test.cats),sessionOverlap=overlap(train.sessions,test.sessions);
+  const catOverlap=overlap(train.cats,test.cats),sessionOverlap=overlap(train.sessions,test.sessions),idOverlap=overlap(train.ids,test.ids);
   if(catOverlap.length)errors.push("cat identities appear in both splits: "+catOverlap.join(", "));
   if(sessionOverlap.length)errors.push("recording sessions appear in both splits: "+sessionOverlap.join(", "));
+  if(idOverlap.length)errors.push("record IDs appear in both splits: "+idOverlap.join(", "));
   const valid=errors.length===0;
   return {
     valid,errors,trainCount:trainRecords.length,testCount:testRecords.length,
