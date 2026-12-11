@@ -8,11 +8,12 @@ $sourceVisual = Join-Path $overlay "DigicatCatAgentVisual.cs"
 $brainBridge = Join-Path $overlay "DigicatWebBrainBridge.cs"
 $webglPlugin = Join-Path $overlay "DigicatWebBrain.jslib"
 $agentSource = Join-Path $unityProject "Assets/Scripts/TrainingAgent.cs"
+$environmentManagerSource = Join-Path $unityProject "Assets/Scripts/AAI3EnvironmentManager.cs"
 
 if (!(Test-Path (Join-Path $unityProject "Assets/Resources/AAI3Agent.prefab"))) {
     throw "Animal-AI Unity submodule not found. Run: git submodule update --init --recursive"
 }
-foreach ($required in @($sourceModel, $sourceVisual, $brainBridge, $webglPlugin, $agentSource)) {
+foreach ($required in @($sourceModel, $sourceVisual, $brainBridge, $webglPlugin, $agentSource, $environmentManagerSource)) {
     if (!(Test-Path $required)) { throw "Required DIGI-CAT/Animal-AI file missing: $required" }
 }
 
@@ -38,6 +39,23 @@ if (!$agentText.Contains("DigicatWebBrainBridge.TryGetAction(this, discreteActio
     }
     $agentText = $agentText.Replace($needle, $replacement)
     Set-Content -Path $agentSource -Value $agentText -Encoding UTF8
+}
+
+
+# The upstream browser experiment disables raycasts for human-only play.
+# DIGI-CAT needs the original Animal-AI ray sensor observations, so enable
+# that sensor only in the existing WebGL settings block. Keep player mode,
+# camera, arenas, tasks, physics and rewards unchanged.
+$environmentText = Get-Content $environmentManagerSource -Raw
+$environmentText = $environmentText.Replace([string][char]13 + $lf, $lf)
+$webglSettingsNeedle = "playerMode = true;" + $lf + "            useCamera = true;" + $lf + "            resolution = 84;" + $lf + "            useRayCasts = false;"
+$webglSettingsReplacement = "playerMode = true;" + $lf + "            useCamera = true;" + $lf + "            resolution = 84;" + $lf + "            useRayCasts = true;"
+if (!$environmentText.Contains("useRayCasts = true;") -or $environmentText.Contains($webglSettingsNeedle)) {
+    if (!$environmentText.Contains($webglSettingsNeedle)) {
+        throw "AAI3EnvironmentManager WebGL settings changed; refusing to patch an unknown source version."
+    }
+    $environmentText = $environmentText.Replace($webglSettingsNeedle, $webglSettingsReplacement)
+    Set-Content -Path $environmentManagerSource -Value $environmentText -Encoding UTF8
 }
 
 $manifestPath = Join-Path $unityProject "Packages/manifest.json"
