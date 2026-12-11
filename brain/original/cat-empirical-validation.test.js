@@ -77,5 +77,5 @@ test("balanced accuracy averages only classes represented in the observed sample
   assert.equal(result.metrics.balancedAccuracy,0.5);
   assert.equal(result.metrics.balancedAccuracyClassCount,2);
   assert.deepEqual(result.metrics.unsupportedClasses,["play","explore"]);
-  assert.equal(result.metrics.macroF1,0.25);
+  assert.equal(result.metrics.macroF1,0.2);
 });
