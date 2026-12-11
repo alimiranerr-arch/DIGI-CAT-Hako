@@ -79,13 +79,30 @@ const CRCD_ACTION_MAP=Object.freeze({
   "Resting (sitting)":"rest",
   "Exploring the area or objects":"explore"
 });
+
+/**
+ * CRCD filenames encode camera and recording-session start time before "_clip_".
+ * This identifies a camera recording, not a cross-camera real-world event.
+ */
+export function getCrCdRecordingSessionId(videoFilename){
+  if(typeof videoFilename!=="string")return null;
+  const match=videoFilename.match(/^([^_]+)_(\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2})_clip_/);
+  return match?match[1]+"_"+match[2]:null;
+}
+
 export function adaptCrCdActionAnnotation(annotation,featuresByClip={}){
   if(!annotation||typeof annotation!=="object"||typeof annotation.video_filename!=="string"||!annotation.objects||typeof annotation.objects!=="object")
     throw new TypeError("CRCD action annotation must contain video_filename and objects");
+  const sessionId=getCrCdRecordingSessionId(annotation.video_filename);
+  if(!sessionId)throw new TypeError("CRCD video_filename does not match the documented camera/session/clip filename pattern");
   const records=[],excluded=[];
   for(const [objectId,item] of Object.entries(annotation.objects)){
     const mapped=CRCD_ACTION_MAP[item?.action];
     if(!mapped){excluded.push({objectId,action:item?.action||"unknown",reason:"No defensible mapping to the four DIGI-CAT action classes"});continue;}
+    if(typeof item?.cat_identity!=="string"||!item.cat_identity.trim()){
+      excluded.push({objectId,action:item.action,reason:"CRCD cat_identity is missing; stable cat-level grouping is not possible"});
+      continue;
+    }
     const features=featuresByClip[annotation.video_filename+"#"+objectId];
     if(!features){excluded.push({objectId,action:item.action,reason:"Observed label exists, but model input features were not supplied"});continue;}
     records.push({
@@ -93,7 +110,8 @@ export function adaptCrCdActionAnnotation(annotation,featuresByClip={}){
       observedAction:mapped,
       sourceAction:item.action,
       videoFilename:annotation.video_filename,
-      catIdentity:item.cat_identity||null,
+      catIdentity:item.cat_identity,
+      sessionId,
       actionStartFrame:item.action_start_frame??null,
       actionEndFrame:item.action_end_frame??null,
       state:{...features.state},
@@ -101,9 +119,8 @@ export function adaptCrCdActionAnnotation(annotation,featuresByClip={}){
       stimuli:{...features.stimuli}
     });
   }
-  return {records,excluded,source:"Cat Royale Comprehensive Dataset (CRCD), CRCD-act",license:"CC BY-NC-ND 4.0",note:"This adapter maps a limited subset of expert labels. It does not extract state/sensory features from video; those must be independently measured or annotated."};
+  return {records,excluded,source:"Cat Royale Comprehensive Dataset (CRCD), CRCD-act",license:"CC BY-NC-ND 4.0",note:"This adapter maps a limited subset of expert labels. sessionId identifies the camera recording named in the clip filename, not a cross-camera event. CRCD splits are clip-level and may divide consecutive clips from one recording across splits. The adapter does not extract state/sensory features from video; those must be independently measured or annotated."};
 }
-
 
 /**
  * Verify that a precomputed train/test split is independent at both cat and
