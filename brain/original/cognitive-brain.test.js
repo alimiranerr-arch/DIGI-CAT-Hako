@@ -749,14 +749,14 @@ test("empirical validation refuses out-of-range sensory values and empty records
 
 
 test("Cat Royale action adapter maps only defensible labels and requires measured model inputs",()=>{
-  const annotation={video_filename:"clip-001.mkv",objects:{
+  const annotation={video_filename:"iPhone2_2023-03-20_09-57-57_clip_00-46-30_00-47-00_Bouncey_ball_run_part1of3.mkv",objects:{
     "1":{cat_identity:"Clover",action:"Eating",action_start_frame:10,action_end_frame:100},
     "2":{cat_identity:"Ghostbuster",action:"Staring",action_start_frame:0,action_end_frame:90},
     "3":{cat_identity:"Pumpkin",action:"Resting (sitting)",action_start_frame:5,action_end_frame:80}
   }};
   const adapted=adaptCrCdActionAnnotation(annotation,{
-    "clip-001.mkv#1":{state:{hunger:80,energy:60},near:{food:1},stimuli:{visual:.3}},
-    "clip-001.mkv#3":{state:{energy:20},near:{rest:1},stimuli:{visual:.1}}
+    "iPhone2_2023-03-20_09-57-57_clip_00-46-30_00-47-00_Bouncey_ball_run_part1of3.mkv#1":{state:{hunger:80,energy:60},near:{food:1},stimuli:{visual:.3}},
+    "iPhone2_2023-03-20_09-57-57_clip_00-46-30_00-47-00_Bouncey_ball_run_part1of3.mkv#3":{state:{energy:20},near:{rest:1},stimuli:{visual:.1}}
   });
   assert.equal(adapted.records.length,2);
   assert.equal(adapted.records[0].observedAction,"eat");
