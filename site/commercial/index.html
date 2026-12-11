@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070b13">
+<meta name="description" content="DIGI-CAT — açıklanabilir davranış simülasyonu, araştırma araçları ve geliştirici platformu.">
+<title>DIGI-CAT — Behaviour Intelligence Platform</title>
+<style>
+:root{color-scheme:dark;--bg:#070b13;--panel:#0e1624;--panel2:#121e30;--line:#24354b;--text:#edf4ff;--muted:#9aabc0;--mint:#8ee6ce;--cyan:#78d9ed;--violet:#a99aff;--gold:#f3c77c;--max:1160px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 78% 3%,#17314b88,transparent 34%),radial-gradient(ellipse at 8% 35%,#143c3a33,transparent 32%),var(--bg);color:var(--text);font:15px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit;text-decoration:none}button{font:inherit}.wrap{width:min(var(--max),calc(100% - 44px));margin:auto}.nav{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}.brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:2px}.logo{width:39px;height:39px;border-radius:12px;display:grid;place-items:center;color:#07131b;background:linear-gradient(135deg,var(--mint),var(--cyan));font-size:12px;box-shadow:0 0 35px #76dcca33}.brand small{display:block;color:#8096ad;font-size:8px;letter-spacing:2.4px;font-weight:650}.navlinks{display:flex;gap:28px;color:var(--muted);font-size:12px}.navlinks a:hover{color:var(--mint)}.navcta,.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:11px;padding:11px 17px;font-size:12px;font-weight:750;border:1px solid #8ee6ce55;background:#8ee6ce;color:#07141b;transition:.2s}.navcta:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 10px 35px #70dbc533}.btn.secondary{background:#ffffff08;border-color:#ffffff25;color:var(--text)}.hero{padding:88px 0 72px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:42px;min-height:560px}.eyebrow{font-size:10px;letter-spacing:2.2px;color:var(--mint);font-weight:800;text-transform:uppercase}.eyebrow:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mint);margin:0 9px 1px 0;box-shadow:0 0 15px var(--mint)}h1{font-size:clamp(48px,6vw,76px);line-height:.99;letter-spacing:-4px;margin:22px 0 22px;max-width:680px}h1 em{font-family:Georgia,serif;font-weight:400;color:var(--mint)}.lead{font-size:16px;line-height:1.8;color:#b2c1d2;max-width:590px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:29px}.micro{font-size:10px;color:#8093a9;margin-top:18px}.visual{height:390px;position:relative;display:grid;place-items:center}.halo{position:absolute;border:1px solid #8ee6ce2c;border-radius:50%;transform:rotate(-24deg)}.halo.one{width:340px;height:210px}.halo.two{width:440px;height:290px;transform:rotate(28deg);border-style:dashed}.halo.three{width:270px;height:270px;border-color:#8ec7f022}.core{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 28%,#254f60,#111f34 65%,#0b1421);border:1px solid #9ae8dc55;box-shadow:0 0 90px #5ed9c522,inset 0 0 40px #8ee6ce12;position:relative}.core:before,.core:after{content:"";position:absolute;border:1px solid #8ee6ce55;border-radius:50%;inset:23px}.core:after{inset:48px;border-color:#9d9aff66}.core b{font-size:34px;letter-spacing:-2px}.core small{display:block;text-align:center;color:var(--mint);font-size:8px;letter-spacing:2px}.float{position:absolute;padding:10px 13px;background:#111e2eee;border:1px solid #36516a;border-radius:10px;color:#c7d7e8;font-size:10px;box-shadow:0 12px 35px #0006}.float.a{top:50px;left:2%}.float.b{right:0;top:125px}.float.c{bottom:48px;left:8%}.float strong{color:var(--mint);display:block;font-size:12px}.trust{border-block:1px solid #ffffff12;padding:18px 0;color:#8ea2b8;font-size:10px;letter-spacing:1.4px}.trust .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}.section{padding:84px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:25px;margin-bottom:28px}.kicker{font-size:9px;color:var(--mint);letter-spacing:2px;font-weight:800}.section h2{font-size:clamp(30px,4vw,43px);line-height:1.08;letter-spacing:-1.6px;margin:9px 0 0}.section-intro{max-width:420px;color:var(--muted);font-size:12px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{background:linear-gradient(145deg,#132238,#0c1421);border:1px solid #ffffff15;border-radius:18px;padding:23px;min-height:220px;position:relative;overflow:hidden}.card:after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;right:-95px;bottom:-110px;background:#8ee6ce0b;filter:blur(8px)}.iconbox{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--mint);background:#8ee6ce12;border:1px solid #8ee6ce2b;font-size:18px}.card h3{margin:19px 0 8px;font-size:18px}.card p{margin:0;color:var(--muted);font-size:12px;line-height:1.8}.status{display:inline-block;margin-top:18px;border:1px solid #ffffff20;border-radius:20px;padding:5px 9px;color:#aabbd0;font-size:9px}.labband{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center;background:linear-gradient(120deg,#142c3c,#111a2a 70%);border:1px solid #7ddacb2c;border-radius:22px;padding:30px}.labband h3{font-size:27px;line-height:1.15;margin:10px 0}.labband p{color:var(--muted);font-size:12px}.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.metric{padding:15px;background:#07111dcc;border:1px solid #ffffff12;border-radius:12px}.metric b{display:block;font-size:22px;color:var(--mint)}.metric span{font-size:9px;color:#94a8bd}.pricing{background:linear-gradient(180deg,#0d1725aa,#0a111d);border-block:1px solid #ffffff12}.price-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}.price-card{padding:27px;border-radius:18px;border:1px solid #ffffff19;background:#101b2b}.price-card.featured{border-color:#8ee6ce70;box-shadow:0 0 50px #8ee6ce0c}.price-label{color:var(--mint);font-size:10px;font-weight:800;letter-spacing:1.5px}.price{font-size:42px;letter-spacing:-2px;font-weight:850;margin:12px 0 0}.price small{font-size:12px;color:var(--muted);letter-spacing:0;font-weight:500}.price-note{font-size:10px;color:#8fa3b8}.list{padding:0;margin:22px 0;list-style:none;display:grid;gap:10px;color:#c1cedd;font-size:11px}.list li:before{content:"✓";color:var(--mint);margin-right:9px}.currency-note{font-size:10px;color:#8297ad;margin-top:18px}.bulk{margin-top:16px;padding:22px 25px;border:1px solid #ffffff18;border-radius:16px;background:#ffffff05;display:flex;align-items:center;justify-content:space-between;gap:20px}.bulk p{font-size:11px;color:var(--muted);margin:4px 0 0}.bulk strong{color:var(--mint)}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.step{border-top:1px solid #4a6b7b;padding:18px 4px}.step b{font-size:11px;color:var(--mint);letter-spacing:1px}.step h3{font-size:16px;margin:9px 0 5px}.step p{font-size:11px;color:var(--muted);margin:0}.science-note{border:1px solid #eec77c33;background:#eec77c0a;border-radius:13px;padding:17px 19px;color:#c6b99e;font-size:11px;line-height:1.8}.faq{display:grid;grid-template-columns:1fr 1fr;gap:12px}.faq details{padding:17px 18px;border:1px solid #ffffff16;border-radius:12px;background:#101a28}.faq summary{cursor:pointer;font-size:12px;font-weight:750}.faq p{font-size:11px;color:var(--muted);line-height:1.8}.footer{border-top:1px solid #ffffff14;padding:28px 0 38px;color:#8194a9;font-size:10px}.footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.footer b{color:#dce8f4;letter-spacing:1.5px}.mobile-menu{display:none}
+@media(max-width:850px){.hero{grid-template-columns:1fr;padding-top:65px}.visual{height:330px}.grid3{grid-template-columns:1fr}.labband{grid-template-columns:1fr}.section-head{display:block}.section-intro{margin-top:14px}.navlinks{gap:13px}.price-layout{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.wrap{width:min(var(--max),calc(100% - 30px))}.nav{height:66px}.navlinks{display:none}.navcta{padding:9px 11px;font-size:10px}.hero{padding:58px 0 48px;min-height:auto}.hero h1{letter-spacing:-2.7px}.visual{height:280px;transform:scale(.9);margin:-8px -20px}.float.a{left:0}.float.b{right:-5px}.trust .wrap{justify-content:flex-start}.section{padding:62px 0}.price-layout{grid-template-columns:1fr}.bulk{display:block}.bulk .btn{margin-top:14px}.steps,.faq{grid-template-columns:1fr}.footer .wrap{display:block}.footer .wrap span{display:block;margin-top:10px}}
+</style>
+</head>
+<body>
+<header class="wrap nav">
+  <a class="brand" href="#top" aria-label="DIGI-CAT ana sayfa"><span class="logo">DC</span><span>DIGI-CAT<small>BEHAVIOUR INTELLIGENCE</small></span></a>
+  <nav class="navlinks" aria-label="Ana menü"><a href="#platform">Platform</a><a href="#lab">Test Lab</a><a href="#pricing">Fiyatlandırma</a><a href="#science">Bilimsel çerçeve</a></nav>
+  <a class="navcta" href="../index.html">Canlı laboratuvar ↗</a>
+</header>
+<main id="top">
+<section class="wrap hero">
+  <div>
+    <div class="eyebrow">Açıklanabilir davranış simülasyonu</div>
+    <h1>Davranışı <em>modelle.</em><br>Deneyle. Geliştir.</h1>
+    <p class="lead">DIGI-CAT; kedi davranışlarından esinlenen hesaplamalı modelleri, etkileşimli 3D laboratuvarı ve geliştirici araçlarını tek bir platform vizyonunda buluşturur.</p>
+    <div class="actions"><a class="btn" href="../index.html">3D laboratuvarı keşfet ↗</a><a class="btn secondary" href="#platform">Platformu incele</a></div>
+    <p class="micro">Araştırma prototipi · Şeffaf model sınırları · Geliştirme aşamasında</p>
+  </div>
+  <div class="visual" aria-label="DIGI-CAT yapay zekâ ve sinir ağı konsept görseli">
+    <div class="halo one"></div><div class="halo two"></div><div class="halo three"></div>
+    <div class="core"><div><b>DC</b><small>NEURAL LAB</small></div></div>
+    <div class="float a"><strong>01 / MODEL</strong>Davranış simülasyonu</div>
+    <div class="float b"><strong>02 / ANALYZE</strong>Ölçülebilir deneyler</div>
+    <div class="float c"><strong>03 / BUILD</strong>Geliştirici araçları</div>
+  </div>
+</section>
+<div class="trust"><div class="wrap"><span>COMPUTATIONAL MODELLING</span><span>INTERACTIVE 3D</span><span>EXPERIMENT-DRIVEN</span><span>DEVELOPER-FIRST</span></div></div>
+<section class="section wrap" id="platform">
+  <div class="section-head"><div><div class="kicker">01 / PLATFORM</div><h2>Tek platform. Üç çalışma alanı.</h2></div><p class="section-intro">Ürün modülleri aşamalı geliştiriliyor. Mevcut demo ile planlanan ticari özellikleri birbirinden açıkça ayırıyoruz.</p></div>
+  <div class="grid3">
+    <article class="card"><div class="iconbox">⌘</div><h3>DIGI-CAT Studio</h3><p>3D sahneyi keşfet, simülasyon durumlarını izle ve model davranışını görsel olarak incele.</p><span class="status">3D demo mevcut · Geliştiriliyor</span></article>
+    <article class="card"><div class="iconbox">⌁</div><h3>DIGI-CAT API</h3><p>Uygulamalar ve deney araçları için programatik erişim sunması planlanan geliştirici arayüzü.</p><span class="status">Ürün planında · Henüz satışta değil</span></article>
+    <article class="card"><div class="iconbox">◉</div><h3>DIGI-CAT Test Lab</h3><p>Bellek, öğrenme, karar ve genelleme görevleri için tekrarlanabilir testler ve raporlama vizyonu.</p><span class="status">Geliştirme planında</span></article>
+  </div>
+</section>
+<section class="section wrap" id="lab">
+  <div class="labband">
+    <div><div class="kicker">02 / INTERACTIVE RESEARCH</div><h3>Modeli yalnızca anlatma.<br><em style="color:var(--mint);font-family:Georgia,serif;font-weight:400">Çalışırken göster.</em></h3><p>Mevcut tarayıcı laboratuvarında 3D ev ortamını, kamera modlarını, iç durum göstergelerini ve basitleştirilmiş karar ağı görselleştirmesini inceleyebilirsin.</p><a class="btn" href="../index.html">Mevcut 3D demoyu aç ↗</a></div>
+    <div class="metrics"><div class="metric"><b>3D</b><span>Etkileşimli sahne</span></div><div class="metric"><b>4</b><span>Davranış çıktı grubu</span></div><div class="metric"><b>LIF</b><span>Basitleştirilmiş nöron modeli</span></div><div class="metric"><b>14</b><span>Tarayıcı yazılım bölgesi göstergesi</span></div></div>
+  </div>
+</section>
+<section class="section pricing" id="pricing">
+ <div class="wrap">
+  <div class="section-head"><div><div class="kicker">03 / MEMBERSHIP</div><h2>İhtiyacına göre erişim.</h2></div><p class="section-intro">Bireysel geliştiricilerden ekip ve kurumlara kadar ölçeklenebilen üyelik modeli planlanıyor.</p></div>
+  <div class="price-layout">
+   <article class="price-card featured"><div class="price-label">TÜRKİYE · BİREYSEL</div><div class="price">1.899 TL <small>/ ay</small></div><p class="price-note">Hedeflenen aylık liste fiyatı · 2.000 TL tavanının altında</p><ul class="list"><li>Pro üyelik erişimi (ürünler hazır oldukça)</li><li>Studio ve Test Lab Pro özellikleri planlanıyor</li><li>API erişim kotası pakete göre belirlenecek</li><li>Üyelik ve kullanım paneli</li></ul><span class="status">Ön fiyatlandırma · Ödeme henüz açık değil</span></article>
+   <article class="price-card"><div class="price-label">INTERNATIONAL · INDIVIDUAL</div><div class="price">$36.99 <small>/ month</small></div><p class="price-note">Hedeflenen USD liste fiyatı · kur değişimine göre güncellenebilir</p><ul class="list"><li>Pro membership access as features launch</li><li>Studio and Test Lab Pro roadmap</li><li>API usage quota based on plan</li><li>Account and usage dashboard</li></ul><span class="status">Indicative pricing · Checkout not open</span></article>
+  </div>
+  <div class="bulk"><div><strong>Takım veya şirket olarak mı alıyorsun?</strong><p>5+ kullanıcı için toplu lisans teklifi ve hacme göre indirim planlanıyor.</p></div><span class="status">Kurumsal teklif talebi yakında</span></div>
+  <p class="currency-note">Haftalık ve yıllık seçenekler planlanıyor; fiyatları maliyet ve kur değerlendirmesi tamamlandıktan sonra duyuracağız. USD fiyatının TL karşılığı kurla değişebilir; Türkiye fiyat tavanı ve uluslararası fiyat politikası satış öncesi netleştirilecektir.</p>
+ </div>
+</section>
+<section class="section wrap" id="how">
+ <div class="section-head"><div><div class="kicker">04 / WORKFLOW</div><h2>Keşiften değerlendirmeye.</h2></div><p class="section-intro">DIGI-CAT'in hedeflenen kullanıcı akışı: önce keşfet, sonra deney tasarla, ardından sonuçları karşılaştır.</p></div>
+ <div class="steps"><div class="step"><b>01 — EXPLORE</b><h3>Modeli keşfet</h3><p>3D ortamı ve mevcut davranış simülasyonunu incele.</p></div><div class="step"><b>02 — EXPERIMENT</b><h3>Deneyini çalıştır</h3><p>Planlanan API ve Test Lab araçlarıyla kontrollü görevler oluştur.</p></div><div class="step"><b>03 — EVALUATE</b><h3>Sonuçları karşılaştır</h3><p>Tekrarlanabilir ölçümler, test geçmişi ve raporlarla ilerlemeyi izle.</p></div></div>
+</section>
+<section class="section wrap" id="science">
+ <div class="section-head"><div><div class="kicker">05 / SCIENTIFIC INTEGRITY</div><h2>İddialarımız kadar<br>sınırlarımız da açık.</h2></div></div>
+ <div class="science-note">DIGI-CAT gerçek bir kedinin beynini kopyaladığını, bilinç veya öznel deneyim oluşturduğunu iddia etmez. Mevcut sistem hesaplamalı bir araştırma prototipidir. Yazılım göstergeleri, anatomik atlas etiketleri ve davranış benzetimleri ölçülmüş biyolojik bağlantılarla aynı şey değildir. Bilimsel doğrulama, bağımsız gözlem verileri ve tekrarlanabilir testler gerektirir.</div>
+</section>
+<section class="section wrap" id="faq">
+ <div class="section-head"><div><div class="kicker">06 / FAQ</div><h2>Sık sorulan sorular.</h2></div></div>
+ <div class="faq">
+  <details><summary>DIGI-CAT şu anda satın alınabiliyor mu?</summary><p>Hayır. Bu sayfa ticari ürünün tanıtım taslağıdır. Ödeme ve üyelik altyapısı henüz etkin değil.</p></details>
+  <details><summary>3D demo kullanılabilir mi?</summary><p>Evet. Mevcut tarayıcı laboratuvarını açarak bugünkü prototipi inceleyebilirsin.</p></details>
+  <details><summary>API ve Test Lab hazır mı?</summary><p>Hayır. Bunlar ürün yol haritasındaki modüllerdir; hazır olduklarında kapsamları ve kotaları açıklanacaktır.</p></details>
+  <details><summary>Kurumsal toplu alım olacak mı?</summary><p>Evet, çoklu kullanıcı lisansları ve hacme bağlı indirimler planlanıyor. Kesin oranlar henüz belirlenmedi.</p></details>
+ </div>
+</section>
+</main>
+<footer class="footer"><div class="wrap"><b>DIGI-CAT</b><span>Behaviour Intelligence · Research prototype</span><span>© <span id="year">2026</span> DIGI-CAT · Bilimsel sınırlar açıkça belirtilir.</span></div></footer>
+<script>document.getElementById("year").textContent=new Date().getFullYear();</script>
+</body>
+</html>
