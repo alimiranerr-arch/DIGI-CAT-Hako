@@ -21,7 +21,9 @@ const GROUP_PATTERNS={
   frontLegs:/(front|fore|shoulder|upperarm|lowerarm|foreleg|wrist|frontpaw)/i,
   hindLegs:/(hind|rear|backleg|thigh|hip|knee|hock|hindpaw)/i,
   paws:/paw|foot|toe|digit/i,
-  jaw:/jaw|mouth/i
+  jaw:/jaw|mouth/i,
+  eyes:/eye|eyelid|eyeball/i,
+  whiskers:/whisker|vibrissa/i
 };
 
 export class DigicatBodyControlAPI {
@@ -38,6 +40,7 @@ export class DigicatBodyControlAPI {
     this.targets=new Map();
     this.current=new Map();
     this.lastClip=null;
+    this.activeBasicAction=null;
     this.lastSignals={};
     if(root)this.bind(root);
   }
@@ -106,9 +109,9 @@ export class DigicatBodyControlAPI {
   applyBrainSignals(signals={},dt=1/60){
     this.lastSignals={...signals};
     if(this.mode===DigicatBodyControlAPI.MODES.BASIC){
-      const clip=this.selectBasicClip(signals);
+      const clip=this.playBasicClip(signals);
       this.lastClip=clip;
-      return {mode:this.mode,clip,applied:false,reason:"clip-driven-mode"};
+      return {mode:this.mode,clip,applied:false,reason:clip?"clip-playing":"no-matching-clip"};
     }
     const fear=clamp(signals.fear),curiosity=clamp(signals.curiosity);
     const alert=clamp(signals.alertness??signals.soundOrienting);
@@ -124,8 +127,24 @@ export class DigicatBodyControlAPI {
     this.setGroupTarget("hindLegs",{x:clamp(signals.hindLegFlex??play*.1),y:0,z:clamp(signals.hindLegSpread??0)});
     this.setGroupTarget("paws",{x:clamp(signals.pawFlex??0),y:0,z:0});
     this.setGroupTarget("jaw",{x:clamp(signals.jawOpen??0),y:0,z:0});
+    this.setGroupTarget("eyes",{x:clamp(signals.eyePitch??0),y:clamp(signals.eyeYaw??look),z:0});
+    this.setGroupTarget("whiskers",{x:clamp(signals.whiskerForward??curiosity*.3),y:0,z:clamp(signals.whiskerSpread??fear*.2)});
     this.update(dt);
     return {mode:this.mode,clip:null,applied:true,boneCount:this.bones.length};
+  }
+  playBasicClip(signals={},fadeDuration=.2){
+    const selected=this.selectBasicClip(signals);
+    if(!selected)return null;
+    const action=this.actions[selected];
+    if(!action||typeof action.play!=="function")return selected;
+    if(this.activeBasicAction!==action){
+      if(this.activeBasicAction?.fadeOut)this.activeBasicAction.fadeOut(fadeDuration);
+      if(action.reset)action.reset();
+      if(action.fadeIn)action.fadeIn(fadeDuration);
+      action.play();
+      this.activeBasicAction=action;
+    }
+    return selected;
   }
   selectBasicClip(signals={}){
     const names=Object.keys(this.actions);
