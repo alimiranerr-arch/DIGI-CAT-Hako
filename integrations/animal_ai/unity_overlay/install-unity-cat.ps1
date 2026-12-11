@@ -1,5 +1,6 @@
 $ErrorActionPreference = "Stop"
-$root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$root = (Resolve-Path (Join-Path $scriptDir "..\..\..")).Path
 $unityProject = Join-Path $root "animal-ai-unity"
 $sourceModel = Join-Path $root "site\assets\cat.glb"
 $overlay = Join-Path $root "integrations\animal_ai\unity_overlay"
