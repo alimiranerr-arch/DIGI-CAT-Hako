@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09111b">
+<meta name="description" content="DIGI-CAT 3D davranış simülasyonu ve hesaplamalı beyin modeli test alanı.">
+<title>DIGI-CAT | 3D Brain Test Playground</title>
+<link rel="stylesheet" href="./3d.css">
+</head>
+<body data-cat-src="./assets/cat.glb" data-owner-a="./assets/model-a.glb" data-owner-b="./assets/model-b.glb">
+<header class="topbar">
+  <a class="brand" href="#top"><span class="mark">DC</span><span><b>DIGI-CAT</b><small>3D BEHAVIOUR LAB</small></span></a>
+  <nav><a href="./index.html">← DIGI-CAT ana sayfa</a><a href="#lab">Simülasyon</a><a href="#brain">Sinir ağı</a></nav>
+  <span class="ver"><i></i> INTERACTIVE TEST LAB</span>
+</header>
+<main id="top">
+<section class="hero">
+  <div class="eyebrow"><i></i> AÇIKLANABİLİR 3D DAVRANIŞ SİMÜLASYONU</div>
+  <div class="hero-row"><div><h1>Bir kedinin dünyasına<br><em>içeriden bak.</em></h1><p>Gerçek 3D modellerle evin içinde dolaş. Kedinin gözünden, sahibinin gözünden veya serbest kamerayla aynı simülasyonu keşfet.</p></div>
+  <div class="hero-stats"><div><b>3</b><small>Kamera modu</small></div><div><b>4</b><small>Karar grubu</small></div><div><b>LIF</b><small>Nöron modeli</small></div></div></div>
+</section>
+<section class="lab" id="lab">
+  <div class="section-title"><div><span>01 / ETKİLEŞİMLİ DENEY</span><h2>3D yaşam laboratuvarı</h2></div><div class="live"><i></i><b id="liveText">Sahne hazırlanıyor</b></div></div>
+  <div class="lab-grid">
+    <div class="viewport-card">
+      <div class="view-top"><div><span class="mini-label">CANLI 3D ORTAM</span><b id="cameraTitle">Serbest kamera</b></div><div class="view-actions"><div class="cam-switch"><button class="cam active" data-camera="free">Serbest</button><button class="cam" data-camera="cat">Kedi gözü</button><button class="cam" data-camera="owner">Sahip gözü</button></div><button id="fullscreenBtn" class="fullscreen-btn" type="button" aria-label="Tam ekran">⛶ Tam ekran</button></div></div>
+      <div id="viewport"><div class="loading" id="loading">3D ev hazırlanıyor…</div><div class="view-hint" id="viewHint">Sürükle: kamerayı döndür · Tekerlek: yakınlaş/uzaklaş</div><div class="model-chip" id="modelChip">Kedi modeli yükleniyor</div></div>
+      <div class="view-foot"><span><b id="roomName">Salon</b><small>Bulunduğu bölüm</small></span><span><b id="position">x: -3.0 · z: 0.0</b><small>Simülasyon koordinatı</small></span><span><b id="target">Serbest dolaşma</b><small>Hedef</small></span></div>
+    </div>
+    <aside class="side-panel">
+      <section class="card controls">
+        <div class="card-head"><div><span>02 / KONTROL</span><h3>Simülasyonu yönet</h3></div><span class="icon">⌘</span></div>
+        <div class="switch"><button id="auto" class="selected">Otonom</button><button id="manual">Manuel</button></div>
+        <p id="modeHelp" class="help">Kedi, sinir ağı modelinin hesapladığı eyleme göre evde dolaşır.</p>
+        <div class="actions">
+          <button id="feed"><i class="food">♨</i><b>Mama ver</b><small>Mama kabına git</small></button>
+          <button id="play"><i class="play">✳</i><b>Oyun başlat</b><small>Oyuncağa git</small></button>
+          <button id="rest"><i class="rest">☾</i><b>Dinlen</b><small>Yatağa git</small></button>
+          <button id="pet"><i class="pet">♡</i><b>Sev</b><small>Stresi azalt</small></button>
+        </div>
+        <div class="controls-foot"><button id="pause">Ⅱ Duraklat</button><button id="reset">↺ Sıfırla</button></div>
+        <div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>veya ok tuşlarıyla yönlendir</span></div>
+      </section>
+      <section class="card state">
+        <div class="card-head"><div><span>03 / MODEL DURUMU</span><h3>İç durum göstergeleri</h3></div><small class="live-tag">CANLI</small></div>
+        <div class="meters">
+          <div><label>Açlık <b id="hungerNum">48%</b></label><i><b id="hungerBar" class="bar hunger" style="width:48%"></b></i></div>
+          <div><label>Enerji <b id="energyNum">76%</b></label><i><b id="energyBar" class="bar energy" style="width:76%"></b></i></div>
+          <div><label>Merak <b id="curiosityNum">62%</b></label><i><b id="curiosityBar" class="bar curiosity" style="width:62%"></b></i></div>
+          <div><label>Stres <b id="stressNum">18%</b></label><i><b id="stressBar" class="bar stress" style="width:18%"></b></i></div>
+        </div>
+        <p class="interpret" id="interpret">Model değişkenleri hazırlanıyor.</p>
+        <div class="owner-select"><label for="ownerModel">Karakter seçimi</label><select id="ownerModel"><option value="">Karakter seçilmedi</option><option value="a">Erkek karakter</option><option value="b">Kadın karakter</option></select><small>Seçilen karakter 3D eve eklenir. Hazır iskelet yoksa bekleme ve yürüme hareketleri prosedürel uygulanır.</small></div>
+      </section>
+    </aside>
+  </div>
+  <div class="lower-grid" id="brain">
+    <section class="card brain-card">
+      <div class="card-head"><div><span>04 / SİNİR AĞI GÖRÜNTÜLEYİCİSİ</span><h3>Hangi nöron grubu çalışıyor?</h3></div><small class="live-tag">LIF NETWORK</small></div>
+      <p class="sub">Girdilerden dört eylem grubuna giden basitleştirilmiş karar ağı. Parlak nöronlar son simülasyon adımında spike üreten hücreleri temsil eder.</p>
+      <div class="network">
+        <div class="inputs"><b>GİRDİLER</b><span>Açlık</span><span>Enerji ihtiyacı</span><span>Merak</span><span>Stres</span></div>
+        <div class="neurons" id="neuronDots"><div></div><div></div><div></div><div></div><div></div></div>
+        <div class="outputs">
+          <div data-group="eat"><b>EAT</b><i><span id="eatBar" style="width:0%"></span></i><small id="eatRate">0 Hz · 0 spike</small></div>
+          <div data-group="play"><b>PLAY</b><i><span id="playBar" style="width:0%"></span></i><small id="playRate">0 Hz · 0 spike</small></div>
+          <div data-group="rest"><b>REST</b><i><span id="restBar" style="width:0%"></span></i><small id="restRate">0 Hz · 0 spike</small></div>
+          <div data-group="explore"><b>EXPLORE</b><i><span id="exploreBar" style="width:0%"></span></i><small id="exploreRate">0 Hz · 0 spike</small></div>
+        </div>
+      </div>
+      <div class="thought"><span>MODELİN KARAR AÇIKLAMASI</span><b id="decisionTitle">Keşfet</b><p id="decisionReason">Modelin seçtiği eylemin girdilerle ilişkisi burada açıklanacak.</p></div>
+    </section>
+    <section class="card model-card">
+      <div class="card-head"><div><span>05 / 3D VARLIK DURUMU</span><h3>Modeller ve animasyon</h3></div></div>
+      <ul id="assetList"><li><i class="pending"></i>Kedi modeli: arşivden çıkarılıyor</li><li><i class="pending"></i>Ek GLB modelleri: seçilebilir</li><li><i class="pending"></i>İskelet ve animasyon: inceleniyor</li></ul>
+      <div class="note"><b>Animasyon notu</b><p>GLB dosyasında iskelet ve animasyon klipleri varsa kullanılacak. Yoksa doğal yürüme/uyuma gibi hareketler için önce Blender'da rig ve animasyon hazırlamak gerekir.</p></div>
+    </section>
+  </div>
+</section>
+
+<section class="card cat-atlas-card" id="catAtlas">
+  <div class="card-head"><div><span>06 / GERÇEK KEDİ BEYİN ATLASI</span><h3>CATLAS · Anatomik 3D yüzeyler</h3></div><small class="live-tag">SOURCE MRI</small></div>
+  <p class="sub">Araştırmacıların MRI tabanlı CATLAS anotasyon hacmi. Kaynak voxel etiketlerinden, NIfTI anatomik koordinat dönüşümü kullanılarak seçilebilir 3D yüzeyler oluşturulur.</p>
+  <div class="atlas-toolbar">
+    <button class="atlas-load" id="loadCatAtlas" type="button">Gerçek CATLAS atlasını yükle</button>
+    <label for="catAtlasSoftwareRegion">DIGI-CAT grubu</label><select id="catAtlasSoftwareRegion"><option value="all">Yazılım bölgesi seç</option></select>
+    <label for="catAtlasRegion">CATLAS etiketi</label><select id="catAtlasRegion"><option value="all">Önce atlası yükle</option></select>
+  </div>
+  <div id="catAtlasViewport" class="atlas-viewport"><div class="atlas-placeholder">Gerçek CATLAS atlası henüz yüklenmedi.<br>Yükleme düğmesine bas.</div></div>
+  <p id="catAtlasStatus" class="atlas-status" role="status">Hazır · Dosya yalnızca düğmeye basınca indirilir.</p>
+  <p id="catAtlasDetails" class="atlas-details">3D görünüm yüklendikten sonra fareyle döndürülebilir ve yakınlaştırılabilir.</p>
+  <p id="catAtlasRegionMetrics" class="atlas-details" aria-live="polite">Bir bölge seçildiğinde Johnson S1 düğüm ölçümleri burada gösterilir.</p>
+  <p class="atlas-caveat" id="catAtlasCaveat">Bilimsel not: Kaynak dosya ham MRI yoğunluk görüntüsü değil, MRI tabanlı anotasyon/etiket hacmidir. Yükleme sonrasında qform/sform affine dönüşümü uygulanarak örneklenmiş voxel sınırlarından yüzey oluşturulur.</p>
+</section>
+
+<section class="science" id="science">
+  <div class="section-title"><div><span>06 / ARAŞTIRMA ÇERÇEVESİ</span><h2>Bilimsel sınırlar</h2></div></div>
+  <div class="science-grid"><article><b>ARAŞTIRMA SORUSU</b><p>Bir canlının bazı davranışlarını taklit etmek için beynini birebir simüle etmek zorunda mıyız?</p></article><article><b>YÖNTEM</b><p>Açlık, enerji, merak ve stres girdileri basitleştirilmiş LIF nöron gruplarına aktarılır; seçilen davranış 3D evde gösterilir.</p></article><article><b>ŞEFFAFLIK</b><p>DIGI-CAT gerçek kedi beynini kopyalamaz; bilinç veya gerçek duygu iddiasında bulunmaz. İç durum göstergeleri simülasyon değişkenleridir.</p></article></div>
+  <div class="credit"><div><b>Proje ve katkılar</b><p>DIGI-CAT, bir öğrenci tarafından yürütülen bilimsel bir araştırma çalışmasıdır. Yazılım geliştirme ve kod incelemede yapay zekâ desteği kullanılmıştır.</p><p><strong>Özel teşekkürler:</strong> Grab3D — 3D model kaynağı. ImgTo3D — Görselleri ücretsiz kullanım imkânıyla Blender'da kullanılabilen 3D modellere dönüştürmeye yardımcı olduğu için.</p><a href="https://github.com/alimiranerr-arch/DIGI-CAT-Hako">Kaynak kodu ↗</a></div><span class="credit-mark">DIGI<br>CAT</span></div>
+</section>
+</main>
+<footer><span>© DIGI-CAT · 3D Behaviour Lab</span><span>Simülasyon verileri gerçek hayvan duygularını ölçmez.</span></footer>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","nifti-reader-js":"https://cdn.jsdelivr.net/npm/nifti-reader-js@0.8.1/+esm"}}
+</script>
+<script type="module" src="./three-lab.js"></script>
+<script type="module" src="./etap1-systems.js"></script>
+<script type="module" src="./cat-atlas-viewer.js"></script>
+</body></html>
