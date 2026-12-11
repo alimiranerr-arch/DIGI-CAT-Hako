@@ -18,7 +18,7 @@ function validateInputGroup(value,schema,path,errors){
 }
 export function validateCatObservationDataset(dataset){
   const errors=[],warnings=[];
-  if(!dataset||typeof dataset!=="object")return {valid:false,errors:["dataset must be an object"]};
+  if(!dataset||typeof dataset!=="object")return {valid:false,errors:["dataset must be an object"],warnings:[],recordCount:0,provenance:null};
   if(dataset.species!=="Felis catus")errors.push("species must be Felis catus");
   for(const key of REQUIRED_META)if(typeof dataset[key]!=="string"||!dataset[key].trim())errors.push("metadata."+key+" is required");
   if(typeof dataset.sourceUrl==="string"&&!/^https?:\/\//i.test(dataset.sourceUrl))errors.push("sourceUrl must be an http(s) URL");
