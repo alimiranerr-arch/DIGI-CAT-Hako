@@ -1,10 +1,10 @@
 /**
  * Etap 63 — explicit region-number to CATLAS label crosswalk audit.
  *
- * The source Supplementary Table S1 file has not yet been retrieved into this
- * repository. This module validates a manually/external-source-prepared mapping
- * only when every CATLAS voxel value is explicitly supplied. It never guesses
- * hemisphere, label identity, or source row order.
+ * The Johnson et al. Supplementary Table S1 and its explicit CATLAS identifier
+ * crosswalk are stored under datasets/. This module audits supplied rows; it does
+ * not load the CSV itself and never guesses hemisphere, label identity, or row order.
+ * A successful identifier audit is not biological connectivity validation.
  */
 import { CATLAS_LABEL_ATLAS } from "./catlas-label-atlas.js";
 
