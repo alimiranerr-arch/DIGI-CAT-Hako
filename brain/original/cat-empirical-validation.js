@@ -86,7 +86,7 @@ const CRCD_ACTION_MAP=Object.freeze({
  */
 export function getCrCdRecordingSessionId(videoFilename){
   if(typeof videoFilename!=="string")return null;
-  const match=videoFilename.match(/^([^_]+)_(\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2})_clip_/);
+  const match=videoFilename.match(/^([^_]+)_(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2})_clip_/);
   return match?match[1]+"_"+match[2]:null;
 }
 
