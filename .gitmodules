@@ -1,0 +1,6 @@
+[submodule "animal-ai-python"]
+	path = animal-ai-python
+	url = https://github.com/Kinds-of-Intelligence-CFI/animal-ai-python.git
+[submodule "animal-ai-unity"]
+	path = animal-ai-unity
+	url = https://github.com/Kinds-of-Intelligence-CFI/animal-ai-unity.git
