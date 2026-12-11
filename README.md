@@ -97,7 +97,13 @@ python integrations/animal_ai/run_digicat.py
 
 İsteğe bağlı: `--headless`, `--steps 10000`, `--seed 42` veya `--arena path/to/arena.yaml` argümanları kullanılabilir.
 
-**Önemli sınırlar:** Animal-AI fizik/arena ve gözlem altyapısıdır; hazır bir kedi beyni değildir. Bu ilk köprü, mevcut DIGI-CAT beynini Animal-AI ajanına bağlar. Animal-AI'deki görev nesneleri gerçek kedi ihtiyaçları değildir. `eat / play / rest` isimleri soyut model niyetleridir; bunların arena hareketlerine eşlenmesi gerçek beslenme/oyun/dinlenme davranışı anlamına gelmez. Hazır Unity ajan prefab'ını anatomik kedi 3D modeliyle değiştirmek sonraki ayrı Unity geliştirme aşamasıdır. Proje bilinç veya gerçek biyolojik kedi beyni kopyası iddiasında bulunmaz.
+**Önemli sınırlar:** Animal-AI fizik/arena ve gözlem altyapısıdır; hazır bir kedi beyni değildir. Animal-AI'deki görev nesneleri gerçek kedi ihtiyaçları değildir. `eat / play / rest` isimleri soyut model niyetleridir; bunların arena hareketlerine eşlenmesi gerçek beslenme/oyun/dinlenme davranışı anlamına gelmez. Proje bilinç veya gerçek biyolojik kedi beyni kopyası iddiasında bulunmaz.
+
+### Tarayıcı WebGL uyarlaması
+
+`integrations/animal_ai/unity_overlay/` içinde mevcut Animal-AI `TrainingAgent` karar girişini kullanan WebGL köprüsü vardır. `site/digicat-web-brain.js`, mevcut JavaScript `CognitiveCatBrain` modelini yükler; C# WebGL katmanı ajanın sağlık, ray algısı ve ödül geri bildirimini beyne aktarır. Hareket eşlemesi, Python entegrasyonundaki iki dallı Animal-AI eylem politikasını izler. Orijinal arena, görev, fizik, sensör ve ödül kodları değiştirilmez.
+
+WebGL derlemesi `.github/workflows/build-animal-ai-webgl.yml` üzerinden elle başlatılır. GitHub Actions deposunda `UNITY_LICENSE` adlı gizli değişken gerekir. Kaynak köprü eklenmiş olsa da Unity WebGL derlemesi ve tarayıcıda gerçek çalışma testi başarılı olmadan deneyin çalıştığı iddia edilmez.
 
 Tarayıcı sayfası: https://alimiranerr-arch.github.io/DIGI-CAT-Hako/demo.html
 
