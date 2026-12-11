@@ -132,6 +132,12 @@ public sealed class DigicatWebBrainInstaller : MonoBehaviour
             var behavior = agent.GetComponent<Unity.MLAgents.Policies.BehaviorParameters>();
             if (behavior != null)
                 behavior.BehaviorType = Unity.MLAgents.Policies.BehaviorType.HeuristicOnly;
+
+            // Animal-AI's stock prefab uses a 5-step decision period. The Python
+            // adapter decides on every environment step, so keep browser cadence equivalent.
+            var requester = agent.GetComponent<Unity.MLAgents.DecisionRequester>();
+            if (requester != null)
+                requester.DecisionPeriod = 1;
 #endif
         }
     }
