@@ -46,11 +46,15 @@ export function evaluateCatObservationDataset(BrainClass,dataset){
   const validation=validateCatObservationDataset(dataset);
   if(!validation.valid)return {valid:false,validation,metrics:null,results:[],scope:"No evaluation was run because the observation dataset failed validation."};
   const confusion=Object.fromEntries(ACTIONS.map(actual=>[actual,Object.fromEntries(ACTIONS.map(predicted=>[predicted,0]))]));
+  const invalidPredictions=[];
   const results=dataset.records.map(row=>{
     const brain=new BrainClass();
-    const predictedAction=brain.step(1/30,{...row.state},{...row.near},{...row.stimuli});
-    confusion[row.observedAction][predictedAction]=(confusion[row.observedAction][predictedAction]||0)+1;
-    return {id:row.id,observedAction:row.observedAction,predictedAction,correct:predictedAction===row.observedAction};
+    const rawPrediction=brain.step(1/30,{...row.state},{...row.near},{...row.stimuli});
+    const predictionValid=ACTIONS.includes(rawPrediction);
+    const predictedAction=predictionValid?rawPrediction:(typeof rawPrediction==="string"?rawPrediction:rawPrediction===null?"null":typeof rawPrediction);
+    if(predictionValid)confusion[row.observedAction][predictedAction]++;
+    else invalidPredictions.push({id:row.id,predictedAction});
+    return {id:row.id,observedAction:row.observedAction,predictedAction, predictionValid,correct:predictionValid&&predictedAction===row.observedAction};
   });
   const total=results.length,correct=results.filter(x=>x.correct).length;
   const perClass=ACTIONS.map(action=>{
@@ -65,7 +69,7 @@ export function evaluateCatObservationDataset(BrainClass,dataset){
   const expectedAgreement=observedCounts.reduce((s,n,i)=>s+n*predictedCounts[i],0)/(total*total);
   const observedAgreement=correct/total;
   const kappa=1-expectedAgreement===0?0:(observedAgreement-expectedAgreement)/(1-expectedAgreement);
-  return {valid:true,validation,metrics:{n:total,accuracy:correct/total,balancedAccuracy:perClass.filter(x=>x.support>0).reduce((s,x)=>s+x.recall,0)/perClass.filter(x=>x.support>0).length,balancedAccuracyClassCount:perClass.filter(x=>x.support>0).length,unsupportedClasses:perClass.filter(x=>x.support===0).map(x=>x.action),macroF1:perClass.reduce((s,x)=>s+x.f1,0)/ACTIONS.length,cohenKappa:kappa,perClass,confusionMatrix:confusion},results,scope:"Agreement with the supplied annotated sample only. Not population-level accuracy, clinical validation, or proof of biological equivalence."};
+  return {valid:true,validation,metrics:{n:total,accuracy:correct/total,invalidPredictionCount:invalidPredictions.length,balancedAccuracy:perClass.filter(x=>x.support>0).reduce((s,x)=>s+x.recall,0)/perClass.filter(x=>x.support>0).length,balancedAccuracyClassCount:perClass.filter(x=>x.support>0).length,unsupportedClasses:perClass.filter(x=>x.support===0).map(x=>x.action),macroF1:perClass.reduce((s,x)=>s+x.f1,0)/ACTIONS.length,cohenKappa:kappa,perClass,confusionMatrix:confusion},results,invalidPredictions,scope:"Agreement with the supplied annotated sample only. Not population-level accuracy, clinical validation, or proof of biological equivalence."};
 }
 export const CAT_OBSERVATION_DATASET_SCHEMA=Object.freeze({
   schemaVersion:"1.0",species:"Felis catus",actions:ACTIONS,
