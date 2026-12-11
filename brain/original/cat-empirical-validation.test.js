@@ -79,3 +79,23 @@ test("balanced accuracy averages only classes represented in the observed sample
   assert.deepEqual(result.metrics.unsupportedClasses,["play","explore"]);
   assert.equal(result.metrics.macroF1,0.2);
 });
+
+test("evaluator reports unsupported model outputs instead of silently adding confusion-matrix classes",()=>{
+  class InvalidBrain {
+    step(){return "purr";}
+  }
+  const dataset={
+    species:"Felis catus",sourceTitle:"fixture",sourceUrl:"https://example.org",license:"CC0",
+    observationMethod:"synthetic unit-test fixture",observer:"test",
+    records:[
+      {id:"invalid-1",observedAction:"eat",state:{},near:{},stimuli:{}},
+      {id:"invalid-2",observedAction:"rest",state:{},near:{},stimuli:{}}
+    ]
+  };
+  const result=evaluateCatObservationDataset(InvalidBrain,dataset);
+  assert.equal(result.metrics.invalidPredictionCount,2);
+  assert.equal(result.invalidPredictions.length,2);
+  assert.equal(result.results.every(row=>row.predictionValid===false&&row.correct===false),true);
+  assert.deepEqual(Object.keys(result.metrics.confusionMatrix.eat),["eat","play","rest","explore"]);
+  assert.equal(result.metrics.confusionMatrix.eat.eat,0);
+});
