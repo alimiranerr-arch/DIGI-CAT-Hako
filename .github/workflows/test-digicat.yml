@@ -26,6 +26,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Check Unity overlay installer PowerShell syntax
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("integrations/animal_ai/unity_overlay/install-unity-cat.ps1", [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) { $errors | Format-List | Out-String | Write-Error }
       - name: Check ES module syntax
         run: |
           node --experimental-default-type=module --test site/cat-atlas-region-metrics.test.js site/cat-atlas-coverage.test.js brain/original/cognitive-brain.test.js brain/original/cat-empirical-validation.test.js brain/original/cat-cell-region-evidence.test.js brain/original/cat-region-connectivity-evidence.test.js brain/original/cat-region-endpoint-evidence.test.js brain/original/cat-connectome-source-evidence.test.js brain/original/cat-connectome-catlas-crosswalk.test.js brain/original/cat-model-pathway-compatibility-audit.test.js brain/original/cat-anatomical-evidence.test.js brain/original/cat-neuron-model-audit.test.js brain/original/cat-feline-firing-reference.test.js brain/original/cat-neuron-evidence-mapping.test.js brain/original/cat-neuron-parameter-register.test.js brain/original/cat-neuron-experiment-protocols.test.js brain/original/cat-neuron-experiment-comparison.test.js brain/original/cat-neuron-timestep-sensitivity.test.js brain/original/cat-neuron-experiment-result-audit.test.js brain/original/cat-neuron-experiment-suite.test.js brain/original/cat-neuron-experiment-suite-audit.test.js brain/original/cat-neuron-protocol-provenance-audit.test.js brain/original/cat-neuron-reproducibility-audit.test.js brain/original/cat-neuron-suite-reproducibility-audit.test.js brain/original/cat-neuron-suite-pair-comparison.test.js brain/original/cat-neuron-suite-history-analysis.test.js brain/original/cat-neuron-experiment-quality-report.test.js brain/original/cat-neuron-experiment-quality-report-audit.test.js brain/original/cat-neuron-quality-report-history.test.js brain/original/cat-neuron-quality-report-history-audit.test.js site/cat-pose-brain-bridge.test.js site/cat-pose-batch-audit.test.js site/cat-pose-source-history-snapshots.test.js site/scene-sensory-inputs.test.js
