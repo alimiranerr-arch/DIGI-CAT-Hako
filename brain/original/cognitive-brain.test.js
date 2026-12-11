@@ -15,7 +15,7 @@ import { CatWorldLearningSystems } from "./cat-world-learning-systems.js";
 import { CatLifeExperienceSystems } from "./cat-life-experience-systems.js";
 import { CatNetworkIntegration } from "./cat-network-integration.js";
 import { runCatBehaviorValidation } from "./cat-behavior-validation.js";
-import { validateCatObservationDataset, evaluateCatObservationDataset, CAT_OBSERVATION_DATASET_SCHEMA, adaptCrCdActionAnnotation } from "./cat-empirical-validation.js";
+import { validateCatObservationDataset, evaluateCatObservationDataset, CAT_OBSERVATION_DATASET_SCHEMA, adaptCrCdActionAnnotation, validateCatObservationSplit } from "./cat-empirical-validation.js";
 import { CatVideoSensorBridge } from "../../site/cat-video-sensor-bridge.js";
 
 function brain(){
@@ -801,4 +801,44 @@ test("virtual neuron counts use ceiling and match allocated aggregate units",()=
     assert.equal(b.virtualNeuronCounts[region],units.length);
     assert.equal(units.reduce((sum,unit)=>sum+unit.representedNeurons,0),CAT_NEURON_ATLAS.regions[region].neurons);
   }
+});
+
+
+test("held-out observation split rejects shared cats and recording sessions",()=>{
+  const train=[{id:"tr-1",catIdentity:"cat-A",sessionId:"session-1"}];
+  const testRows=[{id:"te-1",catIdentity:"cat-A",sessionId:"session-2"}];
+  const sameCat=validateCatObservationSplit(train,testRows);
+  assert.equal(sameCat.valid,false);
+  assert.ok(sameCat.errors.some(error=>error.includes("cat identities")));
+  const sameSession=validateCatObservationSplit(
+    [{id:"tr-2",catIdentity:"cat-B",sessionId:"session-shared"}],
+    [{id:"te-2",catIdentity:"cat-C",sessionId:"session-shared"}]
+  );
+  assert.equal(sameSession.valid,false);
+  assert.ok(sameSession.errors.some(error=>error.includes("recording sessions")));
+});
+
+test("held-out observation split accepts fully disjoint cat and session groups",()=>{
+  const result=validateCatObservationSplit(
+    [{id:"tr-1",catIdentity:"cat-A",sessionId:"session-A1"},{id:"tr-2",catIdentity:"cat-B",sessionId:"session-B1"}],
+    [{id:"te-1",catIdentity:"cat-C",sessionId:"session-C1"}]
+  );
+  assert.equal(result.valid,true);
+  assert.equal(result.trainCatCount,2);
+  assert.equal(result.testCatCount,1);
+  assert.equal(result.trainSessionCount,2);
+  assert.equal(result.testSessionCount,1);
+});
+
+test("held-out observation split requires non-empty grouping metadata and unique record IDs",()=>{
+  const missing=validateCatObservationSplit([{id:"x"}],[{id:"y",catIdentity:"cat-Y",sessionId:"session-Y"}]);
+  assert.equal(missing.valid,false);
+  assert.ok(missing.errors.some(error=>error.includes("catIdentity")));
+  assert.ok(missing.errors.some(error=>error.includes("sessionId")));
+  const duplicate=validateCatObservationSplit(
+    [{id:"same",catIdentity:"cat-A",sessionId:"session-A"}],
+    [{id:"same",catIdentity:"cat-B",sessionId:"session-B"}]
+  );
+  assert.equal(duplicate.valid,false);
+  assert.ok(duplicate.errors.some(error=>error.includes("duplicate record id")));
 });

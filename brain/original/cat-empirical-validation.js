@@ -103,3 +103,41 @@ export function adaptCrCdActionAnnotation(annotation,featuresByClip={}){
   }
   return {records,excluded,source:"Cat Royale Comprehensive Dataset (CRCD), CRCD-act",license:"CC BY-NC-ND 4.0",note:"This adapter maps a limited subset of expert labels. It does not extract state/sensory features from video; those must be independently measured or annotated."};
 }
+
+
+/**
+ * Verify that a precomputed train/test split is independent at both cat and
+ * recording-session level. This checks a split; it does not create one.
+ */
+export function validateCatObservationSplit(trainRecords,testRecords){
+  const errors=[];
+  if(!Array.isArray(trainRecords)||trainRecords.length===0)errors.push("trainRecords must be a non-empty array");
+  if(!Array.isArray(testRecords)||testRecords.length===0)errors.push("testRecords must be a non-empty array");
+  if(errors.length)return {valid:false,errors,trainCount:Array.isArray(trainRecords)?trainRecords.length:0,testCount:Array.isArray(testRecords)?testRecords.length:0,scope:"Split validation only; no model evaluation was run."};
+  const collect=(records,split)=>{
+    const cats=new Set(),sessions=new Set(),ids=new Set();
+    records.forEach((row,index)=>{
+      if(!row||typeof row!=="object"||Array.isArray(row)){errors.push(split+"["+index+"] must be an object");return;}
+      if(typeof row.id!=="string"||!row.id.trim())errors.push(split+"["+index+"].id is required");
+      else if(ids.has(row.id))errors.push(split+" contains duplicate record id "+row.id);
+      else ids.add(row.id);
+      if(typeof row.catIdentity!=="string"||!row.catIdentity.trim())errors.push(split+"["+index+"].catIdentity is required");
+      else cats.add(row.catIdentity);
+      if(typeof row.sessionId!=="string"||!row.sessionId.trim())errors.push(split+"["+index+"].sessionId is required");
+      else sessions.add(row.sessionId);
+    });
+    return {cats,sessions,ids};
+  };
+  const train=collect(trainRecords,"trainRecords"),test=collect(testRecords,"testRecords");
+  const overlap=(left,right)=>[...left].filter(value=>right.has(value)).sort();
+  const catOverlap=overlap(train.cats,test.cats),sessionOverlap=overlap(train.sessions,test.sessions);
+  if(catOverlap.length)errors.push("cat identities appear in both splits: "+catOverlap.join(", "));
+  if(sessionOverlap.length)errors.push("recording sessions appear in both splits: "+sessionOverlap.join(", "));
+  const valid=errors.length===0;
+  return {
+    valid,errors,trainCount:trainRecords.length,testCount:testRecords.length,
+    trainCatCount:train.cats.size,testCatCount:test.cats.size,
+    trainSessionCount:train.sessions.size,testSessionCount:test.sessions.size,
+    scope:valid?"No cat identity or recording session is shared across these supplied splits. This does not establish population representativeness.":"Split independence could not be established; do not report held-out test performance."
+  };
+}
