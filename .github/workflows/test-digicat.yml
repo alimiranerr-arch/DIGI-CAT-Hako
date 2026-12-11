@@ -71,6 +71,7 @@ jobs:
 
   browser-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -79,9 +80,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Install Playwright
-        run: |
-          npm install --no-save @playwright/test
-          npx playwright install --with-deps chromium
+      - name: Install Playwright test package
+        run: npm install --no-save @playwright/test
+      - name: Install Chromium system dependencies
+        timeout-minutes: 10
+        run: npx playwright install-deps chromium
+      - name: Install Chromium browser
+        timeout-minutes: 10
+        run: npx playwright install chromium
       - name: Verify published entry page and dataset paths in Chromium
+        timeout-minutes: 10
         run: npx playwright test
