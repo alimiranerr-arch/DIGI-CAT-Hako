@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { CognitiveCatBrain } from "./cognitive-brain.js";
+import { CognitiveCatBrain, REGION_LABELS } from "./cognitive-brain.js";
 import { CatSynapseNetwork } from "./cat-synapse-network.js";
 import { CatBiophysicalNeuronNetwork, nmdaVoltageBlock, applySynapticPlasticity, CAT_NEURAL_PATHWAYS } from "./cat-biophysical-neurons.js";
 import { CatSensorySystem } from "./cat-sensory-system.js";
@@ -22,6 +22,19 @@ function brain(){
   globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
   return new CognitiveCatBrain();
 }
+
+test("browser brain registry contains exactly 14 unique region indicators",()=>{
+  const keys=Object.keys(REGION_LABELS);
+  assert.equal(keys.length,14);
+  assert.equal(new Set(keys).size,14);
+  const b=brain();
+  assert.deepEqual(Object.keys(b.regions),keys);
+  b.step(.016,{hunger:35,energy:75,curiosity:60,stress:10},{food:.2,toy:.3});
+  for(const key of keys){
+    assert.ok(Number.isFinite(b.regions[key]),`${key} must be finite`);
+    assert.ok(b.regions[key]>=0&&b.regions[key]<=1,`${key} must remain in [0,1]`);
+  }
+});
 
 test("reward updates the features from the action being rewarded",()=>{
   const b=brain();
