@@ -75,3 +75,11 @@ test("basic mode crossfades between selected animation actions",()=>{
  assert.equal(api.playBasicClip({moving:true}),"walk");
  assert.deepEqual(calls,["idle:reset","idle:in","idle:play","idle:out","walk:reset","walk:in","walk:play"]);
 });
+
+test("basic mode keeps locomotion active until the cat reaches its rest or food target",()=>{
+ const api=new DigicatBodyControlAPI({actions:{Idle:{},Walk:{},Sleep:{},Eat:{}},mode:"basic"});
+ assert.equal(api.selectBasicClip({action:"rest",moving:true}),"Walk");
+ assert.equal(api.selectBasicClip({action:"eat",moving:true}),"Walk");
+ assert.equal(api.selectBasicClip({action:"rest",moving:false,sleeping:true}),"Sleep");
+ assert.equal(api.selectBasicClip({action:"eat",moving:false,eating:true}),"Eat");
+});
