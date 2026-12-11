@@ -168,6 +168,7 @@ loader.load(catUrl,(gltf)=>{
   window.DIGICATBodyControl=Object.freeze({setMode:mode=>catBodyController.setMode(mode),setJointTarget:(name,target)=>catBodyController.setJointTarget(name,target),setGroupTarget:(group,target)=>catBodyController.setGroupTarget(group,target),getState:()=>catBodyController.getState(),getRigReport:()=>catBodyController.getRigReport()});
   catBody.visible=false;catRoot.add(imported);catModelKind="cat.glb";
   if(gltf.animations&&gltf.animations.length){catMixer=new THREE.AnimationMixer(imported);gltf.animations.forEach(a=>catActions[a.name.toLowerCase()]=catMixer.clipAction(a));const idle=Object.keys(catActions).find(k=>k.includes("idle")||k.includes("stand"));if(idle){activeAction=catActions[idle];activeAction.play();}}
+  if(catBodyController)catBodyController.activeBasicAction=activeAction;
   $("modelChip").textContent="Kedi: ayrıntılı cat.glb yüklendi";setAssetStatus("Kedi modeli: cat.glb yüklendi",true);
   if(gltf.animations?.length){$("assetList").children[2].innerHTML='<i class="done"></i>'+gltf.animations.length+' animasyon klibi bulundu';}
   else {$("assetList").children[2].innerHTML='<i class="pending"></i>Hazır animasyon bulunamadı · rig kontrolü gerekli';}
