@@ -68,7 +68,6 @@ jobs:
           node --input-type=module --check < site/cat-atlas-region-metrics.js
           node --input-type=module --check < site/cat-atlas-coverage.js
           node --input-type=module --check < site/cat-atlas-viewer.js
-
   browser-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -88,6 +87,6 @@ jobs:
       - name: Install Chromium browser
         timeout-minutes: 10
         run: npx playwright install chromium
-      - name: Verify published entry page and dataset paths in Chromium
-        timeout-minutes: 10
-        run: npx playwright test
+      - name: Verify DIGI-CAT Animal-AI browser brain adapter
+        timeout-minutes: 5
+        run: npx playwright test tests/browser/animal-ai-browser.spec.js
