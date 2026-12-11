@@ -283,7 +283,7 @@ function neural(dt){
   objectId:"play-toy",objectVisible:Math.max(0,1-toyDistance/5),objectDistance:toyDistance/12,positionX:catRoot.position.x,positionZ:catRoot.position.z,mapConfidence:.72,targetVelocity:.35,similarTaskSuccess:Math.max(0,1-toyDistance/6),socialResponse:ownerDistance<3?1-ownerDistance/3:0,uncertainty:toyDistance>5?.7:.25,play:state.curiosity/100,hour:new Date().getHours()+new Date().getMinutes()/60,routineEvent:cognitiveBrain.lastAction,lifeEvent:cognitiveBrain.lastAction,sleeping:cognitiveBrain.lastAction==="rest"&&state.energy<35,sleepDepth:cognitiveBrain.snapshot().sleep.pressure,manipulatedObject:"play-toy",manipulation:toyDistance<1.15,manipulationSuccess:toyDistance<.75?1:0,communicationResponse:ownerDistance<3?1-ownerDistance/3:0,safeExploration:.72,personId:"owner",personEvent:ownerDistance<2?"owner-nearby":"",
   expectation:Math.abs(cognitiveBrain.lastPredictionError),socialObservation:0,impulseControl:1-clamp(state.stress/100)*.55
  };
- // Scene-derived sensory input: visible objects drive visual activity; food proximity drives smell.
+ // Scene-derived proxies: target proximity drives visual-attention input; food distance drives the smell proxy. No line-of-sight test.
  brainStimuli=mergeSceneSensoryInputs(near,brainStimuli);
  const best=cognitiveBrain.step(dt,state,near,brainStimuli);
  brainStimuli={};

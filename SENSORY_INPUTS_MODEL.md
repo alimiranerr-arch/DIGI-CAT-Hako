@@ -8,9 +8,9 @@ Bu belge, tarayıcı laboratuvarındaki sahne girdilerinin bilişsel ağın duyu
 
 | Girdi | Kodda nasıl üretiliyor? | Bilimsel yorum |
 |---|---|---|
-| `attention.toy` | Oyuncağa uzaklık kullanılarak `max(0, 1 - toyDistance / 5)` | Görünürlük/dikkat için geometrik yakınlık vekili |
-| `attention.food` | Mamaya uzaklık kullanılarak `max(0, 1 - foodDistance / 5)` | Görsel dikkat için geometrik yakınlık vekili |
-| `attention.owner` | Sahip modeline uzaklık 4 birimden azsa doğrusal yakınlık değeri | Sahne içi yakınlık vekili; kişi tanıma kanıtı değil |
+| `attention.toy` | Oyuncağa uzaklık kullanılarak `max(0, 1 - toyDistance / 5)` | Görsel dikkat için geometrik yakınlık vekili; görüş hattı hesaplanmaz |
+| `attention.food` | Mamaya uzaklık kullanılarak `max(0, 1 - foodDistance / 5)` | Görsel dikkat için geometrik yakınlık vekili; örtülme/engel kontrolü yoktur |
+| `attention.owner` | Sahip modeline uzaklık 4 birimden azsa doğrusal yakınlık değeri | Görsel dikkat için yakınlık vekili; görüş hattı veya kişi tanıma kanıtı değil |
 | `foodScent` | `max(0, 1 - foodDistance / 6)` | Mesafeye dayalı koku vekili; koku yayılımı veya olfaktör ölçüm modeli değil |
 | `sound` | `brainStimuli.sound` kanalından gelirse kullanılır | Mikrofon/ses tanıma sistemi olduğu anlamına gelmez |
 | `touch` | `brainStimuli.touch` kanalından gelirse kullanılır | Fiziksel dokunma sensörü olduğu anlamına gelmez |
@@ -47,7 +47,7 @@ Görsel, işitsel, dokunsal, koku ve denge kanal çıktıları sırasıyla `visu
 ## Neler iddia edilmiyor?
 
 - Gerçek kedi görmesi, koklaması, duyması veya dokunması ölçülmüyor.
-- Oyuncak/mama/sahip yakınlığı gerçek nesne tanıma ya da kişi tanıma kanıtı değil.
+- Oyuncak/mama/sahip yakınlığı gerçek nesne tanıma ya da kişi tanıma kanıtı değil; model görüş hattını, engelleri veya nesne örtülmesini denetlemiyor.
 - Mesafeden türetilen `foodScent`, fiziksel koku konsantrasyonu, hava akımı veya koku reseptörü modeli değil.
 - `visual_cortex`, `olfactory_bulb`, `auditory_cortex` ve `somatosensory_cortex` değerleri biyolojik nöron ateşleme oranları veya EEG değildir.
 - Bağlantı grafiği gerçek kedi connectome'u veya doğrulanmış sinaptik ağırlıklar değildir.
