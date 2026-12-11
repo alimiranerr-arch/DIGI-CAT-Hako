@@ -20,7 +20,15 @@ export const CAT_SYNAPSE_MAP = Object.freeze([
   ["cerebellum","motor_cortex",.18,"inhibitory"],
   ["prefrontal_cortex","amygdala",.14,"inhibitory"],
   ["brainstem","prefrontal_cortex",.12,"inhibitory"]
-].map(([from,to,weight,type])=>Object.freeze({from,to,weight,type}))); 
+].map(([from,to,weight,type])=>Object.freeze({
+  from,to,weight,type,
+  // This coefficient is a simulation gain, not a measured biological connection strength.
+  weightMeaning:"simulation_gain_not_measured_connection_strength",
+  evidenceStatus:"computational_proxy_unvalidated",
+  catlasMapping:"not_assigned",
+  sourceIds:Object.freeze([]),
+  interpretation:"Hypothesized software signal-routing edge; no parcel-specific feline endpoint or synaptic measurement is asserted."
+}))); 
 
 export class CatSynapseNetwork {
   constructor(){
