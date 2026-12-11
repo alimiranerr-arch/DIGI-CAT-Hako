@@ -75,7 +75,11 @@ export class DigicatBodyControlAPI {
     if(!Object.values(DigicatBodyControlAPI.MODES).includes(mode))
       throw new RangeError("Unknown DIGI-CAT body mode: "+mode);
     this.mode=mode;
-    if(mode===DigicatBodyControlAPI.MODES.BASIC)this.resetTargets();
+    if(mode===DigicatBodyControlAPI.MODES.BASIC){
+      this.resetTargets();
+      for(const entry of this.bones)entry.bone.rotation.copy?.(entry.base);
+      for(const entry of this.bones)if(!entry.bone.rotation.copy)entry.bone.rotation.set(entry.base.x,entry.base.y,entry.base.z,entry.base.order);
+    }
     return this.mode;
   }
   resetTargets(){
@@ -149,7 +153,7 @@ export class DigicatBodyControlAPI {
   selectBasicClip(signals={}){
     const names=Object.keys(this.actions);
     if(!names.length)return null;
-    const find=patterns=>names.find(name=>patterns.some(pattern=>pattern.test(name)));
+    const find=patterns=>names.find(name=>patterns.some(pattern=>pattern.test(name.toLowerCase())));
     if(signals.sleeping||signals.action==="rest")return find([/sleep/,/lie/,/rest/])||find([/idle/,/stand/]);
     if(signals.eating||signals.action==="eat")return find([/eat/,/drink/])||find([/idle/,/stand/]);
     if(signals.fear>0.55)return find([/fear/,/scared/,/alert/])||find([/idle/,/stand/]);
