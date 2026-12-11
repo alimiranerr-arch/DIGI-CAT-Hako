@@ -840,5 +840,5 @@ test("held-out observation split requires non-empty grouping metadata and unique
     [{id:"same",catIdentity:"cat-B",sessionId:"session-B"}]
   );
   assert.equal(duplicate.valid,false);
-  assert.ok(duplicate.errors.some(error=>error.includes("duplicate record id")));
+  assert.ok(duplicate.errors.some(error=>error.includes("record IDs appear in both splits")));
 });
