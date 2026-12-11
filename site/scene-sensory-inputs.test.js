@@ -75,3 +75,40 @@ test("invalid or out-of-range direct stimulus cannot corrupt sensory state", () 
   assert.ok(Object.values(brain.regions).every(Number.isFinite));
   assert.ok(Object.values(brain.regions).every(value => value >= 0 && value <= 1));
 });
+
+test("transient scene inputs do not persist after the scene stimulus is removed", () => {
+  const brain = new CognitiveCatBrain();
+  const state = { hunger: 0, energy: 100, curiosity: 0, stress: 0 };
+  const activeScene = { food: 0, toy: 0, rest: 0, novelty: 0 };
+  const emptyScene = { food: 0, toy: 0, rest: 0, novelty: 0 };
+  brain.step(0.01, state, activeScene, { visual: 0.9, smell: 0.7 });
+  assert.equal(brain.regions.visual_cortex, 0.9);
+  assert.equal(brain.regions.olfactory_bulb, 0.7);
+  brain.step(0.01, state, emptyScene, {});
+  assert.equal(brain.regions.visual_cortex, 0);
+  assert.equal(brain.regions.olfactory_bulb, 0);
+});
+
+test("auditory and somatosensory region activity follows the configured 0.78 decay", () => {
+  const brain = new CognitiveCatBrain();
+  const state = { hunger: 0, energy: 100, curiosity: 0, stress: 0 };
+  const near = { food: 0, toy: 0, rest: 0, novelty: 0 };
+  brain.step(0.01, state, near, { sound: 0.8, touch: 0.6 });
+  assert.equal(brain.regions.auditory_cortex, 0.8);
+  assert.equal(brain.regions.somatosensory_cortex, 0.6);
+  brain.step(0.01, state, near, {});
+  assert.ok(Math.abs(brain.regions.auditory_cortex - 0.624) < 1e-12);
+  assert.ok(Math.abs(brain.regions.somatosensory_cortex - 0.468) < 1e-12);
+});
+
+test("repeated scene inputs sustain region activity without accumulating above one", () => {
+  const brain = new CognitiveCatBrain();
+  const state = { hunger: 0, energy: 100, curiosity: 0, stress: 0 };
+  const near = { food: 0, toy: 0, rest: 0, novelty: 0 };
+  for (let i = 0; i < 20; i++) {
+    brain.step(0.01, state, near, { sound: 0.9, touch: 0.75 });
+  }
+  assert.equal(brain.regions.auditory_cortex, 0.9);
+  assert.equal(brain.regions.somatosensory_cortex, 0.75);
+  assert.ok(Object.values(brain.regions).every(value => value >= 0 && value <= 1));
+});
