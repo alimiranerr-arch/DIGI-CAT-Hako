@@ -60,6 +60,7 @@ def main() -> None:
     parser.add_argument("--steps", type=int, default=5000, help="maximum environment steps")
     parser.add_argument("--seed", type=int, default=17)
     parser.add_argument("--arena", type=Path, default=None, help="optional Animal-AI YAML arena file")
+    parser.add_argument("--unity-executable", type=Path, default=None, help="path to the custom Animal-AI Unity Player built after installing the DIGI-CAT cat overlay")
     parser.add_argument("--headless", action="store_true", help="run without the Unity display")
     parser.add_argument("--brain-state", type=Path, default=Path("digicat_animal_ai_brain.json"))
     args = parser.parse_args()
@@ -73,6 +74,7 @@ def main() -> None:
 
     env = AnimalAIEnvironment(
         seed=args.seed,
+        file_name=str(args.unity_executable.resolve()) if args.unity_executable else None,
         play=False,
         inference=not args.headless,
         useCamera=not args.headless,
