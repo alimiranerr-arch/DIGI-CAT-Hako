@@ -32,15 +32,17 @@ Bu `max` birleştirmesi kanalları toplamaz; en güçlü geçerli girdiyi korur.
 
 ## Bilişsel ağdaki karşılığı
 
-`brain/advanced/cognitive-brain.js` içindeki `CognitiveCatBrain.propagate` fonksiyonu:
+Tarayıcı laboratuvarı `site/three-lab.js` içinde `../brain/original/cognitive-brain.js` dosyasından `CognitiveCatBrain` sınıfını kullanır. Bu sınıfın duyusal bölgeleri `brain/original/cat-sensory-system.js` içindeki `CatSensorySystem` aracılığıyla güncellenir.
 
-- Görsel korteks vekilini sahne özellikleri, `stimuli.visual` ve saklanan doğrudan görsel girdi arasındaki en büyük değerle günceller.
-- Koku sistemi vekilini `food * 0.72`, `stimuli.smell` ve saklanan doğrudan koku girdisinin en büyüğüyle günceller.
-- İşitsel ve somatik duyu bölgelerinde önceki bölge etkinliğinin yerel `0.78` katsayılı kalıntısını, mevcut girdileri ve saklanan doğrudan girdileri dikkate alır.
-- Bölgeler arası bağlantı katkılarını uygular ve bölge değerlerini `[0, 1]` aralığında sınırlar.
-- `stimulate()` ile saklanan doğrudan duyusal girdileri her yayılım adımında `0.72` katsayısıyla azaltır.
+- Görsel kanal hedefi; açlık/yiyecek, oyuncak, dinlenme, sabit yenilik vekili, sahne kaynaklı `stimuli.visual` ve doğrudan görsel girdinin en büyüğüdür.
+- İşitsel kanal hedefi, `stimuli.sound` ve doğrudan saklanan ses girdisinin en büyüğüdür.
+- Dokunma kanalı hedefi, `stimuli.touch` ve doğrudan saklanan dokunma girdisinin en büyüğüdür.
+- Koku kanal hedefi; yiyecek özelliğinin `0.7` katsayılı vekili, `stimuli.smell` ve doğrudan saklanan koku girdisinin en büyüğüdür.
+- Denge kanalı hedefi, `stimuli.balance` ve doğrudan saklanan denge girdisinin en büyüğüdür.
 
-Bu katsayılar yazılımın ayarlanabilir dinamikleridir; kedi beyninden ölçülmüş biyolojik sönüm sabitleri değildir. Bölgeler arası bağlantılar, bir doğrudan girdi kaldırıldıktan sonra da kısa süreli etkinlik bırakabilir.
+`CatSensorySystem.step()`, her kanalı hedefe doğru üstel yumuşatma ile taşır. Güncelleme katsayısı `1 - exp(-dt * 10)` biçiminde hesaplanır; bu, simülasyonun sayısal yumuşatma ayarıdır, biyolojik bir zaman sabiti değildir. `CognitiveCatBrain.stimulate()` ile saklanan doğrudan girdiler ise her `step()` çağrısında `0.6` ile çarpılarak azaltılır. Bunlar iki ayrı mekanizmadır.
+
+Görsel, işitsel, dokunsal, koku ve denge kanal çıktıları sırasıyla `visual_cortex`, `auditory_cortex`, `somatosensory_cortex`, `olfactory_bulb` ve `cerebellum` bölge göstergelerine aktarılır. Bunlar biyolojik nöral ölçüm değil, yazılım durum değişkenleridir.
 
 ## Neler iddia edilmiyor?
 
