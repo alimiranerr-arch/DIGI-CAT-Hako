@@ -36,15 +36,6 @@ jobs:
           test -d build/AnimalAI-WebGL
           mkdir -p site/animal-ai
           cp -a build/AnimalAI-WebGL/. site/animal-ai/
-          python3 - <<'PY'
-          from pathlib import Path
-          page = Path("site/animal-ai/index.html")
-          html = page.read_text(encoding="utf-8")
-          tag = '<script type="module" src="../digicat-web-brain.js"></script>'
-          if tag not in html:
-              html = html.replace("</head>", f"  {tag}\\n</head>", 1)
-          page.write_text(html, encoding="utf-8")
-          PY
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload complete site
