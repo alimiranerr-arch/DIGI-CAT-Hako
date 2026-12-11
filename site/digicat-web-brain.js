@@ -46,7 +46,7 @@ function getAction(observationJson) {
     : 0.12;
   const reward = clamp(observation.reward, -1, 1);
 
-  if (totalDecisions > 0 && reward !== 0) brain.learn(previousAction, reward);
+  if (totalDecisions > 0) brain.learn(previousAction, reward);
 
   const result = brain.stepDetailed(0.02, {
     hunger: 0,
