@@ -52,7 +52,7 @@ Diğer etiketler otomatik olarak dört sınıftan birine zorlanmaz; dışlanır 
 
 ## CRCD-act için özel örneklem ve bölme notları
 
-CRCD sürüm 1.1 kaydı 3 kediden ve 9 kameradan toplanan çoklu görüntü verisini tanımlar. CRCD-act, 30 saniyelik kliplerde her görünen kedi için baskın etkinliği ve yaklaşık başlangıç/bitiş karelerini işaretler. Karmaşık veya tek bir eyleme indirgenemeyen klipler incelemeye alınmış; benchmark raporlamasında en az 10 örneği bulunan eylem sınıfları kullanılmıştır.
+CRCD sürüm 1.1 kaydı 3 kediden ve 9 kameradan toplanan çoklu görüntü verisini tanımlar. CRCD-act, 30 saniyelik kliplerde her görünen kedi için baskın etkinliği ve yaklaşık başlangıç/bitiş karelerini işaretler. Karmaşık veya tek bir eyleme indirgenemeyen klipler incelemeye alınmış; benchmark raporlamasında en az 10 örneği bulunan eylem sınıfları kullanılmıştır. Makale ayrıca eylem anotasyonlarının aynı klipte bulunan her kedi için ayrı yapıldığını ve bu etiketlerin CRCD-seg sırasında elde edilen bounding-box verileriyle birleştirildiğini belirtir. Bu nedenle tek bir klip, birden fazla kediye ait kayıt üretebilir; klip kimliği tek başına kayıt/kedi kimliğinin yerine geçmez. Ardışık kliplerin daha uzun sahneleri yeniden kurmaya yarayan meta verileri koruduğu da belirtilir. Bu üst-sahne/oturum ilişkisi, gerçek README ve anotasyon dosyaları incelenmeden bir `sessionId` alanına dönüştürülmemelidir. Kaynak: Hartley ve diğerleri, 2026, Bölüm 3.4–3.5, https://arxiv.org/abs/2611.15601.
 
 Yayınlanan eylem dağılımında DIGI-CAT'in mevcut eşlemesi açısından görülen sayılar:
 - Eating: 56
