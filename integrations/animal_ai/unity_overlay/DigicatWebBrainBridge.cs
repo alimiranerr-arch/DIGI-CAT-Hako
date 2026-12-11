@@ -13,6 +13,7 @@ public sealed class DigicatWebObservation
     public float velocityX;
     public float velocityY;
     public float velocityZ;
+    public float visualSignal;
     public float[] rayFractions;
     public string[] rayTags;
 }
@@ -81,6 +82,7 @@ public sealed class DigicatWebBrainBridge : MonoBehaviour
             velocityX = velocity.x,
             velocityY = velocity.y,
             velocityZ = velocity.z,
+            visualSignal = CaptureVisualSignal(),
             rayFractions = rayFractions,
             rayTags = rayTags
         };
@@ -103,6 +105,58 @@ public sealed class DigicatWebBrainBridge : MonoBehaviour
         output[0] = packed & 3;
         output[1] = (packed >> 2) & 3;
         return true;
+    }
+
+    // Mirrors the Python adapter's camera-variance stimulus without transferring
+    // a full image across the WebGL boundary.
+    private float CaptureVisualSignal()
+    {
+        var cameraSensor = GetComponent<CameraSensorComponent>();
+        if (cameraSensor == null || cameraSensor.Camera == null) return 0f;
+
+        const int size = 16;
+        var camera = cameraSensor.Camera;
+        var previousTarget = camera.targetTexture;
+        var previousActive = RenderTexture.active;
+        var target = RenderTexture.GetTemporary(size, size, 16, RenderTextureFormat.ARGB32);
+        Texture2D sample = null;
+        try
+        {
+            camera.targetTexture = target;
+            camera.Render();
+            RenderTexture.active = target;
+            sample = new Texture2D(size, size, TextureFormat.RGB24, false);
+            sample.ReadPixels(new Rect(0, 0, size, size), 0, 0);
+            sample.Apply(false, false);
+
+            var pixels = sample.GetPixels32();
+            double sum = 0;
+            double sumSquares = 0;
+            int count = pixels.Length * 3;
+            foreach (var pixel in pixels)
+            {
+                double red = pixel.r / 255.0;
+                double green = pixel.g / 255.0;
+                double blue = pixel.b / 255.0;
+                sum += red + green + blue;
+                sumSquares += red * red + green * green + blue * blue;
+            }
+            double mean = sum / count;
+            double variance = Math.Max(0, sumSquares / count - mean * mean);
+            return Mathf.Clamp01((float)Math.Sqrt(variance) * 2f);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("DIGI-CAT camera stimulus unavailable: " + ex.Message);
+            return 0f;
+        }
+        finally
+        {
+            camera.targetTexture = previousTarget;
+            RenderTexture.active = previousActive;
+            RenderTexture.ReleaseTemporary(target);
+            if (sample != null) Destroy(sample);
+        }
     }
 #endif
 }
