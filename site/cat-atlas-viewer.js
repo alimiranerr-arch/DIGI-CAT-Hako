@@ -1,7 +1,7 @@
 import { buildCatlasRegionMetrics, formatCatlasRegionMetrics } from "./cat-atlas-region-metrics.js";
 import { summarizeCatlasSurfaceCoverage } from "./cat-atlas-coverage.js";
-import { getCatlasLabelRows } from "./brain/original/catlas-label-atlas.js";
-import { CATLAS_FUNCTIONAL_GROUPING } from "./brain/original/catlas-functional-grouping.js";
+import { getCatlasLabelRows } from "../brain/original/catlas-label-atlas.js";
+import { CATLAS_FUNCTIONAL_GROUPING } from "../brain/original/catlas-functional-grouping.js";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
