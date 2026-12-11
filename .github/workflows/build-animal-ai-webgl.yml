@@ -1,0 +1,63 @@
+name: Build Animal-AI WebGL for DIGI-CAT
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+jobs:
+  build-webgl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout DIGI-CAT with Animal-AI submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install DIGI-CAT cat visual overlay
+        shell: pwsh
+        run: ./integrations/animal_ai/unity_overlay/install-unity-cat.ps1
+      - name: Build Animal-AI for WebGL
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: animal-ai-unity
+          unityVersion: 6000.0.85f2
+          targetPlatform: WebGL
+          buildsPath: build
+          buildName: AnimalAI-WebGL
+          allowDirtyBuild: true
+      - name: Assemble browser site
+        run: |
+          test -d build/AnimalAI-WebGL
+          mkdir -p site/animal-ai
+          cp -a build/AnimalAI-WebGL/. site/animal-ai/
+          python3 - <<'PY'
+          from pathlib import Path
+          page = Path("site/animal-ai/index.html")
+          html = page.read_text(encoding="utf-8")
+          tag = '<script type="module" src="../digicat-web-brain.js"></script>'
+          if tag not in html:
+              html = html.replace("</head>", f"  {tag}\\n</head>", 1)
+          page.write_text(html, encoding="utf-8")
+          PY
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload complete site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build-webgl
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy WebGL site
+        id: deployment
+        uses: actions/deploy-pages@v4
