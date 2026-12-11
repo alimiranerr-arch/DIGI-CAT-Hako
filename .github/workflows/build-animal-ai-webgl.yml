@@ -17,13 +17,13 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
-      - name: Install DIGI-CAT cat visual overlay
+      - name: Install cat visual and browser brain bridge
         shell: pwsh
         run: ./integrations/animal_ai/unity_overlay/install-unity-cat.ps1
-      - name: Build Animal-AI for WebGL
+      - name: Build original Animal-AI environment for WebGL
         uses: game-ci/unity-builder@v4
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_LICENSE: \${{ secrets.UNITY_LICENSE }}
         with:
           projectPath: animal-ai-unity
           unityVersion: 6000.0.85f2
@@ -31,11 +31,30 @@ jobs:
           buildsPath: build
           buildName: AnimalAI-WebGL
           allowDirtyBuild: true
-      - name: Assemble browser site
+      - name: Assemble browser site and load DIGI-CAT brain module
+        shell: bash
         run: |
-          test -d build/AnimalAI-WebGL
+          PLAYER_INDEX="$(find build -type f -name index.html -print -quit)"
+          if [ -z "$PLAYER_INDEX" ]; then
+            echo "Unity WebGL index.html was not produced."
+            find build -maxdepth 4 -type f | head -100
+            exit 1
+          fi
+          PLAYER_DIR="$(dirname "$PLAYER_INDEX")"
           mkdir -p site/animal-ai
-          cp -a build/AnimalAI-WebGL/. site/animal-ai/
+          cp -a "$PLAYER_DIR"/. site/animal-ai/
+          python3 - <<'PY'
+          from pathlib import Path
+          page = Path("site/animal-ai/index.html")
+          html = page.read_text(encoding="utf-8")
+          tag = '<script type="module" src="../digicat-web-brain.js"></script>'
+          if tag not in html:
+              if "</head>" in html:
+                  html = html.replace("</head>", f"  {tag}\n</head>", 1)
+              else:
+                  html = html.replace("</body>", f"  {tag}\n</body>", 1)
+          page.write_text(html, encoding="utf-8")
+          PY
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload complete site
@@ -46,9 +65,9 @@ jobs:
     needs: build-webgl
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: \${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Deploy WebGL site
+      - name: Deploy WebGL experiment
         id: deployment
         uses: actions/deploy-pages@v4
