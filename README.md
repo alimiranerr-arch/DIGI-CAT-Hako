@@ -75,22 +75,31 @@ Ayrıntılar: [DIGICAT_v0.2_PLAN.md](DIGICAT_v0.2_PLAN.md).
 ## Proje ilkesi
 Sonuçlar ölçülebilir, tekrarlanabilir ve sınırları açıkça belirtilmiş deneyler olarak sunulur. Davranış taklidi, basitleştirilmiş sinirsel modelleme ve gerçek beyin emülasyonu birbirinden ayrı kavramlardır.
 
-## Tarayıcı laboratuvarı: 3D
+## Animal-AI deney alanı: DIGI-CAT beyin entegrasyonu
 
-Tarayıcı laboratuvarı Three.js tabanlı 3D bir ev ortamıdır. Üç kamera modu bulunur: serbest kamera, kedinin gözünden ve sahibinin gözünden. Kedi; WASD/ok tuşları, zemin tıklaması ve mama, oyun, dinlenme, sevme komutlarıyla yönlendirilebilir. Açlık, enerji, merak ve stres değişkenleri ile dört karar nüfusu ve tarayıcı modelindeki 14 yazılım bölgesi göstergesinin etkinliği birlikte gösterilir. Ödül sinyalleri bağlantı ağırlıklarını günceller; dinlenme sırasında kısa süreli izler pekiştirilir.
+DIGI-CAT'in deney alanı, [Kinds-of-Intelligence-CFI/animal-ai](https://github.com/Kinds-of-Intelligence-CFI/animal-ai) araştırma ortamını kullanır. Eski ev/sahip kameralı tarayıcı simülasyonu artık deney alanı olarak kullanılmaz.
 
-- `site/assets/cat.glb`: `cat.blend` dosyasından Blender 5.0.1 ile dışa aktarılan gerçek kedi modeli.
-- `site/assets/model-a.glb` ve `model-b.glb`: Depoya yüklenen iki ek GLB model adayı; arayüzde sahibin modeli olarak seçilebilir.
-- `site/assets/cat-model-report.json`: Blender tarafından oluşturulan model inceleme raporu.
+- `animal-ai-python` ve `animal-ai-unity` depoları Git submodule olarak bağlıdır.
+- `integrations/animal_ai/run_digicat.py`, Animal-AI gözlemlerini DIGI-CAT `CognitiveBrain` karar katmanına aktarır.
+- DIGI-CAT'ın yüksek seviye `eat / play / rest / explore` niyetleri, Animal-AI hareket eylemlerine dönüştürülür.
+- Ray-cast gözlemleri basit engel farkındalığı sağlar; ortamın görev ödülü öğrenme geri bildirimi olarak beyne iletilir.
+- Windows başlatıcısı: `run-digicat-animal-ai.bat`.
+- Bağımlılıklar: `requirements-animal-ai.txt`. Güncel Animal-AI Python paketi Python 3.14+ gerektirir.
 
-**Animasyon sınırı:** İncelenen `cat.blend` dosyasında tek bir mesh vardır; armature, vertex group veya hazır animasyon klibi yoktur. Web sürümü modeli 3D ortamda gösterir ve basit prosedürel gövde hareketi uygular. Doğal yürüme, koşma, kuyruk ve baş hareketleri için modelin ayrıca riglenmesi ve animasyon kliplerinin hazırlanması gerekir. Ek GLB adayları da şu an mesh-only dosyalardır.
+### Yerel çalıştırma
 
-### GitHub Pages ile yayımlama
+```powershell
+py -3.14 -m venv .venv
+.venv\\Scripts\\activate
+python -m pip install -r requirements-animal-ai.txt
+python integrations/animal_ai/run_digicat.py
+```
 
-1. Depoda **Settings → Pages** bölümünü aç.
-2. **Build and deployment → Source** alanında **GitHub Actions** seç.
-3. `.github/workflows/deploy-pages.yml` iş akışı, `site/` klasörünü otomatik yayımlar.
-4. Yayın adresi: https://alimiranerr-arch.github.io/DIGI-CAT-Hako/
+İsteğe bağlı: `--headless`, `--steps 10000`, `--seed 42` veya `--arena path/to/arena.yaml` argümanları kullanılabilir.
+
+**Önemli sınırlar:** Animal-AI fizik/arena ve gözlem altyapısıdır; hazır bir kedi beyni değildir. Bu ilk köprü, mevcut DIGI-CAT beynini Animal-AI ajanına bağlar. Animal-AI'deki görev nesneleri gerçek kedi ihtiyaçları değildir. `eat / play / rest` isimleri soyut model niyetleridir; bunların arena hareketlerine eşlenmesi gerçek beslenme/oyun/dinlenme davranışı anlamına gelmez. Hazır Unity ajan prefab'ını anatomik kedi 3D modeliyle değiştirmek sonraki ayrı Unity geliştirme aşamasıdır. Proje bilinç veya gerçek biyolojik kedi beyni kopyası iddiasında bulunmaz.
+
+Tarayıcı sayfası: https://alimiranerr-arch.github.io/DIGI-CAT-Hako/demo.html
 
 ## Araştırma ve katkı açıklaması
 
