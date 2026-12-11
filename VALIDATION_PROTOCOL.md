@@ -50,6 +50,24 @@ CRCD-act adaptörü şu sınırlı eşlemeleri yapar:
 
 Diğer etiketler otomatik olarak dört sınıftan birine zorlanmaz; dışlanır ve gerekçesi raporlanır. Etiketlerin birleştirilmesi bilgi kaybı yaratır. Bu nedenle kaynak etiket, orijinal sınıf, dışlanan etiket sayısı ve her sınıfın desteği raporda tutulmalıdır. Yeni bir eşleme eklenmeden önce etogram tanımları ve gözlenebilir davranışlar karşılaştırılmalıdır.
 
+## CRCD-act için özel örneklem ve bölme notları
+
+CRCD sürüm 1.1 kaydı 3 kediden ve 9 kameradan toplanan çoklu görüntü verisini tanımlar. CRCD-act, 30 saniyelik kliplerde her görünen kedi için baskın etkinliği ve yaklaşık başlangıç/bitiş karelerini işaretler. Karmaşık veya tek bir eyleme indirgenemeyen klipler incelemeye alınmış; benchmark raporlamasında en az 10 örneği bulunan eylem sınıfları kullanılmıştır.
+
+Yayınlanan eylem dağılımında DIGI-CAT'in mevcut eşlemesi açısından görülen sayılar:
+- Eating: 56
+- Object play: 61
+- Locomotor play: 2
+- Resting (lying down/loaf): 365
+- Resting (sitting): 142
+- Exploring the area or objects: 327
+
+Bu sayılar sınıfların belirgin biçimde dengesiz olduğunu gösterir. Özellikle yalnızca 2 örnekli Locomotor play, en az 10 örnek koşulunu karşılamaz; bunu benchmark sınıfı gibi raporlama. Dört sınıfa birleştirme de kaynak etiket dağılımını ve bilgi kaybını ayrıca göstermelidir. Makaledeki tüm etogram eylemleri, CRCD-act içindeki bu altı eşlemeyle aynı şey değildir.
+
+CRCD'de yalnızca üç kedi bulunması, kedi bazında ayrılmış testin çok sınırlı olacağı anlamına gelir. Kedi kimliği ve oturum bilgisi kaynak anotasyon/README'den doğrulanmadan kayıtları rastgele bölme. Mevcut `validateCatObservationSplit()` fonksiyonu, kendisine verilen kedi ve oturum kimliklerinin kümeler arasında çakışmadığını denetler; kaynakta bulunmayan kimlikleri üretmez ve tek başına temsili genelleme kanıtı sağlamaz. Eğer güvenilir oturum kimliği çıkarılamıyorsa, bağımsız oturum testi yapılmış gibi raporlama.
+
+CRCD'nin davranış etiketleri duyusal girdileri veya içsel duygusal durumları ölçmez. Poz/segmentasyon anotasyonları görünür beden noktaları ve görüntü maskeleri sağlar; bunlar kalibre edilmiş işitme, koku, dokunma veya vestibüler ölçüm değildir. CRCD sürüm 1.1 dosya arşivinin README'si, gerçek anotasyon şeması ve lisans koşulları yerel işleme başlamadan önce ayrıca incelenmelidir.
+
 ## Önerilen deney tasarımı
 
 1. **Protokolü önceden sabitle:** Model sürümünü/commit SHA'sını, giriş dönüşümlerini, sınıf eşlemesini, dışlama kurallarını ve başarı ölçütlerini veri test edilmeden önce kaydet.
