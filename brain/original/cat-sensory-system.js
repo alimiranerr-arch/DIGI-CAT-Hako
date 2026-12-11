@@ -6,7 +6,7 @@ export const CAT_SENSORY_ATLAS=Object.freeze({
   auditory:{label:"İşitme",region:"auditory_cortex",role:"Seslerin ve yönlerinin işlenmesi."},
   touch:{label:"Dokunma",region:"somatosensory_cortex",role:"Temas, basınç ve vücut yüzeyinden gelen duyular."},
   smell:{label:"Koku",region:"olfactory_bulb",role:"Koku ipuçlarının algılanması; kedilerde önemli bir duyusal kanal."},
-  balance:{label:"Denge ve hareket algısı",region:"cerebellum",role:"Vestibüler sistem ve vücut hareketinden gelen denge bilgisinin koordinasyona katkısı."}
+  balance:{label:"Denge ve hareket algısı",region:"cerebellum",role:"Vestibüler/proprioseptif bilgiyi kullanan koordinasyonun basitleştirilmiş yazılım göstergesi; vestibüler yolun tamamını temsil etmez."}
 });
 export class CatSensorySystem{
   constructor(){this.activity=Object.fromEntries(CHANNELS.map(k=>[k,0]));this.totalInputs=0;}
