@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {adaptCrCdActionAnnotation,getCrCdRecordingSessionId,validateCatObservationSplit} from "./cat-empirical-validation.js";
+import {adaptCrCdActionAnnotation,getCrCdRecordingSessionId,validateCatObservationSplit,validateCatObservationDataset} from "./cat-empirical-validation.js";
 
 test("CRCD recording session is derived from documented camera and recording timestamp",()=>{
   assert.equal(getCrCdRecordingSessionId("iPhone2_2023-03-20_09-57-57_clip_00-46-30_00-47-00_Bouncey_ball_run_part1of3.mkv"),"iPhone2_2023-03-20_09-57-57");
@@ -35,4 +35,18 @@ test("split validator detects shared CRCD cat identities and recording sessions"
   assert.equal(result.valid,false);
   assert.ok(result.errors.some(error=>error.includes("cat identities")));
   assert.ok(result.errors.some(error=>error.includes("recording sessions")));
+});
+
+
+test("observation validator reports missing model inputs without disguising them as measured values",()=>{
+  const dataset={
+    species:"Felis catus",sourceTitle:"fixture",sourceUrl:"https://example.org",license:"CC0",
+    observationMethod:"test",observer:"test",
+    records:[{id:"partial",observedAction:"eat",state:{hunger:50},near:{food:1},stimuli:{visual:.5}}]
+  };
+  const result=validateCatObservationDataset(dataset);
+  assert.equal(result.valid,true);
+  assert.ok(result.warnings.some(warning=>warning.includes("state.energy is missing")));
+  assert.ok(result.warnings.some(warning=>warning.includes("near.toy is missing")));
+  assert.ok(result.warnings.some(warning=>warning.includes("stimuli.smell is missing")));
 });
