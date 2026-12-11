@@ -54,3 +54,24 @@ test("unknown joints and modes are rejected clearly",()=>{
  api.setMode("advanced");
  assert.equal(api.setJointTarget("missing",{x:1}).reason,"unknown-joint");
 });
+
+test("advanced mode exposes independent eye and whisker joint groups",()=>{
+ const eye=makeBone("Eye.L"),whisker=makeBone("Whisker.R");
+ const api=new DigicatBodyControlAPI({root:makeRoot([eye,whisker]),mode:"advanced"});
+ const report=api.getRigReport();
+ assert.equal(report.groups.eyes,1);
+ assert.equal(report.groups.whiskers,1);
+ api.applyBrainSignals({curiosity:.8,fear:.4,eyeYaw:.5,whiskerSpread:.7},.1);
+ assert.notEqual(eye.rotation.y,0);
+ assert.notEqual(whisker.rotation.z,0);
+});
+
+test("basic mode crossfades between selected animation actions",()=>{
+ const calls=[];
+ const action=name=>({name,play(){calls.push(name+":play");},fadeIn(){calls.push(name+":in");},fadeOut(){calls.push(name+":out");},reset(){calls.push(name+":reset");}});
+ const idle=action("idle"),walk=action("walk");
+ const api=new DigicatBodyControlAPI({actions:{idle,walk},mode:"basic"});
+ assert.equal(api.playBasicClip({moving:false}),"idle");
+ assert.equal(api.playBasicClip({moving:true}),"walk");
+ assert.deepEqual(calls,["idle:reset","idle:in","idle:play","idle:out","walk:reset","walk:in","walk:play"]);
+});
