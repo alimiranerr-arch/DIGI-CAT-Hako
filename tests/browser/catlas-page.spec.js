@@ -10,7 +10,7 @@ import { test, expect } from "@playwright/test";
       failedLocalResponses.push(`${response.status()} ${url.pathname}`);
     }
   });
-  await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+  await page.goto("http://127.0.0.1:4173/", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".credit p").first()).toContainText("bir öğrenci tarafından yürütülen");
   await expect(page.locator(".credit p").first()).not.toContainText("yaşındaki");
   await expect(page.locator("#catAtlas")).toBeVisible();
@@ -72,7 +72,7 @@ test("CATLAS atlas renders a synthetic NIfTI surface and selects mapped S1 regio
   );
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
-  await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+  await page.goto("http://127.0.0.1:4173/", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Gerçek CATLAS atlasını yükle" }).click();
   await expect(page.locator("#catAtlasStatus")).toContainText("3D atlas hazır", { timeout: 20000 });
   await expect(page.locator("#catAtlasViewport canvas")).toHaveCount(1);
@@ -99,7 +99,7 @@ test("official CATLAS NIfTI file downloads and renders its real anatomical label
       externalFailures.push(`${response.status()} ${response.url()}`);
     }
   });
-  await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+  await page.goto("http://127.0.0.1:4173/", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Gerçek CATLAS atlasını yükle" }).click();
   await expect(page.locator("#catAtlasStatus")).toContainText("3D atlas hazır", { timeout: 60000 });
   await expect(page.locator("#catAtlasStatus")).toContainText("77 × 99 × 55 voxel");
