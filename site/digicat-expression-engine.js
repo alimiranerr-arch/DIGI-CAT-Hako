@@ -20,7 +20,7 @@ const CHANNEL_PATTERNS=Object.freeze({
 const channelTargets=(signals,reflex)=>{
   const fear=clamp(signals.fear),curiosity=clamp(signals.curiosity);
   const alert=clamp(signals.alertness);
-  const relaxed=clamp(signals.relaxed,Math.max(0,1-Math.max(fear,alert)));
+  const relaxed=signals.relaxed==null?Math.max(0,1-Math.max(fear,alert)):clamp(signals.relaxed);
   return {
     eyesWide:clamp(Math.max(fear*.72,alert*.55,reflex)),
     eyesNarrow:clamp(relaxed*.24),
