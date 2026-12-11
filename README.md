@@ -86,7 +86,7 @@ Tarayıcı laboratuvarı Three.js tabanlı 3D bir ev ortamıdır. Üç kamera mo
 
 ## Araştırma ve katkı açıklaması
 
-Proje, 12 yaşındaki bir öğrenci tarafından başlatılmış ve bireysel olarak yürütülmektedir. Araştırma fikri, proje kararları ve deneyin yönlendirilmesi öğrenciye aittir. Yazılım geliştirme ve kod inceleme süreçlerinde yapay zekâ araçlarından destek alınmıştır. Harici model ve varlıkların kaynak/lisans bilgileri kullanıldıkları sürümde ayrıca belirtilmelidir.
+Proje, bir öğrenci tarafından başlatılmış ve bireysel olarak yürütülmektedir. Araştırma fikri, proje kararları ve deneyin yönlendirilmesi proje sahibine aittir. Yazılım geliştirme ve kod inceleme süreçlerinde yapay zekâ araçlarından destek alınmıştır. Harici model ve varlıkların kaynak/lisans bilgileri kullanıldıkları sürümde ayrıca belirtilmelidir.
 
 ## Özel teşekkürler
 
