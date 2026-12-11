@@ -50,3 +50,11 @@ test("observation validator reports missing model inputs without disguising them
   assert.ok(result.warnings.some(warning=>warning.includes("near.toy is missing")));
   assert.ok(result.warnings.some(warning=>warning.includes("stimuli.smell is missing")));
 });
+
+test("observation validator keeps warnings and provenance fields stable for malformed input",()=>{
+  const result=validateCatObservationDataset(null);
+  assert.equal(result.valid,false);
+  assert.deepEqual(result.warnings,[]);
+  assert.equal(result.recordCount,0);
+  assert.equal(result.provenance,null);
+});
