@@ -154,8 +154,8 @@ export class DigicatBodyControlAPI {
     const names=Object.keys(this.actions);
     if(!names.length)return null;
     const find=patterns=>names.find(name=>patterns.some(pattern=>pattern.test(name.toLowerCase())));
-    if(signals.sleeping||signals.action==="rest")return find([/sleep/,/lie/,/rest/])||find([/idle/,/stand/]);
-    if(signals.eating||signals.action==="eat")return find([/eat/,/drink/])||find([/idle/,/stand/]);
+    if(signals.sleeping||(signals.action==="rest"&&!signals.moving))return find([/sleep/,/lie/,/rest/])||find([/idle/,/stand/]);
+    if(signals.eating||(signals.action==="eat"&&!signals.moving))return find([/eat/,/drink/])||find([/idle/,/stand/]);
     if(signals.fear>0.55)return find([/fear/,/scared/,/alert/])||find([/idle/,/stand/]);
     if(signals.playfulness>0.55||signals.action==="play")return find([/play/,/jump/,/pounce/])||find([/idle/,/stand/]);
     if(signals.moving)return find([/walk/,/run/])||find([/idle/,/stand/]);
