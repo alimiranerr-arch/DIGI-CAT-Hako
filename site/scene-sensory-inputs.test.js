@@ -119,3 +119,51 @@ test("repeated scene inputs sustain region activity without accumulating above o
   assert.ok(brain.regions.somatosensory_cortex <= 1);
   assert.ok(Object.values(brain.regions).every(value => value >= 0 && value <= 1));
 });
+
+
+test("100-step mixed sensory and learning stress test stays finite and bounded", () => {
+  const brain = new CognitiveCatBrain();
+  const actions = new Set(["eat", "play", "rest", "explore"]);
+  for (let i = 0; i < 100; i++) {
+    const phase = i % 4;
+    const near = {
+      food: phase === 0 ? 0.85 : 0.12,
+      toy: phase === 1 ? 0.9 : 0.08,
+      rest: phase === 2 ? 0.8 : 0.1,
+      novelty: phase === 3 ? 0.95 : 0.15,
+      attention: { toy: phase === 1 ? 0.9 : 0.1, food: phase === 0 ? 0.8 : 0.05, owner: 0.2 },
+      foodScent: phase === 0 ? 0.75 : 0.05
+    };
+    const stimuli = mergeSceneSensoryInputs(near, {
+      sound: phase === 3 ? 0.7 : 0.1,
+      touch: phase === 2 ? 0.65 : 0.08
+    });
+    const state = {
+      hunger: (i * 17) % 101,
+      energy: 35 + ((i * 11) % 66),
+      curiosity: (i * 13) % 101,
+      stress: (i * 7) % 61
+    };
+    const action = brain.step(0.01, state, near, stimuli);
+    assert.ok(actions.has(action));
+    if (i % 5 === 0) brain.learn(action, (phase % 2 === 0) ? 0.35 : -0.2);
+
+    assert.ok(Object.values(brain.regions).every(Number.isFinite));
+    assert.ok(Object.values(brain.regions).every(value => value >= 0 && value <= 1));
+    assert.ok(Object.values(brain.sensoryInputs).every(Number.isFinite));
+    assert.ok(Object.values(brain.sensoryInputs).every(value => value >= 0 && value <= 1));
+    assert.ok(Object.values(brain.activity).every(Number.isFinite));
+    assert.ok(Object.values(brain.activity).every(value => value >= 0 && value <= 1));
+    assert.ok(Object.values(brain.rates).every(Number.isFinite));
+    assert.ok(Object.values(brain.values).every(value => Number.isFinite(value) && value >= -1 && value <= 1));
+    assert.ok(Object.values(brain.personality).every(value => Number.isFinite(value) && value >= 0 && value <= 1));
+    for (const weights of Object.values(brain.weights)) {
+      assert.ok(Object.values(weights).every(value => Number.isFinite(value) && value >= -1 && value <= 1.5));
+    }
+    assert.ok(Object.values(brain.habits).every(value => Number.isFinite(value) && value >= 0 && value <= 1));
+  }
+  const replayed = brain.consolidateSleep();
+  assert.ok(replayed >= 0 && replayed <= 32);
+  assert.ok(brain.longTerm.length <= 400);
+  assert.ok(Object.values(brain.regions).every(value => Number.isFinite(value) && value >= 0 && value <= 1));
+});
