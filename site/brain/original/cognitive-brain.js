@@ -10,6 +10,7 @@ import { CatSensorySystem } from "./cat-sensory-system.js";
 import { CatVisualPerceptionSystem } from "./cat-visual-perception-system.js";
 import { CatAuditoryPerceptionSystem } from "./cat-auditory-perception-system.js";
 import { CatOlfactoryPerceptionSystem } from "./cat-olfactory-perception-system.js";
+import { CatSomatosensorySystem } from "./cat-somatosensory-system.js";
 import { CatMemorySystem } from "./cat-memory-system.js";
 import { CatEmotionNeedsSystem } from "./cat-emotion-needs-system.js";
 import { CatMotorSystem } from "./cat-motor-system.js";
@@ -56,6 +57,8 @@ export class CognitiveCatBrain {
     this.auditoryPerceptionState=this.auditoryPerceptionSystem.snapshot();
     this.olfactoryPerceptionSystem=new CatOlfactoryPerceptionSystem();
     this.olfactoryPerceptionState=this.olfactoryPerceptionSystem.snapshot();
+    this.somatosensorySystem=new CatSomatosensorySystem();
+    this.somatosensoryState=this.somatosensorySystem.snapshot();
     this.sensoryActivity=this.sensorySystem.snapshot().channels;
     this.synapseNetwork=new CatSynapseNetwork();
     this.neuronDynamics=new CatBiophysicalNeuronNetwork();
@@ -130,20 +133,21 @@ export class CognitiveCatBrain {
     this.visualPerceptionState=this.visualPerceptionSystem.update(near.visualDetections??stimuli.visualDetections??[],delta);
     this.auditoryPerceptionState=this.auditoryPerceptionSystem.update(near.audioEvents??stimuli.audioEvents??[],delta);
     this.olfactoryPerceptionState=this.olfactoryPerceptionSystem.update(near.odorSamples??stimuli.odorSamples??[],delta);
+    this.somatosensoryState=this.somatosensorySystem.update(near.touchEvents??stimuli.touchEvents??[],delta);
     this.sensoryActivity=this.sensorySystem.step({
       visual:Math.max(f.food,f.toy,f.rest,f.novelty,stimuli.visual||0,this.stimuli.visual,this.visualPerceptionState.visualActivity),
       auditory:Math.max(stimuli.sound||0,this.stimuli.sound,this.auditoryPerceptionState.auditoryActivity),
-      touch:Math.max(stimuli.touch||0,this.stimuli.touch),
+      touch:Math.max(stimuli.touch||0,this.stimuli.touch,this.somatosensoryState.touchActivity),
       smell:Math.max(f.food*.7,stimuli.smell||0,this.stimuli.smell,this.olfactoryPerceptionState.olfactoryActivity),
       balance:Math.max(stimuli.balance||0,this.stimuli.balance),
-      whiskers:Math.max(near.whiskerSignal??0,near.proximity??0),
-      temperature:Math.max(near.temperatureSignal??0,stimuli.temperature??0),
+      whiskers:Math.max(near.whiskerSignal??0,near.proximity??0,this.somatosensoryState.whiskerActivity),
+      temperature:Math.max(near.temperatureSignal??0,stimuli.temperature??0,this.somatosensoryState.temperatureCue),
       taste:Math.max(near.tasteSignal??0,stimuli.taste??0),
       proprioception:Math.max(near.proprioception??0,near.bodyAwareness??0)
     },delta);
     this.regions.visual_cortex=Math.max(this.sensoryActivity.visual,this.visualPerceptionState.visualActivity);
     this.regions.auditory_cortex=Math.max(this.sensoryActivity.auditory,this.auditoryPerceptionState.auditoryActivity);
-    this.regions.somatosensory_cortex=Math.max(this.sensoryActivity.touch,this.sensoryActivity.whiskers,this.sensoryActivity.temperature);
+    this.regions.somatosensory_cortex=Math.max(this.sensoryActivity.touch,this.sensoryActivity.whiskers,this.sensoryActivity.temperature,this.somatosensoryState.touchActivity,this.somatosensoryState.whiskerActivity,this.somatosensoryState.protectiveAttention);
     this.regions.gustatory_cortex=this.sensoryActivity.taste;
     this.regions.olfactory_bulb=Math.max(this.sensoryActivity.smell,this.olfactoryPerceptionState.olfactoryActivity);
     this.regions.cerebellum=Math.max(this.sensoryActivity.balance,this.sensoryActivity.proprioception);
