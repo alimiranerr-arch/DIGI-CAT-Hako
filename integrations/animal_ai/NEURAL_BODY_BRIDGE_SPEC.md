@@ -18,7 +18,9 @@ Date: 2026-12-12
 - `site/brain/original/gravity-balance-system.test.js`: five tests authored for bounds, instability response, opposing correction, invalid input/time, and reset; execution pending.
 - `site/brain/original/circulation-system.js`: normalized pulse phase, pump-strength, flow, vascular-resistance, oxygen-delivery, and perfusion cue generator. It consumes respiratory, energy, hydration, activity, and stability signals.
 - `site/brain/original/circulation-system.test.js`: six tests passed in an isolated Node 22 harness; full repository integration remains untested.
-- `site/brain/original/cat-thermoregulation-system.js`: normalized abstract thermal-comfort, heat/cold load, cooling/warming, panting-like, peripheral-flow, and energy-cost cues; not a physiological temperature model.\n- `site/brain/original/cat-thermoregulation-system.test.js`: five tests passed in an isolated Node 22 harness; full repository integration remains untested.\n- `site/brain/original/cat-immune-system.js`: bounded abstract defense-readiness, inflammation-like, recovery, immune-load, barrier-support, energy-cost, and resolution cues; not an immune-cell or disease model.
+- `site/brain/original/cat-thermoregulation-system.js`: normalized abstract thermal-comfort, heat/cold load, cooling/warming, panting-like, peripheral-flow, and energy-cost cues; not a physiological temperature model.
+- `site/brain/original/cat-thermoregulation-system.test.js`: five tests passed in an isolated Node 22 harness; full repository integration remains untested.
+- `site/brain/original/cat-immune-system.js`: bounded abstract defense-readiness, inflammation-like, recovery, immune-load, barrier-support, energy-cost, and resolution cues; not an immune-cell or disease model.
 - `site/brain/original/cat-immune-system.test.js`: five tests passed in an isolated Node 22 harness; full repository integration remains untested.
 - `site/brain/original/cat-sensory-system.js`: expands the sensory layer with whisker/proximity, temperature, taste, and proprioception channels while retaining the original five channels.
 - `site/brain/original/cat-sensory-system.test.js`: five tests authored; earlier isolated execution was reported, but the test source and repository integration still need a clean re-run.
@@ -85,7 +87,8 @@ The prototype emits:
 - `respiratoryIntent`: abstract phase, rate, amplitude, inhale/exhale label, and normalized chest expansion cue.
 - `nutritionIntent`: abstract stomach fill, digestion progress, energy reserve, hydration, appetite, absorbed-energy cue, and digestion phase.
 - `gravityIntent`: normalized stability, tilt, angular motion, center-of-mass offset, support margin, correction direction, recovery level, and gravity setting.
-- `thermoregulationIntent`: abstract normalized thermal comfort, heat/cold load, cooling/warming drive, panting-like cue, peripheral-flow cue, and thermal energy cost.\n- `immuneIntent`: abstract normalized defense-readiness, inflammation-like, recovery, immune-load, barrier-support, energy-cost, and resolution cues.
+- `thermoregulationIntent`: abstract normalized thermal comfort, heat/cold load, cooling/warming drive, panting-like cue, peripheral-flow cue, and thermal energy cost.
+- `immuneIntent`: abstract normalized defense-readiness, inflammation-like, recovery, immune-load, barrier-support, energy-cost, and resolution cues.
 - `circulationIntent`: abstract pulse rate/phase, beat event, pump strength, flow, vascular resistance, oxygen-delivery proxy, perfusion proxy, activity demand, and rhythm label.
 - `sensoryIntent`: smoothed normalized channels for visual, auditory, touch, smell, balance, whisker/proximity, temperature, taste, and proprioception signals.
 - `visionIntent`: bounded object-detection metadata, nearest target type/distance, attention point, motion level, obstacle cue, and target cue.
