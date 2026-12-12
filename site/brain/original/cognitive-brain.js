@@ -13,6 +13,7 @@ import { CatOlfactoryPerceptionSystem } from "./cat-olfactory-perception-system.
 import { CatSomatosensorySystem } from "./cat-somatosensory-system.js";
 import { CatProprioceptionSystem } from "./cat-proprioception-system.js";
 import { CatVestibularSystem } from "./cat-vestibular-system.js";
+import { CatAutonomicSystem } from "./cat-autonomic-system.js";
 import { CatMemorySystem } from "./cat-memory-system.js";
 import { CatEmotionNeedsSystem } from "./cat-emotion-needs-system.js";
 import { CatMotorSystem } from "./cat-motor-system.js";
@@ -65,6 +66,8 @@ export class CognitiveCatBrain {
     this.proprioceptionState=this.proprioceptionSystem.snapshot();
     this.vestibularSystem=new CatVestibularSystem();
     this.vestibularState=this.vestibularSystem.snapshot();
+    this.autonomicSystem=new CatAutonomicSystem();
+    this.autonomicState=this.autonomicSystem.snapshot();
     this.sensoryActivity=this.sensorySystem.snapshot().channels;
     this.synapseNetwork=new CatSynapseNetwork();
     this.neuronDynamics=new CatBiophysicalNeuronNetwork();
@@ -142,6 +145,7 @@ export class CognitiveCatBrain {
     this.somatosensoryState=this.somatosensorySystem.update(near.touchEvents??stimuli.touchEvents??[],delta);
     this.proprioceptionState=this.proprioceptionSystem.update(near.jointPose??near.bodyPose??stimuli.jointPose??stimuli.bodyPose??[],delta);
     this.vestibularState=this.vestibularSystem.update(near.vestibular??near.inertialData??stimuli.vestibular??stimuli.inertialData??{},delta);
+    this.autonomicState=this.autonomicSystem.update({stress:this.emotionState.stress,fear:this.emotionState.fear,arousal:this.emotionState.arousal,activity:Math.max(...Object.values(this.activity)),energyReserve:this.homeostasisState.energyReserve,hydration:this.homeostasisState.hydration,safety:this.emotionState.safety,threat:near.threat,recovery:this.lastAction==="rest"?1:0,relax:near.relax??0},delta);
     this.sensoryActivity=this.sensorySystem.step({
       visual:Math.max(f.food,f.toy,f.rest,f.novelty,stimuli.visual||0,this.stimuli.visual,this.visualPerceptionState.visualActivity),
       auditory:Math.max(stimuli.sound||0,this.stimuli.sound,this.auditoryPerceptionState.auditoryActivity),
@@ -160,7 +164,7 @@ export class CognitiveCatBrain {
     this.regions.olfactory_bulb=Math.max(this.sensoryActivity.smell,this.olfactoryPerceptionState.olfactoryActivity);
     this.regions.cerebellum=Math.max(this.sensoryActivity.balance,this.sensoryActivity.proprioception,this.proprioceptionState.movementSense,this.proprioceptionState.bodyAwareness,this.vestibularState.stabilizationCue,this.vestibularState.turnCue);
     this.regions.hypothalamus=Math.max(f.hunger,f.lowEnergy,f.thirst,f.sleepPressure);
-    this.regions.amygdala=f.stress;
+    this.regions.amygdala=Math.max(f.stress,this.autonomicState.stressLoad);
     this.regions.hippocampus=this.memories.length?Math.min(1,this.memories.length/20):0;
     this.regions.prefrontal_cortex=f.curiosity;
     this.stimuli={visual:this.stimuli.visual*.6,sound:this.stimuli.sound*.6,touch:this.stimuli.touch*.6,smell:this.stimuli.smell*.6,balance:this.stimuli.balance*.6};
@@ -275,9 +279,9 @@ export class CognitiveCatBrain {
   getMotorCommand(){return this.motorSystem.snapshot();}
   getCatlasLabel(voxelValue){return getCatlasLabelByVoxelValue(voxelValue);}
   findCatlasRegions(query){return findCatlasLabels(query);}
-  snapshot(){return {version:"DIGI-CAT-Brain-1.0",systems:{cells:true,neurons:true,neuronDynamics:true,networkIntegration:true,regions:true,synapses:true,sensory:true,memory:true,emotions:true,movement:true,sleep:true,homeostasis:true,instincts:true,hunting:true,whiskers:true,soundDirection:true,grooming:true,socialRecognition:true,communication:true,scentMemory:true,spatialNavigation:true,territory:true,threatPain:true,cognition:true,worldLearning:true,lifeExperience:true,dreamSimulation:true,timeAwareness:true,routineLearning:true,objectManipulation:true,communicationLoop:true,explorationStrategy:true,stressRecovery:true,personContext:true,behaviorChaining:true,developmentHistory:true,objectPermanence:true,causeEffectLearning:true,generalization:true,worldModel:true,motionPrediction:true,socialFeedback:true,multisensoryFusion:true,uncertaintyManagement:true,habitDecay:true,personalityDevelopment:true,bodyAwareness:true,problemSolving:true,attention:true,longTermMemory:true,humanGesture:true,preference:true,expectation:true,socialLearning:true,impulseControl:true},regions:{...this.regions},neuronAtlas:this.neuronAtlas,cellAtlas:this.cellAtlas,regionAtlas:this.regionAtlas,anatomyReference:this.anatomyReference,catlasLabels:this.catlasLabels,synapses:this.synapseNetwork.snapshot(),neuronalDynamics:this.neuronDynamics.snapshot(),networkIntegration:this.networkIntegration.snapshot(),sensory:this.sensorySystem.snapshot(),virtualNeuronCounts:{...this.virtualNeuronCounts},anatomicalPopulationUnits:Object.fromEntries(Object.entries(this.anatomicalPopulations).map(([k,v])=>[k,v.length])),activity:{...this.activity},
+  snapshot(){return {version:"DIGI-CAT-Brain-1.0",systems:{autonomic:true,cells:true,neurons:true,neuronDynamics:true,networkIntegration:true,regions:true,synapses:true,sensory:true,memory:true,emotions:true,movement:true,sleep:true,homeostasis:true,instincts:true,hunting:true,whiskers:true,soundDirection:true,grooming:true,socialRecognition:true,communication:true,scentMemory:true,spatialNavigation:true,territory:true,threatPain:true,cognition:true,worldLearning:true,lifeExperience:true,dreamSimulation:true,timeAwareness:true,routineLearning:true,objectManipulation:true,communicationLoop:true,explorationStrategy:true,stressRecovery:true,personContext:true,behaviorChaining:true,developmentHistory:true,objectPermanence:true,causeEffectLearning:true,generalization:true,worldModel:true,motionPrediction:true,socialFeedback:true,multisensoryFusion:true,uncertaintyManagement:true,habitDecay:true,personalityDevelopment:true,bodyAwareness:true,problemSolving:true,attention:true,longTermMemory:true,humanGesture:true,preference:true,expectation:true,socialLearning:true,impulseControl:true},regions:{...this.regions},neuronAtlas:this.neuronAtlas,cellAtlas:this.cellAtlas,regionAtlas:this.regionAtlas,anatomyReference:this.anatomyReference,catlasLabels:this.catlasLabels,synapses:this.synapseNetwork.snapshot(),neuronalDynamics:this.neuronDynamics.snapshot(),networkIntegration:this.networkIntegration.snapshot(),sensory:this.sensorySystem.snapshot(),virtualNeuronCounts:{...this.virtualNeuronCounts},anatomicalPopulationUnits:Object.fromEntries(Object.entries(this.anatomicalPopulations).map(([k,v])=>[k,v.length])),activity:{...this.activity},
     rates:{...this.rates},spikes:{...this.spikes},
     memories:this.memories.length,traces:this.memories.length,replayed:0,memory:this.memorySystem.snapshot(),action:this.lastAction,
-    reward:this.lastReward,predictionError:this.lastPredictionError,scores:{...this.lastScores},confidence:this.lastConfidence,emotions:this.emotionNeeds.snapshot(),movement:this.motorSystem.snapshot(),sleep:this.sleepSystem.snapshot(),homeostasis:this.homeostasisSystem.snapshot(),instincts:this.instinctSystem.snapshot(),cognition:this.cognitionSystem.snapshot(),worldLearning:this.worldLearningSystem.snapshot(),lifeExperience:this.lifeExperienceSystem.snapshot(),personality:{...this.worldLearningSystem.snapshot().personality},habits:{...this.memorySystem.habits},
+    reward:this.lastReward,predictionError:this.lastPredictionError,scores:{...this.lastScores},confidence:this.lastConfidence,emotions:this.emotionNeeds.snapshot(),autonomic:this.autonomicSystem.snapshot(),movement:this.motorSystem.snapshot(),sleep:this.sleepSystem.snapshot(),homeostasis:this.homeostasisSystem.snapshot(),instincts:this.instinctSystem.snapshot(),cognition:this.cognitionSystem.snapshot(),worldLearning:this.worldLearningSystem.snapshot(),lifeExperience:this.lifeExperienceSystem.snapshot(),personality:{...this.worldLearningSystem.snapshot().personality},habits:{...this.memorySystem.habits},
     positiveMemories:this.memorySystem.snapshot().positive,negativeMemories:this.memorySystem.snapshot().negative};}
 }
