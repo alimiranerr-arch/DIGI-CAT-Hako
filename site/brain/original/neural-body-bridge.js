@@ -5,6 +5,7 @@ import { RespiratoryMotionSystem } from "./respiratory-motion-system.js";
 import { DigestionEnergySystem } from "./digestion-energy-system.js";
 import { GravityBalanceSystem } from "./gravity-balance-system.js";
 import { CirculationSystem } from "./circulation-system.js";
+import { CatIntestinalSystem } from "./cat-intestinal-system.js";
 
 const clamp = (value, min = 0, max = 1) => {
   const number = Number(value);
@@ -30,7 +31,7 @@ const POSTURE_BY_INTENT = Object.freeze({
  * It deliberately emits semantic, bounded targets rather than writing raw bones.
  */
 export class NeuralBodyBridge {
-  constructor({ brain = new CognitiveCatBrain(), mode = "basic", feedbackEngine = null, jointSystem = new JointConstraintSystem(), muscleSystem = new MuscleActivationSystem(), respiratorySystem = new RespiratoryMotionSystem(), digestionSystem = new DigestionEnergySystem(), gravitySystem = new GravityBalanceSystem(), circulationSystem = new CirculationSystem(), autonomicSystem = null } = {}) {
+  constructor({ brain = new CognitiveCatBrain(), mode = "basic", feedbackEngine = null, jointSystem = new JointConstraintSystem(), muscleSystem = new MuscleActivationSystem(), respiratorySystem = new RespiratoryMotionSystem(), digestionSystem = new DigestionEnergySystem(), gravitySystem = new GravityBalanceSystem(), circulationSystem = new CirculationSystem(), intestinalSystem = new CatIntestinalSystem(), autonomicSystem = null } = {}) {
     if (mode !== "basic" && mode !== "advanced") {
       throw new TypeError('mode must be "basic" or "advanced"');
     }
@@ -53,6 +54,7 @@ export class NeuralBodyBridge {
     this.gravitySystem = gravitySystem;
     if (!circulationSystem || typeof circulationSystem.update !== "function") throw new TypeError("circulationSystem must implement update(input, dt)");
     this.circulationSystem = circulationSystem;
+    this.intestinalSystem = intestinalSystem;
     if (autonomicSystem) this.brain.autonomicSystem = autonomicSystem;
     this.autonomicSystem = this.brain.autonomicSystem;
     if (!this.autonomicSystem || typeof this.autonomicSystem.update !== "function") throw new TypeError("autonomicSystem must implement update(input, dt)");
@@ -80,6 +82,7 @@ export class NeuralBodyBridge {
     const autonomicIntent = this.autonomicSystem.snapshot();
     const respiratoryIntent = this.respiratorySystem.update({activity:movement.speed,arousal:Math.max(this.brain.emotionState?.arousal ?? 0,autonomicIntent.alertness),stress:Math.max(this.brain.emotionState?.stress ?? 0,autonomicIntent.stressLoad),autonomicDrive:autonomicIntent.breathingModifier},dt);
     const nutritionIntent = this.digestionSystem.update({foodIntake:clamp(perception.foodIntake ?? (perception.eating===true ? 0.65 : 0)),waterIntake:clamp(perception.waterIntake ?? (perception.drinking===true ? 0.65 : 0)),activity:movement.speed,resting:intent==="rest"},dt);
+    const intestinalIntent = this.intestinalSystem.update({foodIntake:perception.foodIntake??(perception.eating===true?.65:0),digestionProgress:nutritionIntent.digestionProgress,stomachFill:nutritionIntent.stomachFill,energyReserve:nutritionIntent.energyReserve,activity:movement.speed,hydration:nutritionIntent.hydration,stress:this.brain.emotionState?.stress??0,rest:intent==="rest"?.8:0},dt);
     const circulationIntent = this.circulationSystem.update({activity:movement.speed,arousal:Math.max(this.brain.emotionState?.arousal ?? 0,autonomicIntent.alertness),stress:Math.max(this.brain.emotionState?.stress ?? 0,autonomicIntent.stressLoad),autonomicDrive:autonomicIntent.heartRateModifier,respiratoryCue:respiratoryIntent.chestExpansion,energyReserve:nutritionIntent.energyReserve,hydration:nutritionIntent.hydration,stability:gravityIntent.stability},dt);
     const command = Object.freeze({
       sequence: ++this.sequence,
@@ -113,6 +116,7 @@ export class NeuralBodyBridge {
       muscleIntent,
       respiratoryIntent,
       nutritionIntent,
+      intestinalIntent,
       gravityIntent,
       circulationIntent,
       autonomicIntent,
@@ -204,6 +208,7 @@ export class AdvancedBodyAdapter {
       muscleIntent: Object.freeze({...command.muscleIntent}),
       respiratoryIntent: Object.freeze({...command.respiratoryIntent}),
       nutritionIntent: Object.freeze({...command.nutritionIntent}),
+      intestinalIntent: Object.freeze({...command.intestinalIntent}),
       gravityIntent: Object.freeze({...command.gravityIntent}),
       circulationIntent: Object.freeze({...command.circulationIntent}),
       autonomicIntent: Object.freeze({...command.autonomicIntent}),
