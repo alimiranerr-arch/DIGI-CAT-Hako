@@ -21,7 +21,9 @@ Date: 2026-12-12
 - `site/brain/original/cat-sensory-system.js`: expands the sensory layer with whisker/proximity, temperature, taste, and proprioception channels while retaining the original five channels.
 - `site/brain/original/cat-sensory-system.test.js`: five tests authored; earlier isolated execution was reported, but the test source and repository integration still need a clean re-run.
 - `site/brain/original/cat-visual-perception-system.js`: metadata-driven visual perception adapter for bounded object detections, confidence, normalized boxes, distance, motion, attention, obstacle cues, and target cues. It does not process image pixels.
-- `site/brain/original/cat-visual-perception-system.test.js`: five focused tests authored; execution pending.\n- `site/brain/original/cat-auditory-perception-system.js`: bounded audio-event metadata adapter for sound class, confidence, intensity, distance, direction, orienting, vocalization, human-voice, environmental-noise, and novelty cues. It does not decode audio waveforms or perform speech recognition.\n- `site/brain/original/cat-auditory-perception-system.test.js`: five focused tests authored; execution pending.
+- `site/brain/original/cat-visual-perception-system.test.js`: five focused tests authored; execution pending.
+- `site/brain/original/cat-auditory-perception-system.js`: bounded audio-event metadata adapter for sound class, confidence, intensity, distance, direction, orienting, vocalization, human-voice, environmental-noise, and novelty cues. It does not decode audio waveforms or perform speech recognition.
+- `site/brain/original/cat-auditory-perception-system.test.js`: five focused tests authored; execution pending.
 - `site/brain/original/respiratory-motion-system.test.js`: four tests for bounded output, activity response, phase continuity, and reset; passed in an isolated Node 22 harness.
 - `site/brain/original/muscle-activation-system.test.js`: five tests for normalized output, rate limiting, stability response, missing-input fallback, and neutral reset; all five passed in an isolated Node 22 harness. This is not a full repository or browser/Unity test run.
 - The muscle (5), respiratory (4), and existing motor (4) tests passed together in an isolated Node 22 harness (13/13). The digestion/energy tests separately passed 6/6 in an isolated Node harness; they have not yet been run as part of the combined repository suite. Bridge, joint planner, feedback-engine, full repository, browser, and Unity validation remain outstanding.
@@ -75,7 +77,8 @@ The prototype emits:
 - `gravityIntent`: normalized stability, tilt, angular motion, center-of-mass offset, support margin, correction direction, recovery level, and gravity setting.
 - `circulationIntent`: abstract pulse rate/phase, beat event, pump strength, flow, vascular resistance, oxygen-delivery proxy, perfusion proxy, activity demand, and rhythm label.
 - `sensoryIntent`: smoothed normalized channels for visual, auditory, touch, smell, balance, whisker/proximity, temperature, taste, and proprioception signals.
-- `visionIntent`: bounded object-detection metadata, nearest target type/distance, attention point, motion level, obstacle cue, and target cue.\n- `auditoryIntent`: bounded audio-event metadata, nearest sound class/distance/direction, orienting cue, vocalization cue, human-voice cue, and environmental-noise cue.
+- `visionIntent`: bounded object-detection metadata, nearest target type/distance, attention point, motion level, obstacle cue, and target cue.
+- `auditoryIntent`: bounded audio-event metadata, nearest sound class/distance/direction, orienting cue, vocalization cue, human-voice cue, and environmental-noise cue.
 - Gait timing (`cadence`, `stride`, `gaitPhase`, `stancePhase`, `footfall`), support state, recovery blend, and bounded acceleration.
 - `sequence`: monotonically increasing command sequence.
 - `mode`: `basic` or `advanced`.
