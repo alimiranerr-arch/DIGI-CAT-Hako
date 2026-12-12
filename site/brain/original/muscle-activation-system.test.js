@@ -24,7 +24,14 @@ test("low balance increases stabilizing coactivation",()=>{
   assert.ok(b.headStabilizer>a.headStabilizer);
 });
 
-test("missing joint channels do not create phantom head or tail activation",()=>{\n  const system=new MuscleActivationSystem({activationRate:12,coactivation:0});\n  const state=system.update({jointIntent:{},balance:1,gait:"idle"},0.05);\n  assert.equal(state.headStabilizer,0);\n  assert.equal(state.tailStabilizer,0);\n});\n\ntest("neutral reset clears activation channels",()=>{
+test("missing joint channels do not create phantom head or tail activation",()=>{
+  const system=new MuscleActivationSystem({activationRate:12,coactivation:0});
+  const state=system.update({jointIntent:{},balance:1,gait:"idle"},0.05);
+  assert.equal(state.headStabilizer,0);
+  assert.equal(state.tailStabilizer,0);
+});
+
+test("neutral reset clears activation channels",()=>{
   const system=new MuscleActivationSystem();
   system.update({jointIntent:{spineFlex:1},balance:0,gait:"walk"},0.05);
   assert.ok(Object.values(system.neutral()).every(value=>value===0));
