@@ -52,9 +52,9 @@ export class NeuralBodyBridge {
     if (!gravitySystem || typeof gravitySystem.update !== "function") throw new TypeError("gravitySystem must implement update(input, dt)");
     this.gravitySystem = gravitySystem;
     if (!circulationSystem || typeof circulationSystem.update !== "function") throw new TypeError("circulationSystem must implement update(input, dt)");
-    if (!this.autonomicSystem || typeof this.autonomicSystem.update !== "function") throw new TypeError("autonomicSystem must implement update(input, dt)");
     this.circulationSystem = circulationSystem;
     this.autonomicSystem = autonomicSystem || this.brain.autonomicSystem;
+    if (!this.autonomicSystem || typeof this.autonomicSystem.update !== "function") throw new TypeError("autonomicSystem must implement update(input, dt)");
     this.mode = mode;
     this.sequence = 0;
     this.lastCommand = null;
