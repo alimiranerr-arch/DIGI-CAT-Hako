@@ -3,6 +3,7 @@ import { JointConstraintSystem } from "./joint-constraint-system.js";
 import { MuscleActivationSystem } from "./muscle-activation-system.js";
 import { RespiratoryMotionSystem } from "./respiratory-motion-system.js";
 import { DigestionEnergySystem } from "./digestion-energy-system.js";
+import { GravityBalanceSystem } from "./gravity-balance-system.js";
 
 const clamp = (value, min = 0, max = 1) => {
   const number = Number(value);
@@ -28,7 +29,7 @@ const POSTURE_BY_INTENT = Object.freeze({
  * It deliberately emits semantic, bounded targets rather than writing raw bones.
  */
 export class NeuralBodyBridge {
-  constructor({ brain = new CognitiveCatBrain(), mode = "basic", feedbackEngine = null, jointSystem = new JointConstraintSystem(), muscleSystem = new MuscleActivationSystem(), respiratorySystem = new RespiratoryMotionSystem(), digestionSystem = new DigestionEnergySystem() } = {}) {
+  constructor({ brain = new CognitiveCatBrain(), mode = "basic", feedbackEngine = null, jointSystem = new JointConstraintSystem(), muscleSystem = new MuscleActivationSystem(), respiratorySystem = new RespiratoryMotionSystem(), digestionSystem = new DigestionEnergySystem(), gravitySystem = new GravityBalanceSystem() } = {}) {
     if (mode !== "basic" && mode !== "advanced") {
       throw new TypeError('mode must be "basic" or "advanced"');
     }
@@ -47,6 +48,8 @@ export class NeuralBodyBridge {
     this.respiratorySystem = respiratorySystem;
     if (!digestionSystem || typeof digestionSystem.update !== "function") throw new TypeError("digestionSystem must implement update(input, dt)");
     this.digestionSystem = digestionSystem;
+    if (!gravitySystem || typeof gravitySystem.update !== "function") throw new TypeError("gravitySystem must implement update(input, dt)");
+    this.gravitySystem = gravitySystem;
     this.mode = mode;
     this.sequence = 0;
     this.lastCommand = null;
@@ -65,8 +68,9 @@ export class NeuralBodyBridge {
     const result = this.brain.stepDetailed(dt, state, perception, stimuli);
     const intent = INTENT_BY_ACTION[result.action] || "explore";
     const movement = result.movement || {};
-    const jointIntent = this.jointSystem.update({posture:POSTURE_BY_INTENT[intent] || "neutral",locomotion:movement,balance:movement.balance,urgency:Math.max(this.brain.emotionState?.fear ?? 0,this.brain.emotionState?.stress ?? 0)},dt);
-    const muscleIntent = this.muscleSystem.update({jointIntent,balance:movement.balance,urgency:Math.max(this.brain.emotionState?.fear ?? 0,this.brain.emotionState?.stress ?? 0),recovery:movement.recovery,gait:movement.gait},dt);
+    const gravityIntent = this.gravitySystem.update({tiltX:perception.tiltX,tiltZ:perception.tiltZ,bodyTilt:perception.bodyTilt,angularMotion:perception.angularMotion,centerOfMassX:perception.centerOfMassX,centerOfMassZ:perception.centerOfMassZ,supportMargin:perception.supportMargin,contactConfidence:perception.contactConfidence},dt);
+    const jointIntent = this.jointSystem.update({posture:POSTURE_BY_INTENT[intent] || "neutral",locomotion:movement,balance:gravityIntent.stability,urgency:Math.max(this.brain.emotionState?.fear ?? 0,this.brain.emotionState?.stress ?? 0)},dt);
+    const muscleIntent = this.muscleSystem.update({jointIntent,balance:gravityIntent.stability,urgency:Math.max(this.brain.emotionState?.fear ?? 0,this.brain.emotionState?.stress ?? 0),recovery:movement.recovery,gait:movement.gait},dt);
     const respiratoryIntent = this.respiratorySystem.update({activity:movement.speed,arousal:this.brain.emotionState?.arousal,stress:this.brain.emotionState?.stress},dt);
     const nutritionIntent = this.digestionSystem.update({foodIntake:clamp(perception.foodIntake ?? (perception.eating===true ? 0.65 : 0)),waterIntake:clamp(perception.waterIntake ?? (perception.drinking===true ? 0.65 : 0)),activity:movement.speed,resting:intent==="rest"},dt);
     const command = Object.freeze({
@@ -178,6 +182,7 @@ export class AdvancedBodyAdapter {
       muscleIntent: Object.freeze({...command.muscleIntent}),
       respiratoryIntent: Object.freeze({...command.respiratoryIntent}),
       nutritionIntent: Object.freeze({...command.nutritionIntent}),
+      gravityIntent: Object.freeze({...command.gravityIntent}),
       gait: command.locomotion.gait,
       speed: clamp(command.locomotion.speed),
       cadence: clamp(command.locomotion.cadence),
