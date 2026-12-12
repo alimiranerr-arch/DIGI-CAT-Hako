@@ -7,8 +7,12 @@ Date: 2026-12-12
 ## Implemented source files
 
 - `site/brain/original/neural-body-bridge.js`: shared `NeuralBodyBridge`, `BasicBodyAdapter`, and `AdvancedBodyAdapter`; the bridge can now register emitted commands with an injected feedback engine and forward measured feedback.
-- `site/brain/original/neural-body-bridge.test.js`: Node test cases for mode-state continuity, missing-clip fallback, unverified-rig rejection, and bounded targets.\n- `site/brain/original/joint-constraint-system.js`: normalized semantic joint-group planner with per-channel limits, rate limiting, and neutral reset.\n- `site/brain/original/joint-constraint-system.test.js`: tests for bounds, rate limits, invalid inputs, and neutral reset.\n- `site/brain/original/muscle-activation-system.js`: abstract antagonist-pair activation planner with stability co-activation and rate limits.\n- `site/brain/original/muscle-activation-system.test.js`: five tests for normalized output, rate limiting, stability response, missing-input fallback, and neutral reset; all five passed in an isolated Node 22 harness. This is not a full repository or browser/Unity test run.
-- The tests have been authored but have NOT yet been executed in this environment.
+- `site/brain/original/neural-body-bridge.test.js`: Node test cases for mode-state continuity, missing-clip fallback, unverified-rig rejection, and bounded targets.
+- `site/brain/original/joint-constraint-system.js`: normalized semantic joint-group planner with per-channel limits, rate limiting, and neutral reset.
+- `site/brain/original/joint-constraint-system.test.js`: tests for bounds, rate limits, invalid inputs, and neutral reset.
+- `site/brain/original/muscle-activation-system.js`: abstract antagonist-pair activation planner with stability co-activation and rate limits.
+- `site/brain/original/muscle-activation-system.test.js`: five tests for normalized output, rate limiting, stability response, missing-input fallback, and neutral reset; all five passed in an isolated Node 22 harness. This is not a full repository or browser/Unity test run.
+- The muscle planner tests passed in isolation; the bridge, joint planner, and complete repository suites still require execution in the repository's actual module environment.
 
 ## Purpose
 
@@ -51,7 +55,9 @@ The prototype emits:
 - `posture`: semantic posture hint.
 - `arousal`, `urgency`, and `confidence`: bounded 0..1 values.
 - `locomotion`: gait, bounded speed, turn, and normalized direction.
-- `balance` and `reflex`.\n- `jointIntent`: normalized semantic controls for spine, forelimb group, hindlimb group, head, and tail coordination; each channel is constrained and rate-limited.\n- `muscleIntent`: normalized abstract activation levels for opposing flexor/extensor groups and head/tail stabilizers; activation changes are rate-limited.
+- `balance` and `reflex`.
+- `jointIntent`: normalized semantic controls for spine, forelimb group, hindlimb group, head, and tail coordination; each channel is constrained and rate-limited.
+- `muscleIntent`: normalized abstract activation levels for opposing flexor/extensor groups and head/tail stabilizers; activation changes are rate-limited.
 - Gait timing (`cadence`, `stride`, `gaitPhase`, `stancePhase`, `footfall`), support state, recovery blend, and bounded acceleration.
 - `sequence`: monotonically increasing command sequence.
 - `mode`: `basic` or `advanced`.
