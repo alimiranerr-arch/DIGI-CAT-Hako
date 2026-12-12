@@ -4,6 +4,7 @@ import { MuscleActivationSystem } from "./muscle-activation-system.js";
 import { RespiratoryMotionSystem } from "./respiratory-motion-system.js";
 import { DigestionEnergySystem } from "./digestion-energy-system.js";
 import { GravityBalanceSystem } from "./gravity-balance-system.js";
+import { CirculationSystem } from "./circulation-system.js";
 
 const clamp = (value, min = 0, max = 1) => {
   const number = Number(value);
@@ -29,7 +30,7 @@ const POSTURE_BY_INTENT = Object.freeze({
  * It deliberately emits semantic, bounded targets rather than writing raw bones.
  */
 export class NeuralBodyBridge {
-  constructor({ brain = new CognitiveCatBrain(), mode = "basic", feedbackEngine = null, jointSystem = new JointConstraintSystem(), muscleSystem = new MuscleActivationSystem(), respiratorySystem = new RespiratoryMotionSystem(), digestionSystem = new DigestionEnergySystem(), gravitySystem = new GravityBalanceSystem() } = {}) {
+  constructor({ brain = new CognitiveCatBrain(), mode = "basic", feedbackEngine = null, jointSystem = new JointConstraintSystem(), muscleSystem = new MuscleActivationSystem(), respiratorySystem = new RespiratoryMotionSystem(), digestionSystem = new DigestionEnergySystem(), gravitySystem = new GravityBalanceSystem(), circulationSystem = new CirculationSystem() } = {}) {
     if (mode !== "basic" && mode !== "advanced") {
       throw new TypeError('mode must be "basic" or "advanced"');
     }
@@ -50,6 +51,8 @@ export class NeuralBodyBridge {
     this.digestionSystem = digestionSystem;
     if (!gravitySystem || typeof gravitySystem.update !== "function") throw new TypeError("gravitySystem must implement update(input, dt)");
     this.gravitySystem = gravitySystem;
+    if (!circulationSystem || typeof circulationSystem.update !== "function") throw new TypeError("circulationSystem must implement update(input, dt)");
+    this.circulationSystem = circulationSystem;
     this.mode = mode;
     this.sequence = 0;
     this.lastCommand = null;
@@ -73,6 +76,7 @@ export class NeuralBodyBridge {
     const muscleIntent = this.muscleSystem.update({jointIntent,balance:gravityIntent.stability,urgency:Math.max(this.brain.emotionState?.fear ?? 0,this.brain.emotionState?.stress ?? 0),recovery:movement.recovery,gait:movement.gait},dt);
     const respiratoryIntent = this.respiratorySystem.update({activity:movement.speed,arousal:this.brain.emotionState?.arousal,stress:this.brain.emotionState?.stress},dt);
     const nutritionIntent = this.digestionSystem.update({foodIntake:clamp(perception.foodIntake ?? (perception.eating===true ? 0.65 : 0)),waterIntake:clamp(perception.waterIntake ?? (perception.drinking===true ? 0.65 : 0)),activity:movement.speed,resting:intent==="rest"},dt);
+    const circulationIntent = this.circulationSystem.update({activity:movement.speed,arousal:this.brain.emotionState?.arousal,stress:this.brain.emotionState?.stress,respiratoryCue:respiratoryIntent.chestExpansion,energyReserve:nutritionIntent.energyReserve,hydration:nutritionIntent.hydration,stability:gravityIntent.stability},dt);
     const command = Object.freeze({
       sequence: ++this.sequence,
       mode: this.mode,
@@ -106,6 +110,7 @@ export class NeuralBodyBridge {
       respiratoryIntent,
       nutritionIntent,
       gravityIntent,
+      circulationIntent,
       balance: gravityIntent.stability,
       reflex: typeof movement.reflex === "string" ? movement.reflex : "none",
       reasonCodes: Object.freeze([String(result.action)]),
@@ -184,6 +189,7 @@ export class AdvancedBodyAdapter {
       respiratoryIntent: Object.freeze({...command.respiratoryIntent}),
       nutritionIntent: Object.freeze({...command.nutritionIntent}),
       gravityIntent: Object.freeze({...command.gravityIntent}),
+      circulationIntent: Object.freeze({...command.circulationIntent}),
       gait: command.locomotion.gait,
       speed: clamp(command.locomotion.speed),
       cadence: clamp(command.locomotion.cadence),
