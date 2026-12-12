@@ -52,6 +52,7 @@ The prototype emits:
 - `arousal`, `urgency`, and `confidence`: bounded 0..1 values.
 - `locomotion`: gait, bounded speed, turn, and normalized direction.
 - `balance` and `reflex`.
+- Gait timing (`cadence`, `stride`, `gaitPhase`, `stancePhase`, `footfall`), support state, recovery blend, and bounded acceleration.
 - `sequence`: monotonically increasing command sequence.
 - `mode`: `basic` or `advanced`.
 
@@ -65,7 +66,7 @@ The adapter delegates clip lookup to a model-specific resolver. If a clip is una
 
 The adapter refuses to initialize without a model-specific rig profile explicitly marked verified. It sends bounded semantic targets to an injected rig driver; it does not guess bone names, axes, or joint limits and does not write raw transforms itself.
 
-A real rig driver still needs to implement calibrated joint mapping, IK, physics constraints, collision handling, and neutral-pose fallback.
+A real rig driver still needs to implement calibrated joint mapping, IK, physics constraints, collision handling, and neutral-pose fallback. The new gait timing fields are semantic phase cues, not measured paw contacts or a physically validated gait.
 
 ## Feedback contract — next integration task
 
@@ -90,7 +91,8 @@ The new `FeedbackLearningEngine` accepts a command through `registerCommand(comm
 ## Required validation gates
 
 1. Execute the new Node tests using an ES-module-compatible Node setup.
-2. Test Basic Mode with real licensed clips and verify missing-clip fallback.
+2. Execute the complete motor, bridge, and feedback-engine test suites in the repository's actual module environment.
+3. Test Basic Mode with real licensed clips and verify missing-clip fallback.
 3. Inspect a candidate GLB/FBX and verify skin, joints, hierarchy, axes, and limits.
 4. Calibrate one rig profile on one verified model.
 5. Test Advanced Body at low speed with bounded targets and stability fallback.
