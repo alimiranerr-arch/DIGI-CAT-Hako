@@ -4,7 +4,11 @@ const clamp=(value,min=0,max=1)=>{
   const n=Number(value);
   return Number.isFinite(n)?Math.max(min,Math.min(max,n)):min;
 };
-const signed=(value)=>{\n  const n=Number(value);\n  return Number.isFinite(n)?Math.max(-1,Math.min(1,n)):0;\n};\nconst CHANNELS=Object.freeze([
+const signed=(value)=>{
+  const n=Number(value);
+  return Number.isFinite(n)?Math.max(-1,Math.min(1,n)):0;
+};
+const CHANNELS=Object.freeze([
   "axialFlexor","axialExtensor",
   "forelimbFlexor","forelimbExtensor",
   "hindlimbFlexor","hindlimbExtensor",
