@@ -7,7 +7,7 @@ export class CatEyeOculomotorSystem{
   const d=clamp(finite(dt,1/60),0,.25),light=clamp(input.ambientLight??.5),arousal=clamp(input.arousal??.25);
   const x=clamp(input.attentionX??0,-1,1),y=clamp(input.attentionY??0,-1,1),confidence=clamp(input.fixationConfidence??input.visionConfidence??.5);
   this.blinkRemaining=Math.max(0,this.blinkRemaining-d);this.blinkCountdown-=d;
-  if(input.blink===true||(this.blinkCountdown<=0&&this.blinkRemaining<=0)){this.blinkRemaining=this.blinkDuration;this.blinkCountdown=this.blinkInterval;}
+  if(input.blink===true||(this.blinkCountdown<=0&&this.blinkRemaining<=0)){this.blinkRemaining=Math.max(0,this.blinkDuration-d);this.blinkCountdown=this.blinkInterval;}
   const progress=this.blinkRemaining>0?1-this.blinkRemaining/this.blinkDuration:1;
   const blinkClosure=this.blinkRemaining>0?Math.sin(Math.PI*clamp(progress)):0;
   const k=this.smoothing,target=clamp(.82-light*.58+arousal*.22,.12,1);
