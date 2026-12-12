@@ -6,7 +6,7 @@ import { CatBiophysicalNeuronNetwork, nmdaVoltageBlock, applySynapticPlasticity,
 import { CatSensorySystem } from "./cat-sensory-system.js";
 import { CatMemorySystem } from "./cat-memory-system.js";
 import { CatEmotionNeedsSystem } from "./cat-emotion-needs-system.js";
-import { CatMotorSystem } from "./cat-motor-system.js";
+import { CatMotorSystem } from "../../site/brain/original/cat-motor-system.js";
 import { CatSleepSystem } from "./cat-sleep-system.js";
 import { CatHomeostasisSystem } from "./cat-homeostasis-system.js";
 import { CatInstinctSystems } from "./cat-instinct-systems.js";
