@@ -51,3 +51,15 @@ test("ignores invalid morph indices and preserves authored base influence",()=>{
  assert.ok(mesh.morphTargetInfluences[0]>.2);
  assert.equal(engine.getReport().morphTargetCount,1);
 });
+
+test("supports explicit expression channels and clearing overrides",()=>{
+ const mesh=makeMesh({EyeWide:0,EyeSquint:1},[0,0]);
+ const engine=new DigicatExpressionEngine({root:makeRoot([mesh])});
+ engine.setExpression("eyesWide",.9);
+ engine.update({},.1);
+ assert.ok(mesh.morphTargetInfluences[0]>.5);
+ engine.clearExpressions();
+ engine.update({relaxed:1},.1);
+ assert.ok(mesh.morphTargetInfluences[1]>0);
+ assert.throws(()=>engine.setExpression("madeUp",1),RangeError);
+});
