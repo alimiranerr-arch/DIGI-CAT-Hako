@@ -12,6 +12,8 @@ Date: 2026-12-12
 - `site/brain/original/joint-constraint-system.test.js`: tests for bounds, rate limits, invalid inputs, and neutral reset.
 - `site/brain/original/muscle-activation-system.js`: abstract antagonist-pair activation planner with stability co-activation and rate limits.
 - `site/brain/original/respiratory-motion-system.js`: normalized breathing-phase and chest-expansion visual cue generator.
+- `site/brain/original/digestion-energy-system.js`: bounded abstract food intake, stomach-fill, digestion-progress, energy-reserve, hydration, and appetite cue generator.
+- `site/brain/original/digestion-energy-system.test.js`: six tests for bounded outputs, food/water response, activity energy use, safe time/input handling, and reset; execution status must be verified before claiming a pass.
 - `site/brain/original/respiratory-motion-system.test.js`: four tests for bounded output, activity response, phase continuity, and reset; passed in an isolated Node 22 harness.
 - `site/brain/original/muscle-activation-system.test.js`: five tests for normalized output, rate limiting, stability response, missing-input fallback, and neutral reset; all five passed in an isolated Node 22 harness. This is not a full repository or browser/Unity test run.
 - The muscle (5), respiratory (4), and existing motor (4) tests passed together in an isolated Node 22 harness (13/13). Bridge, joint planner, feedback-engine, full repository, browser, and Unity validation remain outstanding.
@@ -61,6 +63,7 @@ The prototype emits:
 - `jointIntent`: normalized semantic controls for spine, forelimb group, hindlimb group, head, and tail coordination; each channel is constrained and rate-limited.
 - `muscleIntent`: normalized abstract activation levels for opposing flexor/extensor groups and head/tail stabilizers; activation changes are rate-limited.
 - `respiratoryIntent`: abstract phase, rate, amplitude, inhale/exhale label, and normalized chest expansion cue.
+- `nutritionIntent`: abstract stomach fill, digestion progress, energy reserve, hydration, appetite, absorbed-energy cue, and digestion phase.
 - Gait timing (`cadence`, `stride`, `gaitPhase`, `stancePhase`, `footfall`), support state, recovery blend, and bounded acceleration.
 - `sequence`: monotonically increasing command sequence.
 - `mode`: `basic` or `advanced`.
@@ -75,7 +78,7 @@ The adapter delegates clip lookup to a model-specific resolver. If a clip is una
 
 The adapter refuses to initialize without a model-specific rig profile explicitly marked verified. It sends bounded semantic targets to an injected rig driver; it does not guess bone names, axes, or joint limits and does not write raw transforms itself.
 
-A new `JointConstraintSystem` now creates bounded normalized intent for five broad joint groups and rate-limits changes. These values are abstract control signals, not anatomical angles, verified muscle forces, or universal bone mappings. The new `MuscleActivationSystem` derives bounded activation intents for opposing abstract muscle groups and adds stabilizing co-activation when balance confidence falls or recovery/urgency rises. These are not physiological muscle simulations or force estimates. `RespiratoryMotionSystem` now generates a continuous, bounded chest-motion cue whose abstract rate responds to movement and arousal/stress inputs. It is a visual oscillator, not a physiological breathing model or veterinary reference. A real rig driver still needs to implement model-specific calibrated joint mapping, IK, physics constraints, collision handling, and neutral-pose fallback. The new gait timing fields are semantic phase cues, not measured paw contacts or a physically validated gait.
+A new `JointConstraintSystem` now creates bounded normalized intent for five broad joint groups and rate-limits changes. These values are abstract control signals, not anatomical angles, verified muscle forces, or universal bone mappings. The new `MuscleActivationSystem` derives bounded activation intents for opposing abstract muscle groups and adds stabilizing co-activation when balance confidence falls or recovery/urgency rises. These are not physiological muscle simulations or force estimates. `RespiratoryMotionSystem` now generates a continuous, bounded chest-motion cue whose abstract rate responds to movement and arousal/stress inputs. It is a visual oscillator, not a physiological breathing model or veterinary reference. `DigestionEnergySystem` is a bounded behavioral/visual proxy: food and water intake are supplied as normalized perception events, digestion progresses over simulated time, and activity consumes an abstract energy reserve. It is not a physiological digestive/metabolic model and its values are not veterinary reference ranges. A real rig driver still needs to implement model-specific calibrated joint mapping, IK, physics constraints, collision handling, and neutral-pose fallback. The new gait timing fields are semantic phase cues, not measured paw contacts or a physically validated gait.
 
 ## Feedback contract — next integration task
 
