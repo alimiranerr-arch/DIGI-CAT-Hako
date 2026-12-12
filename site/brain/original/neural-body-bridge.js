@@ -24,11 +24,17 @@ const POSTURE_BY_INTENT = Object.freeze({
  * It deliberately emits semantic, bounded targets rather than writing raw bones.
  */
 export class NeuralBodyBridge {
-  constructor({ brain = new CognitiveCatBrain(), mode = "basic" } = {}) {
+  constructor({ brain = new CognitiveCatBrain(), mode = "basic", feedbackEngine = null } = {}) {
     if (mode !== "basic" && mode !== "advanced") {
       throw new TypeError('mode must be "basic" or "advanced"');
     }
+    if (feedbackEngine !== null &&
+        (typeof feedbackEngine.registerCommand !== "function" ||
+         typeof feedbackEngine.submitFeedback !== "function")) {
+      throw new TypeError("feedbackEngine must implement registerCommand(command) and submitFeedback(feedback)");
+    }
     this.brain = brain;
+    this.feedbackEngine = feedbackEngine;
     this.mode = mode;
     this.sequence = 0;
     this.lastCommand = null;
@@ -73,12 +79,23 @@ export class NeuralBodyBridge {
       timestamp: this.sequence
     });
     this.lastCommand = command;
+    if (this.feedbackEngine && !this.feedbackEngine.registerCommand(command)) {
+      throw new Error(`Feedback engine rejected command sequence ${command.sequence}`);
+    }
     return command;
+  }
+
+  submitBodyFeedback(feedback) {
+    if (!this.feedbackEngine) {
+      return { accepted: false, reason: "feedback-engine-not-configured" };
+    }
+    return this.feedbackEngine.submitFeedback(feedback);
   }
 
   snapshot() {
     return {
       mode: this.mode,
+      feedback: this.feedbackEngine?.snapshot?.() ?? null,
       sequence: this.sequence,
       lastCommand: this.lastCommand,
       brain: this.brain.snapshot()
