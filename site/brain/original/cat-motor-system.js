@@ -55,7 +55,8 @@ export class CatMotorSystem {
     this.state={
       gait, speed:smoothedSpeed, turn:smooth(this.state.turn,turn,t*6),
       balance:smooth(this.state.balance,stability,t*4), reflex,
-      target:{x:targetX,z:targetZ},
+      target:{x:targetX,z:targetZ}, targetConfidence,
+      learnedOutcome:{prediction:outcomePrediction,confidence:predictionConfidence},
       coordination:clamp(stability*(1-stress*.2)*(1-recovery*.35)),
       cadence, stride, gaitPhase:this.phase,
       stancePhase:this.phase<.62?this.phase/.62:(this.phase-.62)/.38,
