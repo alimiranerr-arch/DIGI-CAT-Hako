@@ -279,7 +279,7 @@ export class CognitiveCatBrain {
     return best;
   }
   persistState(){
-    this.persistState();
+    try{localStorage.setItem("digicat-original-brain",JSON.stringify({version:1,weights:this.weights,values:this.values,memories:this.memories.slice(-80),habits:this.memorySystem.habits,lifeExperience:this.lifeExperienceSystem.exportState(),scentMemory:this.scentMemorySystem?.exportState?.()}));}catch(_){}
   }
   learn(action,reward){
     if(!ACTIONS.includes(action))return;
@@ -293,7 +293,7 @@ export class CognitiveCatBrain {
     this.values[action]=clamp(this.values[action]+.08*error,-1,1);
     this.memorySystem.reinforce(action,r,features);
     this.scentMemorySystem?.reinforce(this.scentMemoryState?.lastCategory,r);
-    try{localStorage.setItem("digicat-original-brain",JSON.stringify({version:1,weights:this.weights,values:this.values,memories:this.memories.slice(-80),habits:this.memorySystem.habits,lifeExperience:this.lifeExperienceSystem.exportState(),scentMemory:this.scentMemorySystem?.exportState?.()}));}catch(_){}
+    this.persistState();
   }
   stimulate(kind,intensity=.6){
     if(Object.prototype.hasOwnProperty.call(this.stimuli,kind))this.stimuli[kind]=clamp(this.stimuli[kind]+intensity);
