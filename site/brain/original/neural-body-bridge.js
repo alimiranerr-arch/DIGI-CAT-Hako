@@ -1,0 +1,152 @@
+import { CognitiveCatBrain } from "./cognitive-brain.js";
+
+const clamp = (value, min = 0, max = 1) => {
+  const number = Number(value);
+  return Number.isFinite(number) ? Math.max(min, Math.min(max, number)) : min;
+};
+
+const INTENT_BY_ACTION = Object.freeze({
+  eat: "eat",
+  play: "play",
+  rest: "rest",
+  explore: "explore"
+});
+
+const POSTURE_BY_INTENT = Object.freeze({
+  eat: "lower-head",
+  play: "alert",
+  rest: "resting",
+  explore: "neutral"
+});
+
+/**
+ * Renderer-independent bridge from the shared cognitive brain to a body adapter.
+ * It deliberately emits semantic, bounded targets rather than writing raw bones.
+ */
+export class NeuralBodyBridge {
+  constructor({ brain = new CognitiveCatBrain(), mode = "basic" } = {}) {
+    if (mode !== "basic" && mode !== "advanced") {
+      throw new TypeError('mode must be "basic" or "advanced"');
+    }
+    this.brain = brain;
+    this.mode = mode;
+    this.sequence = 0;
+    this.lastCommand = null;
+  }
+
+  setMode(mode) {
+    if (mode !== "basic" && mode !== "advanced") {
+      throw new TypeError('mode must be "basic" or "advanced"');
+    }
+    // The brain instance is intentionally preserved across mode switches.
+    this.mode = mode;
+    return this.mode;
+  }
+
+  step(dt, state = {}, perception = {}, stimuli = {}) {
+    const result = this.brain.stepDetailed(dt, state, perception, stimuli);
+    const intent = INTENT_BY_ACTION[result.action] || "explore";
+    const movement = result.movement || {};
+    const command = Object.freeze({
+      sequence: ++this.sequence,
+      mode: this.mode,
+      intent,
+      posture: POSTURE_BY_INTENT[intent] || "neutral",
+      arousal: clamp(this.brain.emotionState?.arousal ?? this.brain.emotionState?.stress ?? 0),
+      urgency: clamp(Math.max(
+        this.brain.emotionState?.fear ?? 0,
+        this.brain.emotionState?.stress ?? 0
+      )),
+      confidence: clamp(result.confidence),
+      locomotion: Object.freeze({
+        gait: typeof movement.gait === "string" ? movement.gait : "idle",
+        speed: clamp(movement.speed),
+        turn: clamp(movement.turn, -Math.PI, Math.PI),
+        direction: Object.freeze({
+          x: clamp(movement.target?.x, -1, 1),
+          z: clamp(movement.target?.z, -1, 1)
+        })
+      }),
+      balance: clamp(movement.balance, 0, 1),
+      reflex: typeof movement.reflex === "string" ? movement.reflex : "none",
+      reasonCodes: Object.freeze([String(result.action)]),
+      timestamp: this.sequence
+    });
+    this.lastCommand = command;
+    return command;
+  }
+
+  snapshot() {
+    return {
+      mode: this.mode,
+      sequence: this.sequence,
+      lastCommand: this.lastCommand,
+      brain: this.brain.snapshot()
+    };
+  }
+}
+
+/**
+ * Basic Mode chooses a clip through a caller-provided, model-specific resolver.
+ * Missing clips safely resolve to the caller's neutral clip (or null).
+ */
+export class BasicBodyAdapter {
+  constructor({ resolveClip, neutralClip = null } = {}) {
+    if (typeof resolveClip !== "function") {
+      throw new TypeError("BasicBodyAdapter requires resolveClip(command)");
+    }
+    this.resolveClip = resolveClip;
+    this.neutralClip = neutralClip;
+  }
+
+  apply(command) {
+    const clip = this.resolveClip(command);
+    return {
+      mode: "basic",
+      intent: command.intent,
+      clip: clip ?? this.neutralClip,
+      fallback: clip == null
+    };
+  }
+}
+
+/**
+ * Advanced Mode produces bounded semantic targets for a separately calibrated
+ * rig driver. No universal bone names or raw transform writes are assumed.
+ */
+export class AdvancedBodyAdapter {
+  constructor({ rigProfile, driveRig } = {}) {
+    if (!rigProfile || rigProfile.verified !== true) {
+      throw new Error("Advanced Body requires a verified, model-specific rig profile");
+    }
+    if (typeof driveRig !== "function") {
+      throw new TypeError("AdvancedBodyAdapter requires driveRig(targets, rigProfile)");
+    }
+    this.rigProfile = rigProfile;
+    this.driveRig = driveRig;
+  }
+
+  apply(command) {
+    const targets = Object.freeze({
+      posture: command.posture,
+      gait: command.locomotion.gait,
+      speed: clamp(command.locomotion.speed),
+      turn: clamp(command.locomotion.turn, -Math.PI, Math.PI),
+      direction: command.locomotion.direction,
+      balance: clamp(command.balance),
+      urgency: clamp(command.urgency),
+      reflex: command.reflex
+    });
+    try {
+      const result = this.driveRig(targets, this.rigProfile);
+      return { mode: "advanced", accepted: result !== false, targets };
+    } catch (error) {
+      return {
+        mode: "advanced",
+        accepted: false,
+        fallback: "neutral",
+        reason: error instanceof Error ? error.message : "rig-driver-error"
+      };
+    }
+  }
+}
