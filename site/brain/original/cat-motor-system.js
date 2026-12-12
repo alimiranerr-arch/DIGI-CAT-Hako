@@ -22,10 +22,10 @@ export class CatMotorSystem {
       obstacle=clamp(input.obstacle), targetX=clamp(input.targetX,-1,1),
       targetZ=clamp(input.targetZ,-1,1);
     const bodyTilt=clamp(input.bodyTilt??0);
-    const angularMotion=clamp(input.angularMotion??0);
+    const angularMotion=clamp(input.angularMotion??0);\n    const outcomePrediction=Math.max(-1,Math.min(1,Number(input.outcomePrediction)||0));\n    const predictionConfidence=clamp(input.predictionConfidence??0);\n    const targetConfidence=clamp(input.targetConfidence??0);
 
     let speed=action==="play"?.72:action==="explore"?.48:action==="eat"?.08:0;
-    speed*=energy*(1-fear*.72)*(1-stress*.25)*(1-obstacle*.85);
+    speed*=energy*(1-fear*.72)*(1-stress*.25)*(1-obstacle*.85);\n    // Learned outcomes can gently tune approach speed, never override safety reflexes.\n    speed*=1+outcomePrediction*predictionConfidence*.12;
     let reflex="none";
     if(obstacle>.75){speed=Math.min(speed,.12);reflex="avoid-obstacle";}
     else if(balanceInput<.25 || bodyTilt>.8 || angularMotion>.85){
