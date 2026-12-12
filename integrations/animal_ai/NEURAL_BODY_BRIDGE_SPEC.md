@@ -187,3 +187,8 @@ The new `FeedbackLearningEngine` accepts a command through `registerCommand(comm
 ## Definition of done
 
 The bridge is complete only when both adapters pass executed tests against the same brain interface, at least one real rigged model passes Advanced Body calibration, mode switching preserves brain state, measured feedback reaches the brain, and the browser build runs successfully. Source-only prototypes do not satisfy this definition.
+
+
+## Multisensory attention fusion
+
+`site/brain/original/cat-multisensory-attention-system.js` combines normalized outputs from visual, auditory, olfactory, somatosensory, and vestibular adapters. It reports weighted salience, dominant channel, confidence, fused attention coordinates, active channel count, cross-channel agreement, novelty, and urgency. `CognitiveCatBrain` feeds this into cognition attention, an abstract thalamus-region signal, prefrontal preparation, and small bounded exploration/rest score biases. It consumes structured metadata only; it does not process raw camera/microphone streams or simulate biological thalamic circuitry.
