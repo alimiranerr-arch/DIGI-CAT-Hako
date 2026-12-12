@@ -6,7 +6,7 @@ Date: 2026-12-12
 
 ## Implemented source files
 
-- `site/brain/original/neural-body-bridge.js`: shared `NeuralBodyBridge`, `BasicBodyAdapter`, and `AdvancedBodyAdapter`.
+- `site/brain/original/neural-body-bridge.js`: shared `NeuralBodyBridge`, `BasicBodyAdapter`, and `AdvancedBodyAdapter`; the bridge can now register emitted commands with an injected feedback engine and forward measured feedback.
 - `site/brain/original/neural-body-bridge.test.js`: Node test cases for mode-state continuity, missing-clip fallback, unverified-rig rejection, and bounded targets.
 - The tests have been authored but have NOT yet been executed in this environment.
 
@@ -77,7 +77,7 @@ The body adapter should report measured state, not intended state:
 - contact/collision events;
 - animation or rig capability failures.
 
-The new `FeedbackLearningEngine` accepts a command through `registerCommand(command)` and measured outcome metadata through `submitFeedback(feedback)`. It correlates by sequence, rejects stale/unknown/duplicate or malformed feedback, bounds the reward to -1..1, and calls the shared brain's existing `learn(action, reward)` method. It records summary metrics and never accepts raw transforms. The host integration still needs to register each issued command and submit actual measured adapter feedback; that runtime wiring is not yet complete.
+The new `FeedbackLearningEngine` accepts a command through `registerCommand(command)` and measured outcome metadata through `submitFeedback(feedback)`. It correlates by sequence, rejects stale/unknown/duplicate or malformed feedback, bounds the reward to -1..1, and calls the shared brain's existing `learn(action, reward)` method. It records summary metrics and never accepts raw transforms. The bridge-to-engine software interface is now wired when a `feedbackEngine` is injected. The renderer/adapter host still needs to submit actual measured outcomes; no real body sensor or rig measurement source is connected yet.
 
 ## Safety and stability
 
