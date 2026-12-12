@@ -1,7 +1,7 @@
 # DIGI-CAT Neural-to-Body Bridge
 ## Technical implementation specification
 
-Status: JOINT, MUSCLE, RESPIRATORY, DIGESTION, GRAVITY/BALANCE, CIRCULATION, EXPANDED SENSORY, VISUAL PERCEPTION, AUDITORY PERCEPTION, OLFACTORY PERCEPTION, AND SOMATOSENSORY PROTOTYPES ADDED — selected isolated Node tests passed; full integration and real-model validation pending.
+Status: JOINT, MUSCLE, RESPIRATORY, DIGESTION, GRAVITY/BALANCE, CIRCULATION, IMMUNE, EXPANDED SENSORY, VISUAL PERCEPTION, AUDITORY PERCEPTION, OLFACTORY PERCEPTION, AND SOMATOSENSORY PROTOTYPES ADDED — selected isolated Node tests passed; full integration and real-model validation pending.
 Date: 2026-12-12
 
 ## Implemented source files
@@ -83,6 +83,7 @@ The prototype emits:
 - `respiratoryIntent`: abstract phase, rate, amplitude, inhale/exhale label, and normalized chest expansion cue.
 - `nutritionIntent`: abstract stomach fill, digestion progress, energy reserve, hydration, appetite, absorbed-energy cue, and digestion phase.
 - `gravityIntent`: normalized stability, tilt, angular motion, center-of-mass offset, support margin, correction direction, recovery level, and gravity setting.
+- `immuneIntent`: abstract normalized defense-readiness, inflammation-like, recovery, immune-load, barrier-support, energy-cost, and resolution cues.
 - `circulationIntent`: abstract pulse rate/phase, beat event, pump strength, flow, vascular resistance, oxygen-delivery proxy, perfusion proxy, activity demand, and rhythm label.
 - `sensoryIntent`: smoothed normalized channels for visual, auditory, touch, smell, balance, whisker/proximity, temperature, taste, and proprioception signals.
 - `visionIntent`: bounded object-detection metadata, nearest target type/distance, attention point, motion level, obstacle cue, and target cue.
