@@ -17,6 +17,7 @@ import { CatTendonLigamentSystem } from "./cat-tendon-ligament-system.js";
 import { CatSkinFurSystem } from "./cat-skin-fur-system.js";
 import { CatEyeOculomotorSystem } from "./cat-eye-oculomotor-system.js";
 import { CatEarOculomotorSystem } from "./cat-ear-oculomotor-system.js";
+import { CatTailControlSystem } from "./cat-tail-control-system.js";
 
 const clamp = (value, min = 0, max = 1) => {
   const number = Number(value);
@@ -42,7 +43,7 @@ const POSTURE_BY_INTENT = Object.freeze({
  * It deliberately emits semantic, bounded targets rather than writing raw bones.
  */
 export class NeuralBodyBridge {
-  constructor({ brain = new CognitiveCatBrain(), mode = "basic", feedbackEngine = null, jointSystem = new JointConstraintSystem(), muscleSystem = new MuscleActivationSystem(), respiratorySystem = new RespiratoryMotionSystem(), digestionSystem = new DigestionEnergySystem(), gravitySystem = new GravityBalanceSystem(), circulationSystem = new CirculationSystem(), intestinalSystem = new CatIntestinalSystem(), liverSystem = new CatLiverMetabolismSystem(), pancreaticSystem = new CatPancreaticRegulationSystem(), lymphaticSystem = new CatLymphaticSystem(), splenicSystem = new CatSplenicCoordinationSystem(), boneMarrowSystem = new CatBoneMarrowSystem(), boneRemodelingSystem = new CatBoneRemodelingSystem(), muscleFiberSystem = new CatMuscleFiberSystem(), tendonLigamentSystem = new CatTendonLigamentSystem(), skinFurSystem = new CatSkinFurSystem(), eyeSystem = new CatEyeOculomotorSystem(), earSystem = new CatEarOculomotorSystem(), autonomicSystem = null } = {}) {
+  constructor({ brain = new CognitiveCatBrain(), mode = "basic", feedbackEngine = null, jointSystem = new JointConstraintSystem(), muscleSystem = new MuscleActivationSystem(), respiratorySystem = new RespiratoryMotionSystem(), digestionSystem = new DigestionEnergySystem(), gravitySystem = new GravityBalanceSystem(), circulationSystem = new CirculationSystem(), intestinalSystem = new CatIntestinalSystem(), liverSystem = new CatLiverMetabolismSystem(), pancreaticSystem = new CatPancreaticRegulationSystem(), lymphaticSystem = new CatLymphaticSystem(), splenicSystem = new CatSplenicCoordinationSystem(), boneMarrowSystem = new CatBoneMarrowSystem(), boneRemodelingSystem = new CatBoneRemodelingSystem(), muscleFiberSystem = new CatMuscleFiberSystem(), tendonLigamentSystem = new CatTendonLigamentSystem(), skinFurSystem = new CatSkinFurSystem(), eyeSystem = new CatEyeOculomotorSystem(), earSystem = new CatEarOculomotorSystem(), tailSystem = new CatTailControlSystem(), autonomicSystem = null } = {}) {
     if (mode !== "basic" && mode !== "advanced") {
       throw new TypeError('mode must be "basic" or "advanced"');
     }
@@ -79,6 +80,8 @@ export class NeuralBodyBridge {
     this.eyeSystem = eyeSystem;
     if (!earSystem || typeof earSystem.update !== "function") throw new TypeError("earSystem must implement update(input, dt)");
     this.earSystem = earSystem;
+    if (!tailSystem || typeof tailSystem.update !== "function") throw new TypeError("tailSystem must implement update(input, dt)");
+    this.tailSystem = tailSystem;
     if (autonomicSystem) this.brain.autonomicSystem = autonomicSystem;
     this.autonomicSystem = this.brain.autonomicSystem;
     if (!this.autonomicSystem || typeof this.autonomicSystem.update !== "function") throw new TypeError("autonomicSystem must implement update(input, dt)");
@@ -123,6 +126,7 @@ export class NeuralBodyBridge {
     const eyeIntent = this.eyeSystem.update({ambientLight:perception.ambientLight??stimuli.ambientLight??.5,arousal:autonomicIntent.alertness,attentionX:visualSnapshot.attentionX??0,attentionY:visualSnapshot.attentionY??0,fixationConfidence:visualSnapshot.targetCue??visualSnapshot.visualActivity??.5,blink:perception.blink===true},dt);
     const auditorySnapshot = this.brain.auditoryPerceptionSystem?.snapshot?.() ?? {};
     const earIntent = this.earSystem.update({audioEvents:auditorySnapshot.events??perception.audioEvents??stimuli.audioEvents??[],directionX:auditorySnapshot.directionX,intensity:auditorySnapshot.intensity,confidence:auditorySnapshot.confidence,distance:auditorySnapshot.distance,orientingCue:auditorySnapshot.orientingCue,alertness:autonomicIntent.alertness},dt);
+    const tailIntent = this.tailSystem.update({speed:movement.speed,turn:movement.turn,balance:gravityIntent.stability,recovery:movement.recovery,angularMotion:perception.angularMotion,stress:this.brain.emotionState?.stress??autonomicIntent.stressLoad,fear:this.brain.emotionState?.fear??0,arousal:autonomicIntent.alertness},dt);
     const command = Object.freeze({
       sequence: ++this.sequence,
       mode: this.mode,
@@ -167,6 +171,7 @@ export class NeuralBodyBridge {
       skinFurIntent,
       eyeIntent,
       earIntent,
+      tailIntent,
       gravityIntent,
       circulationIntent,
       autonomicIntent,
@@ -270,6 +275,7 @@ export class AdvancedBodyAdapter {
       skinFurIntent: Object.freeze({...command.skinFurIntent}),
       eyeIntent: Object.freeze({...command.eyeIntent}),
       earIntent: Object.freeze({...command.earIntent}),
+      tailIntent: Object.freeze({...command.tailIntent}),
       gravityIntent: Object.freeze({...command.gravityIntent}),
       circulationIntent: Object.freeze({...command.circulationIntent}),
       autonomicIntent: Object.freeze({...command.autonomicIntent}),
