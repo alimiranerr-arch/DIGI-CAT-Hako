@@ -1,12 +1,18 @@
 # DIGI-CAT Neural-to-Body Bridge
 ## Technical implementation specification
 
-Status: SPECIFICATION — not yet implemented or runtime-verified.
+Status: SOURCE PROTOTYPE ADDED — runtime tests and real-model validation pending.
 Date: 2026-12-12
+
+## Implemented source files
+
+- `site/brain/original/neural-body-bridge.js`: shared `NeuralBodyBridge`, `BasicBodyAdapter`, and `AdvancedBodyAdapter`.
+- `site/brain/original/neural-body-bridge.test.js`: Node test cases for mode-state continuity, missing-clip fallback, unverified-rig rejection, and bounded targets.
+- The tests have been authored but have NOT yet been executed in this environment.
 
 ## Purpose
 
-Define one stable interface between the shared DIGI-CAT cognitive brain and two body-control backends. The cognitive brain must not depend on Unity, Three.js, GLB bone names, or a specific renderer.
+Provide one stable interface between the shared DIGI-CAT cognitive brain and two body-control backends. The cognitive brain must not depend on Unity, Three.js, GLB bone names, or a specific renderer.
 
 ## Architecture
 
@@ -20,13 +26,13 @@ Normalized observations
 Shared CognitiveCatBrain
        |
        v
-Behavior intent + bounded parameters
+NeuralBodyBridge: semantic intent + bounded parameters
        |
        +-----------------------------+
        |                             |
        v                             v
 BasicBodyAdapter              AdvancedBodyAdapter
-prepared clip selection       joint targets + IK + physics
+licensed clip resolver        verified rig driver
        |                             |
        +--------------+--------------+
                       |
@@ -37,43 +43,33 @@ prepared clip selection       joint targets + IK + physics
              Shared brain memory
 ```
 
-## Shared brain output contract
+## Current bridge contract
 
-The brain should emit a renderer-independent intent object:
+The prototype emits:
 
-- `intent`: one of `idle`, `explore`, `approach`, `avoid`, `play`, `groom`, `eat`, `drink`, `rest`, `orient`.
-- `arousal`: normalized 0..1.
-- `urgency`: normalized 0..1.
-- `gazeTarget`: optional world-space target supplied by the perception layer.
-- `locomotion`: optional normalized speed and direction request.
-- `posture`: optional semantic posture label.
-- `reasonCodes`: short machine-readable reasons for debugging.
-- `confidence`: normalized 0..1.
+- `intent`: current brain action (`eat`, `play`, `rest`, or `explore`).
+- `posture`: semantic posture hint.
+- `arousal`, `urgency`, and `confidence`: bounded 0..1 values.
+- `locomotion`: gait, bounded speed, turn, and normalized direction.
+- `balance` and `reflex`.
+- `sequence`: monotonically increasing command sequence.
+- `mode`: `basic` or `advanced`.
 
-This is a target contract, not a claim that the current CognitiveCatBrain already returns every field.
+This deliberately adapts the current brain's real action set. It does not pretend that future intents such as `groom`, `drink`, or `orient` are already emitted by the current decision layer.
 
-## Basic Mode adapter
+## Basic Mode
 
-1. Map the semantic intent to an available, licensed animation clip or blend tree.
-2. Blend transitions using arousal, urgency, and current body state.
-3. Use neutral fallback behavior when a clip is missing.
-4. Never assume a clip exists merely because its name appears in a mapping table.
-5. Keep the same brain state and memory used by Advanced Body Mode.
+The adapter delegates clip lookup to a model-specific resolver. If a clip is unavailable, it returns the configured neutral fallback. The repository does not yet contain a verified licensed clip library wired to this adapter.
 
-## Advanced Body adapter
+## Advanced Body Mode
 
-1. Resolve semantic body channels through a model-specific rig profile.
-2. Convert posture and locomotion requests into bounded joint targets.
-3. Use inverse kinematics for foot placement and gaze/head orientation where supported.
-4. Apply physics-aware limits, damping, and collision constraints.
-5. Reject unknown bones, invalid transforms, NaN values, and out-of-range targets.
-6. Fall back to a stable neutral pose when rig calibration or control confidence is insufficient.
+The adapter refuses to initialize without a model-specific rig profile explicitly marked verified. It sends bounded semantic targets to an injected rig driver; it does not guess bone names, axes, or joint limits and does not write raw transforms itself.
 
-The adapter must not assume universal cat bone names, axes, joint limits, or a valid skeleton. Each model needs an inspected rig profile before activation.
+A real rig driver still needs to implement calibrated joint mapping, IK, physics constraints, collision handling, and neutral-pose fallback.
 
-## Feedback contract
+## Feedback contract — next integration task
 
-The body adapter reports measured state, not intended state:
+The body adapter should report measured state, not intended state:
 
 - current posture and locomotion state;
 - completed, interrupted, or rejected action;
@@ -81,26 +77,26 @@ The body adapter reports measured state, not intended state:
 - contact/collision events;
 - animation or rig capability failures.
 
-The brain may use this feedback for memory and future decisions. Feedback must be timestamped and associated with the action that produced it.
+The brain can then associate the feedback with the command sequence and use it for memory and future decisions. This feedback loop is not yet wired in the current prototype.
 
 ## Safety and stability
 
-- Clamp every numeric output and reject non-finite values.
+- Clamp numeric output and reject non-finite values.
 - Enforce per-joint limits from the verified rig profile.
 - Use a neutral safe-state fallback on adapter errors.
-- Do not let a language model or untrusted external input write raw joint transforms directly.
-- Keep diagnostic logs free of personal or institutionally sensitive data.
+- Never allow untrusted external input to write raw joint transforms directly.
 - This is an educational/research simulation, not a validated veterinary diagnostic or treatment system.
 
 ## Required validation gates
 
-1. Unit-test intent normalization and invalid-input handling.
-2. Test Basic Mode with placeholder clips and confirm graceful missing-clip fallback.
+1. Execute the new Node tests using an ES-module-compatible Node setup.
+2. Test Basic Mode with real licensed clips and verify missing-clip fallback.
 3. Inspect a candidate GLB/FBX and verify skin, joints, hierarchy, axes, and limits.
 4. Calibrate one rig profile on one verified model.
 5. Test Advanced Body at low speed with bounded targets and stability fallback.
-6. Verify that switching modes preserves the same cognitive brain state.
-7. Run browser/Unity integration tests before marking any WebGL bridge as operational.
+6. Verify mode switching preserves the same brain instance and memory.
+7. Wire measured body feedback to the brain with command-sequence correlation.
+8. Run browser/Unity integration tests before marking any WebGL bridge operational.
 
 ## Current blockers
 
@@ -111,4 +107,4 @@ The brain may use this feedback for memory and future decisions. Feedback must b
 
 ## Definition of done
 
-The bridge is complete only when both adapters pass their tests against the same brain interface, at least one real rigged model passes Advanced Body calibration, mode switching preserves brain state, and the browser build runs successfully. A written specification or source-only prototype does not satisfy this definition.
+The bridge is complete only when both adapters pass executed tests against the same brain interface, at least one real rigged model passes Advanced Body calibration, mode switching preserves brain state, measured feedback reaches the brain, and the browser build runs successfully. Source-only prototypes do not satisfy this definition.
