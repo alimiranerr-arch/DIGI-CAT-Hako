@@ -9,7 +9,7 @@ export class CatLifeExperienceSystems{
   this.people=saved.people&&typeof saved.people==="object"?saved.people:{};
   this.history=Array.isArray(saved.history)?saved.history.slice(-100):[];
   this.dreams=Array.isArray(saved.dreams)?saved.dreams.slice(-20):[];
-  this.chain=[];this.lastEvent="";this.state={dreamActivity:0,timeAwareness:0,routineLearning:0,objectManipulation:0,communicationLoop:0,explorationStrategy:0,stressRecovery:0,personContext:0,behaviorChaining:0,development:0,dayPhase:"morning"};
+  this.chain=[];this.lastEvent="";this.state={dreamActivity:0,timeAwareness:0,routineLearning:0,objectManipulation:0,communicationLoop:0,explorationStrategy:0,stressRecovery:0,personContext:0,behaviorChaining:0,development:0,scentExperience:0,scentFamiliarity:0,scentRewardAssociation:0,dayPhase:"morning"};
  }
  update(input={},dt=1/60){
   const s=this.state,r=clamp(dt*1.8),advance=clamp(input.timeScale??1,0,100);
@@ -56,8 +56,11 @@ export class CatLifeExperienceSystems{
   const action=String(input.action||"idle");
   if(action!=="idle"&&action!==this.chain.at(-1)){this.chain.push(action);if(this.chain.length>8)this.chain.shift();}
   s.behaviorChaining=clamp(this.chain.length/5);
+  s.scentExperience=clamp((Number(input.scentCategoryCount)||0)/8);
+  s.scentFamiliarity=smooth(s.scentFamiliarity,clamp(input.scentFamiliarity??0),r);
+  s.scentRewardAssociation=smooth(s.scentRewardAssociation,clamp(((Number(input.scentReward)||0)+1)/2),r);
   const reward=clamp(input.reward,-1,1);
-  s.development=clamp((this.history.length/100)*.35+Object.keys(this.routines).length/10*.25+Object.keys(this.interactions).length/10*.2+Object.keys(this.people).length/10*.2);
+  s.development=clamp((this.history.length/100)*.32+Object.keys(this.routines).length/10*.23+Object.keys(this.interactions).length/10*.18+Object.keys(this.people).length/10*.17+s.scentExperience*.1);
   return this.snapshot();
  }
  snapshot(){return {...this.state,hour:this.hour,routines:Object.fromEntries(Object.entries(this.routines).map(([k,v])=>[k,{count:v.count,hours:[...v.hours]}])),dreams:this.dreams.map(v=>({...v})),interactionCount:Object.keys(this.interactions).length,interactions:Object.fromEntries(Object.entries(this.interactions).map(([k,v])=>[k,{...v}])),people:Object.fromEntries(Object.entries(this.people).map(([k,v])=>[k,{...v}])),recentHistory:this.history.slice(-12).map(v=>({...v})),behaviorChain:[...this.chain]};}
