@@ -35,7 +35,7 @@ export class DigicatExpressionEngine {
     this.root=null;this.smoothing=Math.max(.1,Number(smoothing)||12);
     this.reflexDecay=Math.max(.05,Number(reflexDecay)||.22);
     this.targets=new Map();this.current=new Map();this.base=new Map();
-    this.reflex=0;this.previousStartle=0;this.lastSignals={};
+    this.reflex=0;this.previousStartle=0;this.lastSignals={};this.manualOverrides={};
     if(root)this.bind(root);
   }
   bind(root){
@@ -58,14 +58,14 @@ export class DigicatExpressionEngine {
     });
     return this.getReport();
   }
-  update(signals={},dt=1/60){
+  setExpression(channel,intensity){\n    if(!Object.hasOwn(CHANNEL_PATTERNS,channel))throw new RangeError("Unknown facial expression channel: "+channel);\n    this.manualOverrides[channel]=clamp(intensity);\n    return this.getState();\n  }\n  clearExpressions(){this.manualOverrides={};return this.getState();}\n  update(signals={},dt=1/60){
     const delta=Math.max(0,Math.min(.1,Number(dt)||0));
     const startle=clamp(signals.startle);
     if(startle>=.55&&this.previousStartle<.55)this.reflex=1;
     this.previousStartle=startle;
     this.reflex=Math.max(startle*.25,this.reflex*Math.exp(-delta/this.reflexDecay));
     this.lastSignals={...signals};
-    const channels=channelTargets(signals,this.reflex);
+    const channels={...channelTargets(signals,this.reflex),...this.manualOverrides};
     let updated=0;
     for(const [id,item] of this.targets){
       const target=item.channels.reduce((value,channel)=>Math.max(value,channels[channel]||0),0);
@@ -84,6 +84,6 @@ export class DigicatExpressionEngine {
       supported:this.targets.size>0,unmappedNote:this.targets.size?null:"Modelde tanınan yüz morph target bulunamadı; yüz rig'i ayrıca eşlenmeli."});
   }
   getState(){
-    return Object.freeze({report:this.getReport(),reflex:this.reflex,signals:Object.freeze({...this.lastSignals})});
+    return Object.freeze({report:this.getReport(),reflex:this.reflex,signals:Object.freeze({...this.lastSignals}),manualOverrides:Object.freeze({...this.manualOverrides})});
   }
 }
