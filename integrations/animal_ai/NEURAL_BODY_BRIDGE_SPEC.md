@@ -197,3 +197,12 @@ The bridge is complete only when both adapters pass executed tests against the s
 ## Object tracking and short-term object permanence
 
 `site/brain/original/cat-object-tracking-system.js` maintains bounded tracks from structured visual detections. It retains briefly missing tracks with confidence decay, estimates a short-horizon position from normalized velocity metadata, and selects the strongest nearby target. `CognitiveCatBrain` feeds the selected target identity, visibility, distance, and motion magnitude into `CatWorldLearningSystems` and exposes a snapshot. It does not process camera frames, perform identity recognition, or validate real-world kinematics.
+
+
+## Öngörülü sonuç öğrenmesi
+
+- Kaynak: `site/brain/original/cat-predictive-learning-system.js`.
+- Ortak bilişsel beyin, eylem + hedef türü + uzaklık bandı + yenilik bandı bağlamı için ödül/sonuç tahmini tutar.
+- Öğrenme, `CognitiveCatBrain.learn(action, reward)` çağrısıyla gelen sonuçtan beslenir; sonraki karar puanına küçük, güvenle ağırlıklandırılmış bir etki uygular.
+- Kayıt sayısı 64 ile sınırlıdır ve yerel beyin durumu ile dışa/içe aktarılabilir.
+- Bu, basit çevrimiçi pekiştirmeli öğrenme prototipidir; derin öğrenme, gerçek kedi bilişi veya biyolojik öğrenme doğrulaması değildir.
