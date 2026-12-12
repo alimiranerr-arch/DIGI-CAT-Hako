@@ -1,7 +1,7 @@
 # DIGI-CAT Neural-to-Body Bridge
 ## Technical implementation specification
 
-Status: SEMANTIC JOINT AND MUSCLE-INTENT PROTOTYPES ADDED — automated execution and real-model validation pending.
+Status: JOINT, MUSCLE, AND RESPIRATORY MOTION PROTOTYPES ADDED — automated execution and real-model validation pending.
 Date: 2026-12-12
 
 ## Implemented source files
@@ -10,9 +10,11 @@ Date: 2026-12-12
 - `site/brain/original/neural-body-bridge.test.js`: Node test cases for mode-state continuity, missing-clip fallback, unverified-rig rejection, and bounded targets.
 - `site/brain/original/joint-constraint-system.js`: normalized semantic joint-group planner with per-channel limits, rate limiting, and neutral reset.
 - `site/brain/original/joint-constraint-system.test.js`: tests for bounds, rate limits, invalid inputs, and neutral reset.
-- `site/brain/original/muscle-activation-system.js`: abstract antagonist-pair activation planner with stability co-activation and rate limits.\n- `site/brain/original/respiratory-motion-system.js`: normalized breathing-phase and chest-expansion visual cue generator.\n- `site/brain/original/respiratory-motion-system.test.js`: tests for bounded output, activity response, phase continuity, and reset (execution pending).
+- `site/brain/original/muscle-activation-system.js`: abstract antagonist-pair activation planner with stability co-activation and rate limits.
+- `site/brain/original/respiratory-motion-system.js`: normalized breathing-phase and chest-expansion visual cue generator.
+- `site/brain/original/respiratory-motion-system.test.js`: tests for bounded output, activity response, phase continuity, and reset (execution pending).
 - `site/brain/original/muscle-activation-system.test.js`: five tests for normalized output, rate limiting, stability response, missing-input fallback, and neutral reset; all five passed in an isolated Node 22 harness. This is not a full repository or browser/Unity test run.
-- The muscle planner tests passed in isolation; the bridge, joint planner, and complete repository suites still require execution in the repository's actual module environment.
+- The muscle planner tests passed in an isolated Node 22 harness; the respiratory, bridge, joint planner, and complete repository suites still require execution.
 
 ## Purpose
 
@@ -57,7 +59,8 @@ The prototype emits:
 - `locomotion`: gait, bounded speed, turn, and normalized direction.
 - `balance` and `reflex`.
 - `jointIntent`: normalized semantic controls for spine, forelimb group, hindlimb group, head, and tail coordination; each channel is constrained and rate-limited.
-- `muscleIntent`: normalized abstract activation levels for opposing flexor/extensor groups and head/tail stabilizers; activation changes are rate-limited.\n- `respiratoryIntent`: abstract phase, rate, amplitude, inhale/exhale label, and normalized chest expansion cue.
+- `muscleIntent`: normalized abstract activation levels for opposing flexor/extensor groups and head/tail stabilizers; activation changes are rate-limited.
+- `respiratoryIntent`: abstract phase, rate, amplitude, inhale/exhale label, and normalized chest expansion cue.
 - Gait timing (`cadence`, `stride`, `gaitPhase`, `stancePhase`, `footfall`), support state, recovery blend, and bounded acceleration.
 - `sequence`: monotonically increasing command sequence.
 - `mode`: `basic` or `advanced`.
