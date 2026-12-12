@@ -58,7 +58,10 @@ export class DigicatExpressionEngine {
     });
     return this.getReport();
   }
-  setExpression(channel,intensity){\n    if(!Object.hasOwn(CHANNEL_PATTERNS,channel))throw new RangeError("Unknown facial expression channel: "+channel);\n    this.manualOverrides[channel]=clamp(intensity);\n    return this.getState();\n  }\n  clearExpressions(){this.manualOverrides={};return this.getState();}\n  update(signals={},dt=1/60){
+  setExpression(channel,intensity){
+    if(!Object.hasOwn(CHANNEL_PATTERNS,channel))throw new RangeError("Unknown facial expression channel: "+channel);\n    this.manualOverrides[channel]=clamp(intensity);\n    return this.getState();\n  }
+  clearExpressions(){this.manualOverrides={};return this.getState();}
+  update(signals={},dt=1/60){
     const delta=Math.max(0,Math.min(.1,Number(dt)||0));
     const startle=clamp(signals.startle);
     if(startle>=.55&&this.previousStartle<.55)this.reflex=1;
