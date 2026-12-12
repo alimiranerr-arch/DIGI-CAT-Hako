@@ -1,7 +1,7 @@
 # DIGI-CAT Neural-to-Body Bridge
 ## Technical implementation specification
 
-Status: SOURCE PROTOTYPE ADDED — runtime tests and real-model validation pending.
+Status: FEEDBACK SOURCE PROTOTYPE ADDED — execution and real-model validation pending.
 Date: 2026-12-12
 
 ## Implemented source files
@@ -77,7 +77,7 @@ The body adapter should report measured state, not intended state:
 - contact/collision events;
 - animation or rig capability failures.
 
-The brain can then associate the feedback with the command sequence and use it for memory and future decisions. This feedback loop is not yet wired in the current prototype.
+The new `FeedbackLearningEngine` accepts a command through `registerCommand(command)` and measured outcome metadata through `submitFeedback(feedback)`. It correlates by sequence, rejects stale/unknown/duplicate or malformed feedback, bounds the reward to -1..1, and calls the shared brain's existing `learn(action, reward)` method. It records summary metrics and never accepts raw transforms. The host integration still needs to register each issued command and submit actual measured adapter feedback; that runtime wiring is not yet complete.
 
 ## Safety and stability
 
