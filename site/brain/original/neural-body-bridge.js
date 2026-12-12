@@ -30,7 +30,7 @@ const POSTURE_BY_INTENT = Object.freeze({
  * It deliberately emits semantic, bounded targets rather than writing raw bones.
  */
 export class NeuralBodyBridge {
-  constructor({ brain = new CognitiveCatBrain(), mode = "basic", feedbackEngine = null, jointSystem = new JointConstraintSystem(), muscleSystem = new MuscleActivationSystem(), respiratorySystem = new RespiratoryMotionSystem(), digestionSystem = new DigestionEnergySystem(), gravitySystem = new GravityBalanceSystem(), circulationSystem = new CirculationSystem() } = {}) {
+  constructor({ brain = new CognitiveCatBrain(), mode = "basic", feedbackEngine = null, jointSystem = new JointConstraintSystem(), muscleSystem = new MuscleActivationSystem(), respiratorySystem = new RespiratoryMotionSystem(), digestionSystem = new DigestionEnergySystem(), gravitySystem = new GravityBalanceSystem(), circulationSystem = new CirculationSystem(), autonomicSystem = null } = {}) {
     if (mode !== "basic" && mode !== "advanced") {
       throw new TypeError('mode must be "basic" or "advanced"');
     }
@@ -52,7 +52,9 @@ export class NeuralBodyBridge {
     if (!gravitySystem || typeof gravitySystem.update !== "function") throw new TypeError("gravitySystem must implement update(input, dt)");
     this.gravitySystem = gravitySystem;
     if (!circulationSystem || typeof circulationSystem.update !== "function") throw new TypeError("circulationSystem must implement update(input, dt)");
+    if (!this.autonomicSystem || typeof this.autonomicSystem.update !== "function") throw new TypeError("autonomicSystem must implement update(input, dt)");
     this.circulationSystem = circulationSystem;
+    this.autonomicSystem = autonomicSystem || this.brain.autonomicSystem;
     this.mode = mode;
     this.sequence = 0;
     this.lastCommand = null;
@@ -74,9 +76,10 @@ export class NeuralBodyBridge {
     const gravityIntent = this.gravitySystem.update({tiltX:perception.tiltX,tiltZ:perception.tiltZ,bodyTilt:perception.bodyTilt,angularMotion:perception.angularMotion,centerOfMassX:perception.centerOfMassX,centerOfMassZ:perception.centerOfMassZ,supportMargin:perception.supportMargin,contactConfidence:perception.contactConfidence},dt);
     const jointIntent = this.jointSystem.update({posture:POSTURE_BY_INTENT[intent] || "neutral",locomotion:movement,balance:gravityIntent.stability,urgency:Math.max(this.brain.emotionState?.fear ?? 0,this.brain.emotionState?.stress ?? 0)},dt);
     const muscleIntent = this.muscleSystem.update({jointIntent,balance:gravityIntent.stability,urgency:Math.max(this.brain.emotionState?.fear ?? 0,this.brain.emotionState?.stress ?? 0),recovery:movement.recovery,gait:movement.gait},dt);
-    const respiratoryIntent = this.respiratorySystem.update({activity:movement.speed,arousal:this.brain.emotionState?.arousal,stress:this.brain.emotionState?.stress},dt);
+    const autonomicIntent = this.autonomicSystem.snapshot();
+    const respiratoryIntent = this.respiratorySystem.update({activity:movement.speed,arousal:Math.max(this.brain.emotionState?.arousal ?? 0,autonomicIntent.alertness),stress:Math.max(this.brain.emotionState?.stress ?? 0,autonomicIntent.stressLoad),autonomicDrive:autonomicIntent.breathingModifier},dt);
     const nutritionIntent = this.digestionSystem.update({foodIntake:clamp(perception.foodIntake ?? (perception.eating===true ? 0.65 : 0)),waterIntake:clamp(perception.waterIntake ?? (perception.drinking===true ? 0.65 : 0)),activity:movement.speed,resting:intent==="rest"},dt);
-    const circulationIntent = this.circulationSystem.update({activity:movement.speed,arousal:this.brain.emotionState?.arousal,stress:this.brain.emotionState?.stress,respiratoryCue:respiratoryIntent.chestExpansion,energyReserve:nutritionIntent.energyReserve,hydration:nutritionIntent.hydration,stability:gravityIntent.stability},dt);
+    const circulationIntent = this.circulationSystem.update({activity:movement.speed,arousal:Math.max(this.brain.emotionState?.arousal ?? 0,autonomicIntent.alertness),stress:Math.max(this.brain.emotionState?.stress ?? 0,autonomicIntent.stressLoad),autonomicDrive:autonomicIntent.heartRateModifier,respiratoryCue:respiratoryIntent.chestExpansion,energyReserve:nutritionIntent.energyReserve,hydration:nutritionIntent.hydration,stability:gravityIntent.stability},dt);
     const command = Object.freeze({
       sequence: ++this.sequence,
       mode: this.mode,
@@ -111,6 +114,7 @@ export class NeuralBodyBridge {
       nutritionIntent,
       gravityIntent,
       circulationIntent,
+      autonomicIntent,
       sensoryIntent: Object.freeze({...this.brain.sensoryActivity}),
       visionIntent: this.brain.visualPerceptionSystem?.snapshot?.() ?? Object.freeze({objectCount:0,visualActivity:0,motionLevel:0,obstacleCue:0,targetCue:0}),
       auditoryIntent: this.brain.auditoryPerceptionSystem?.snapshot?.() ?? Object.freeze({eventCount:0,auditoryActivity:0,orientingCue:0,vocalCue:0,humanVoiceCue:0}),
@@ -197,6 +201,7 @@ export class AdvancedBodyAdapter {
       nutritionIntent: Object.freeze({...command.nutritionIntent}),
       gravityIntent: Object.freeze({...command.gravityIntent}),
       circulationIntent: Object.freeze({...command.circulationIntent}),
+      autonomicIntent: Object.freeze({...command.autonomicIntent}),
       sensoryIntent: Object.freeze({...command.sensoryIntent}),
       visionIntent: command.visionIntent,
       auditoryIntent: command.auditoryIntent,
