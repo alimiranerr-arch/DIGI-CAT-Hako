@@ -8,7 +8,7 @@ test("neutral input yields bounded low-motion orientation",()=>{
  assert.ok(bounded(s));assert.equal(s.angularMotion,0);assert.equal(s.stabilizationCue,0);assert.equal(s.spatialOrientation,1);
 });
 test("tilt and angular movement raise stabilization and fall-risk cues",()=>{
- const v=new CatVestibularSystem({smoothing:1});const s=v.update({pitch:.9,roll:.8,angularVelocityX:.9,angularVelocityY:.8,confidence:1});
+ const v=new CatVestibularSystem({smoothing:1});const s=v.update({pitch:.9,roll:.8,angularVelocityX:.9,angularVelocityY:.8,angularVelocityZ:.9,confidence:1});
  assert.ok(bounded(s));assert.ok(s.stabilizationCue>.5);assert.ok(s.fallRiskCue>.5);
 });
 test("linear acceleration and yaw contribute to motion cues",()=>{
