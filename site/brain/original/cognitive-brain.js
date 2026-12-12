@@ -25,7 +25,7 @@ export const REGION_LABELS = {
   hypothalamus:"İhtiyaçlar", prefrontal_cortex:"Karar hazırlığı",
   basal_ganglia:"Davranış seçimi", motor_cortex:"Hareket kararı",
   brainstem:"Temel tepkiler", sleep_system:"Dinlenme",
-  thalamus:"Duyusal aktarım", cerebellum:"Hareket koordinasyonu"
+  thalamus:"Duyusal aktarım", cerebellum:"Hareket koordinasyonu", gustatory_cortex:"Tat algısı"
 };
 const ACTIONS=["eat","play","rest","explore"];
 const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(max,Number(v)||0));
@@ -131,9 +131,9 @@ export class CognitiveCatBrain {
     },delta);
     this.regions.visual_cortex=this.sensoryActivity.visual;
     this.regions.auditory_cortex=this.sensoryActivity.auditory;
-    this.regions.somatosensory_cortex=this.sensoryActivity.touch;
+    this.regions.somatosensory_cortex=Math.max(this.sensoryActivity.touch,this.sensoryActivity.whiskers,this.sensoryActivity.temperature);\n    this.regions.gustatory_cortex=this.sensoryActivity.taste;
     this.regions.olfactory_bulb=this.sensoryActivity.smell;
-    this.regions.cerebellum=this.sensoryActivity.balance;
+    this.regions.cerebellum=Math.max(this.sensoryActivity.balance,this.sensoryActivity.proprioception);
     this.regions.hypothalamus=Math.max(f.hunger,f.lowEnergy,f.thirst,f.sleepPressure);
     this.regions.amygdala=f.stress;
     this.regions.hippocampus=this.memories.length?Math.min(1,this.memories.length/20):0;
