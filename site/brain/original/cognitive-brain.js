@@ -224,7 +224,7 @@ export class CognitiveCatBrain {
       communicationResponse:near.communicationResponse??near.socialResponse??0,
       safeExploration:near.safeExploration??near.mapConfidence??0,
       uncertainty:near.uncertainty??0,safe:near.safe??(f.fear<.25),
-      stress:f.stress,personId:near.personId??(near.ownerRecognized>0?"owner":"unknown"),
+      stress:f.stress,scentCategoryCount:this.scentMemoryState.categoryCount,scentFamiliarity:this.scentMemoryState.recall?.familiarity??0,scentReward:this.scentMemoryState.recall?.lastReward??0,personId:near.personId??(near.ownerRecognized>0?"owner":"unknown"),
       personPresent:(near.ownerRecognized??0)>.1,personFamiliarity:near.ownerRecognized??0,
       personEvent:near.personEvent??"",action:this.lastAction,reward:this.lastReward
     },delta);
@@ -258,7 +258,7 @@ export class CognitiveCatBrain {
     }
     this.lastAction=best;this.featuresByAction[best]={...f};this.memorySystem.record(best,f,this.t);this.memories=this.memorySystem.episodes;this.regions.basal_ganglia=clamp(scores[best]/2);
     const sleepUpdate=this.sleepSystem.update(best,this.emotionState.energy,delta);this.sleepState=this.sleepSystem.snapshot();
-    if(sleepUpdate.consolidate){this.memorySystem.consolidate();this.memories=this.memorySystem.episodes;}
+    if(sleepUpdate.consolidate){this.memorySystem.consolidate();this.scentMemoryState=this.scentMemorySystem.consolidate();this.memories=this.memorySystem.episodes;this.persistState();}
     this.motorState=this.motorSystem.update(best,{energy:this.emotionState.energy,fear:this.emotionState.fear,stress:this.emotionState.stress,balance:near.balance??1,bodyTilt:near.bodyTilt??0,angularMotion:near.angularMotion??0,obstacle:Math.max(near.obstacle??0,instincts.whiskers.proximity*.8,instincts.threatPain.avoidance*.7),targetX:near.targetX??0,targetZ:near.targetZ??0},delta);
     this.networkIntegrationState=this.networkIntegration.step({dt:delta,neuronal:neuronalState,sensory:this.sensoryActivity,action:best,actionDrive:this.activity,sleep:this.sleepState,motor:this.motorState,stress:f.stress,reward:this.lastReward,novelty:f.curiosity});
     this.regions.motor_cortex=this.motorState.speed;this.regions.brainstem=Math.max(f.stress,f.lowEnergy*.2);
@@ -278,6 +278,9 @@ export class CognitiveCatBrain {
     }
     return best;
   }
+  persistState(){
+    this.persistState();
+  }
   learn(action,reward){
     if(!ACTIONS.includes(action))return;
     const features=this.featuresByAction[action]||this.lastFeatures;
@@ -295,7 +298,7 @@ export class CognitiveCatBrain {
   stimulate(kind,intensity=.6){
     if(Object.prototype.hasOwnProperty.call(this.stimuli,kind))this.stimuli[kind]=clamp(this.stimuli[kind]+intensity);
   }
-  consolidateSleep(){const count=this.memorySystem.consolidate();this.memories=this.memorySystem.episodes;return count;}
+  consolidateSleep(){const count=this.memorySystem.consolidate();this.scentMemoryState=this.scentMemorySystem.consolidate();this.memories=this.memorySystem.episodes;this.persistState();return {episodes:count,scent:this.scentMemoryState};}
   stepDetailed(dt,state,near={},stimuli={}){const action=this.step(dt,state,near,stimuli);return {action,confidence:this.lastConfidence,scores:{...this.lastScores},movement:this.motorSystem.snapshot(),state:this.snapshot()};}
   getMotorCommand(){return this.motorSystem.snapshot();}
   getCatlasLabel(voxelValue){return getCatlasLabelByVoxelValue(voxelValue);}
