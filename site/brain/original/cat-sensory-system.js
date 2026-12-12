@@ -6,7 +6,11 @@ export const CAT_SENSORY_ATLAS=Object.freeze({
   auditory:{label:"İşitme",region:"auditory_cortex",role:"Seslerin ve yönlerinin işlenmesi."},
   touch:{label:"Dokunma",region:"somatosensory_cortex",role:"Temas, basınç ve vücut yüzeyinden gelen duyular."},
   smell:{label:"Koku",region:"olfactory_bulb",role:"Koku ipuçlarının algılanması; kedilerde önemli bir duyusal kanal."},
-  balance:{label:"Denge ve hareket algısı",region:"cerebellum",role:"Vestibüler sistem ve vücut hareketinden gelen denge bilgisinin koordinasyona katkısı."},\n  whiskers:{label:"Bıyık ve yakınlık algısı",region:"somatosensory_cortex",role:"Yakın çevre, temas ve boşluk ipuçları."},\n  temperature:{label:"Sıcaklık algısı",region:"somatosensory_cortex",role:"Çevre ve yüzey sıcaklığına ilişkin normalize ipuçları."},\n  taste:{label:"Tat algısı",region:"gustatory_cortex",role:"Yiyecek ve içeceklerle ilişkili tat ipuçları."},\n  proprioception:{label:"Propriyosepsiyon",region:"cerebellum",role:"Uzuv ve gövde konumuna ilişkin soyut beden farkındalığı ipuçları."}
+  balance:{label:"Denge ve hareket algısı",region:"cerebellum",role:"Vestibüler sistem ve vücut hareketinden gelen denge bilgisinin koordinasyona katkısı."},
+  whiskers:{label:"Bıyık ve yakınlık algısı",region:"somatosensory_cortex",role:"Yakın çevre, temas ve boşluk ipuçları."},
+  temperature:{label:"Sıcaklık algısı",region:"somatosensory_cortex",role:"Çevre ve yüzey sıcaklığına ilişkin normalize ipuçları."},
+  taste:{label:"Tat algısı",region:"gustatory_cortex",role:"Yiyecek ve içeceklerle ilişkili tat ipuçları."},
+  proprioception:{label:"Propriyosepsiyon",region:"cerebellum",role:"Uzuv ve gövde konumuna ilişkin soyut beden farkındalığı ipuçları."}
 });
 export class CatSensorySystem{
   constructor(){this.activity=Object.fromEntries(CHANNELS.map(k=>[k,0]));this.totalInputs=0;}
