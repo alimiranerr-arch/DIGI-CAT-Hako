@@ -18,6 +18,8 @@ Date: 2026-12-12
 - `site/brain/original/gravity-balance-system.test.js`: five tests authored for bounds, instability response, opposing correction, invalid input/time, and reset; execution pending.
 - `site/brain/original/circulation-system.js`: normalized pulse phase, pump-strength, flow, vascular-resistance, oxygen-delivery, and perfusion cue generator. It consumes respiratory, energy, hydration, activity, and stability signals.
 - `site/brain/original/circulation-system.test.js`: six tests passed in an isolated Node 22 harness; full repository integration remains untested.
+- `site/brain/original/cat-muscle-fiber-system.js`: bounded abstract slow/fast fiber recruitment, activation load, fatigue, recovery, available-capacity, and coordination cues; not measured muscle force or validated feline physiology.
+- `site/brain/original/cat-muscle-fiber-system.test.js`: five isolated Node 22 tests for bounds, fatigue response, recovery, fast-fiber recruitment, and reset.
 - `site/brain/original/cat-bone-remodeling-system.js`: bounded abstract bone-formation/resorption, remodeling-balance, density-proxy, growth-support, strain, and recovery cues; not clinical bone density or anatomy.
 - `site/brain/original/cat-bone-remodeling-system.test.js`: five isolated Node tests for bounds, formation, resorption, growth support, and reset.
 - `site/brain/original/cat-bone-marrow-system.js`: bounded abstract blood-cell support and marrow workload cues; educational only, not blood counts or hematology.
