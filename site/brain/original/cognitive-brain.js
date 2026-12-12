@@ -9,6 +9,7 @@ import { CatNetworkIntegration } from "./cat-network-integration.js";
 import { CatSensorySystem } from "./cat-sensory-system.js";
 import { CatVisualPerceptionSystem } from "./cat-visual-perception-system.js";
 import { CatAuditoryPerceptionSystem } from "./cat-auditory-perception-system.js";
+import { CatOlfactoryPerceptionSystem } from "./cat-olfactory-perception-system.js";
 import { CatMemorySystem } from "./cat-memory-system.js";
 import { CatEmotionNeedsSystem } from "./cat-emotion-needs-system.js";
 import { CatMotorSystem } from "./cat-motor-system.js";
@@ -53,6 +54,8 @@ export class CognitiveCatBrain {
     this.visualPerceptionState=this.visualPerceptionSystem.snapshot();
     this.auditoryPerceptionSystem=new CatAuditoryPerceptionSystem();
     this.auditoryPerceptionState=this.auditoryPerceptionSystem.snapshot();
+    this.olfactoryPerceptionSystem=new CatOlfactoryPerceptionSystem();
+    this.olfactoryPerceptionState=this.olfactoryPerceptionSystem.snapshot();
     this.sensoryActivity=this.sensorySystem.snapshot().channels;
     this.synapseNetwork=new CatSynapseNetwork();
     this.neuronDynamics=new CatBiophysicalNeuronNetwork();
@@ -126,11 +129,12 @@ export class CognitiveCatBrain {
     },delta);
     this.visualPerceptionState=this.visualPerceptionSystem.update(near.visualDetections??stimuli.visualDetections??[],delta);
     this.auditoryPerceptionState=this.auditoryPerceptionSystem.update(near.audioEvents??stimuli.audioEvents??[],delta);
+    this.olfactoryPerceptionState=this.olfactoryPerceptionSystem.update(near.odorSamples??stimuli.odorSamples??[],delta);
     this.sensoryActivity=this.sensorySystem.step({
       visual:Math.max(f.food,f.toy,f.rest,f.novelty,stimuli.visual||0,this.stimuli.visual,this.visualPerceptionState.visualActivity),
       auditory:Math.max(stimuli.sound||0,this.stimuli.sound,this.auditoryPerceptionState.auditoryActivity),
       touch:Math.max(stimuli.touch||0,this.stimuli.touch),
-      smell:Math.max(f.food*.7,stimuli.smell||0,this.stimuli.smell),
+      smell:Math.max(f.food*.7,stimuli.smell||0,this.stimuli.smell,this.olfactoryPerceptionState.olfactoryActivity),
       balance:Math.max(stimuli.balance||0,this.stimuli.balance),
       whiskers:Math.max(near.whiskerSignal??0,near.proximity??0),
       temperature:Math.max(near.temperatureSignal??0,stimuli.temperature??0),
@@ -141,7 +145,7 @@ export class CognitiveCatBrain {
     this.regions.auditory_cortex=Math.max(this.sensoryActivity.auditory,this.auditoryPerceptionState.auditoryActivity);
     this.regions.somatosensory_cortex=Math.max(this.sensoryActivity.touch,this.sensoryActivity.whiskers,this.sensoryActivity.temperature);
     this.regions.gustatory_cortex=this.sensoryActivity.taste;
-    this.regions.olfactory_bulb=this.sensoryActivity.smell;
+    this.regions.olfactory_bulb=Math.max(this.sensoryActivity.smell,this.olfactoryPerceptionState.olfactoryActivity);
     this.regions.cerebellum=Math.max(this.sensoryActivity.balance,this.sensoryActivity.proprioception);
     this.regions.hypothalamus=Math.max(f.hunger,f.lowEnergy,f.thirst,f.sleepPressure);
     this.regions.amygdala=f.stress;
