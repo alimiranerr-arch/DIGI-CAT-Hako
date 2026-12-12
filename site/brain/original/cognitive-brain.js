@@ -216,7 +216,7 @@ export class CognitiveCatBrain {
     };
     this.worldLearningState=this.worldLearningSystem.update({
       objectId:near.objectId??this.objectTrackingState.targetId??"play-target",objectVisible:near.objectVisible??(this.objectTrackingState.visible?this.objectTrackingState.confidence:0),
-      objectDistance:near.objectDistance??this.objectTrackingState.distance??near.targetDistance??1,action:this.lastAction,
+      objectDistance:near.objectDistance??(this.objectTrackingState.targetId?this.objectTrackingState.distance:(near.targetDistance??1)),action:this.lastAction,
       outcome:near.outcome??"none",similarTaskSuccess:near.similarTaskSuccess??0,
       x:near.positionX??0,z:near.positionZ??0,mapCue:near.mapConfidence??0,
       targetVelocity:near.targetVelocity??Math.hypot(this.objectTrackingState.velocityX,this.objectTrackingState.velocityY),socialResponse:near.socialResponse??0,
