@@ -12,6 +12,7 @@ import { CatLymphaticSystem } from "./cat-lymphatic-system.js";
 import { CatSplenicCoordinationSystem } from "./cat-splenic-coordination-system.js";
 import { CatBoneMarrowSystem } from "./cat-bone-marrow-system.js";
 import { CatBoneRemodelingSystem } from "./cat-bone-remodeling-system.js";
+import { CatMuscleFiberSystem } from "./cat-muscle-fiber-system.js";
 
 const clamp = (value, min = 0, max = 1) => {
   const number = Number(value);
@@ -37,7 +38,7 @@ const POSTURE_BY_INTENT = Object.freeze({
  * It deliberately emits semantic, bounded targets rather than writing raw bones.
  */
 export class NeuralBodyBridge {
-  constructor({ brain = new CognitiveCatBrain(), mode = "basic", feedbackEngine = null, jointSystem = new JointConstraintSystem(), muscleSystem = new MuscleActivationSystem(), respiratorySystem = new RespiratoryMotionSystem(), digestionSystem = new DigestionEnergySystem(), gravitySystem = new GravityBalanceSystem(), circulationSystem = new CirculationSystem(), intestinalSystem = new CatIntestinalSystem(), liverSystem = new CatLiverMetabolismSystem(), pancreaticSystem = new CatPancreaticRegulationSystem(), lymphaticSystem = new CatLymphaticSystem(), splenicSystem = new CatSplenicCoordinationSystem(), boneMarrowSystem = new CatBoneMarrowSystem(), boneRemodelingSystem = new CatBoneRemodelingSystem(), autonomicSystem = null } = {}) {
+  constructor({ brain = new CognitiveCatBrain(), mode = "basic", feedbackEngine = null, jointSystem = new JointConstraintSystem(), muscleSystem = new MuscleActivationSystem(), respiratorySystem = new RespiratoryMotionSystem(), digestionSystem = new DigestionEnergySystem(), gravitySystem = new GravityBalanceSystem(), circulationSystem = new CirculationSystem(), intestinalSystem = new CatIntestinalSystem(), liverSystem = new CatLiverMetabolismSystem(), pancreaticSystem = new CatPancreaticRegulationSystem(), lymphaticSystem = new CatLymphaticSystem(), splenicSystem = new CatSplenicCoordinationSystem(), boneMarrowSystem = new CatBoneMarrowSystem(), boneRemodelingSystem = new CatBoneRemodelingSystem(), muscleFiberSystem = new CatMuscleFiberSystem(), autonomicSystem = null } = {}) {
     if (mode !== "basic" && mode !== "advanced") {
       throw new TypeError('mode must be "basic" or "advanced"');
     }
@@ -67,6 +68,7 @@ export class NeuralBodyBridge {
     this.splenicSystem = splenicSystem;
     this.boneMarrowSystem = boneMarrowSystem;
     this.boneRemodelingSystem = boneRemodelingSystem;
+    this.muscleFiberSystem = muscleFiberSystem;
     if (autonomicSystem) this.brain.autonomicSystem = autonomicSystem;
     this.autonomicSystem = this.brain.autonomicSystem;
     if (!this.autonomicSystem || typeof this.autonomicSystem.update !== "function") throw new TypeError("autonomicSystem must implement update(input, dt)");
@@ -103,6 +105,7 @@ export class NeuralBodyBridge {
     const splenicIntent = this.splenicSystem.update({immuneLoad:immuneSnapshot.immuneLoad,defenseReadiness:immuneSnapshot.defenseReadiness,inflammationSignal:immuneSnapshot.inflammationSignal,circulationFlow:circulationIntent.flow??circulationIntent.oxygenDelivery??.5,lymphTraffic:lymphaticIntent.immuneTrafficCue,energyReserve:nutritionIntent.energyReserve,stress:this.brain.emotionState?.stress??0,challengeCue:perception.immuneChallenge??0},dt);
     const boneMarrowIntent = this.boneMarrowSystem.update({immuneLoad:immuneSnapshot.immuneLoad,defenseReadiness:immuneSnapshot.defenseReadiness,energyReserve:nutritionIntent.energyReserve,hydration:nutritionIntent.hydration,circulationFlow:circulationIntent.flow??circulationIntent.oxygenDelivery??.5,rest:intent==="rest"?.8:.35,challengeCue:perception.immuneChallenge??0,stress:this.brain.emotionState?.stress??0},dt);
     const boneRemodelingIntent = this.boneRemodelingSystem.update({loadBearingActivity:movement.speed,mineralNutrition:perception.mineralNutrition??.5,energyReserve:nutritionIntent.energyReserve,growthStage:perception.growthStage??.35,recovery:movement.recovery??(intent==="rest"?.8:.45),stress:this.brain.emotionState?.stress??0,mechanicalStrain:perception.mechanicalStrain??0,growthSignal:this.brain.endocrineSystem?.snapshot?.().growthSignal??.5},dt);
+    const muscleFiberIntent = this.muscleFiberSystem.update({muscleIntent,activity:movement.speed,urgency:Math.max(this.brain.emotionState?.fear??0,this.brain.emotionState?.stress??0),energyReserve:nutritionIntent.energyReserve,rest:intent==="rest"?.9:0,perfusion:circulationIntent.perfusion??circulationIntent.oxygenDelivery??.5,coordination:gravityIntent.stability},dt);
     const command = Object.freeze({
       sequence: ++this.sequence,
       mode: this.mode,
@@ -142,6 +145,7 @@ export class NeuralBodyBridge {
       splenicIntent,
       boneMarrowIntent,
       boneRemodelingIntent,
+      muscleFiberIntent,
       gravityIntent,
       circulationIntent,
       autonomicIntent,
@@ -240,6 +244,7 @@ export class AdvancedBodyAdapter {
       splenicIntent: Object.freeze({...command.splenicIntent}),
       boneMarrowIntent: Object.freeze({...command.boneMarrowIntent}),
       boneRemodelingIntent: Object.freeze({...command.boneRemodelingIntent}),
+      muscleFiberIntent: Object.freeze({...command.muscleFiberIntent}),
       gravityIntent: Object.freeze({...command.gravityIntent}),
       circulationIntent: Object.freeze({...command.circulationIntent}),
       autonomicIntent: Object.freeze({...command.autonomicIntent}),
