@@ -1,0 +1,8 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {CatEarOculomotorSystem} from "./cat-ear-oculomotor-system.js";
+test("ears orient toward sound direction",()=>{const r=new CatEarOculomotorSystem({smoothing:1}).update({directionX:.8,intensity:.8,confidence:.9,distance:.1},.016);assert.ok(r.leftEarYaw>0);assert.ok(r.rightEarYaw>0);assert.equal(r.soundDirectionX,.8);});
+test("ear cues remain bounded",()=>{const r=new CatEarOculomotorSystem({smoothing:1}).update({directionX:-4,intensity:3,confidence:2},.016);for(const k of ["leftEarYaw","rightEarYaw","earLift","earPinningCue","orientingStrength"])assert.ok(r[k]>=-1&&r[k]<=1);});
+test("audio event metadata drives orientation",()=>{const r=new CatEarOculomotorSystem({smoothing:1}).update({audioEvents:[{type:"toy_sound",directionX:-.7,intensity:.9,confidence:.9,distance:.2}]},.016);assert.ok(r.leftEarYaw<0);assert.ok(r.orientingStrength>0);});
+test("quiet scene settles toward neutral",()=>{const s=new CatEarOculomotorSystem({smoothing:1});s.update({directionX:1,intensity:1,confidence:1,distance:0},.016);const r=s.update({},.016);assert.equal(r.leftEarYaw,0);assert.equal(r.rightEarYaw,0);});
+test("reset restores neutral orientation",()=>{const s=new CatEarOculomotorSystem();s.update({directionX:1,intensity:1,confidence:1,distance:0},.016);const r=s.reset();assert.equal(r.leftEarYaw,0);assert.equal(r.rightEarYaw,0);});
