@@ -1,7 +1,7 @@
 # DIGI-CAT Neural-to-Body Bridge
 ## Technical implementation specification
 
-Status: JOINT, MUSCLE, AND RESPIRATORY MOTION PROTOTYPES ADDED — automated execution and real-model validation pending.
+Status: JOINT, MUSCLE, AND RESPIRATORY MOTION PROTOTYPES ADDED — selected isolated Node tests passed; full integration and real-model validation pending.
 Date: 2026-12-12
 
 ## Implemented source files
@@ -12,9 +12,9 @@ Date: 2026-12-12
 - `site/brain/original/joint-constraint-system.test.js`: tests for bounds, rate limits, invalid inputs, and neutral reset.
 - `site/brain/original/muscle-activation-system.js`: abstract antagonist-pair activation planner with stability co-activation and rate limits.
 - `site/brain/original/respiratory-motion-system.js`: normalized breathing-phase and chest-expansion visual cue generator.
-- `site/brain/original/respiratory-motion-system.test.js`: tests for bounded output, activity response, phase continuity, and reset (execution pending).
+- `site/brain/original/respiratory-motion-system.test.js`: four tests for bounded output, activity response, phase continuity, and reset; passed in an isolated Node 22 harness.
 - `site/brain/original/muscle-activation-system.test.js`: five tests for normalized output, rate limiting, stability response, missing-input fallback, and neutral reset; all five passed in an isolated Node 22 harness. This is not a full repository or browser/Unity test run.
-- The muscle planner tests passed in an isolated Node 22 harness; the respiratory, bridge, joint planner, and complete repository suites still require execution.
+- The muscle (5), respiratory (4), and existing motor (4) tests passed together in an isolated Node 22 harness (13/13). Bridge, joint planner, feedback-engine, full repository, browser, and Unity validation remain outstanding.
 
 ## Purpose
 
@@ -99,7 +99,7 @@ The new `FeedbackLearningEngine` accepts a command through `registerCommand(comm
 
 ## Required validation gates
 
-1. Re-run all Node tests together in the repository's actual ES-module setup; the muscle planner's five tests have passed separately in an isolated Node 22 harness.
+1. Run all bridge, joint, muscle, respiratory, motor, and feedback tests together in the repository's actual ES-module setup; 13 selected motor/muscle/respiratory tests have passed in an isolated Node 22 harness.
 2. Execute the complete motor, bridge, and feedback-engine test suites in the repository's actual module environment.
 3. Test Basic Mode with real licensed clips and verify missing-clip fallback.
 3. Inspect a candidate GLB/FBX and verify skin, joints, hierarchy, axes, and limits.
