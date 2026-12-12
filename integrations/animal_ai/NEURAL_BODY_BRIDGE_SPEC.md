@@ -1,13 +1,13 @@
 # DIGI-CAT Neural-to-Body Bridge
 ## Technical implementation specification
 
-Status: FEEDBACK SOURCE PROTOTYPE ADDED — execution and real-model validation pending.
+Status: SEMANTIC JOINT-INTENT PROTOTYPE ADDED — automated execution and real-model validation pending.
 Date: 2026-12-12
 
 ## Implemented source files
 
 - `site/brain/original/neural-body-bridge.js`: shared `NeuralBodyBridge`, `BasicBodyAdapter`, and `AdvancedBodyAdapter`; the bridge can now register emitted commands with an injected feedback engine and forward measured feedback.
-- `site/brain/original/neural-body-bridge.test.js`: Node test cases for mode-state continuity, missing-clip fallback, unverified-rig rejection, and bounded targets.
+- `site/brain/original/neural-body-bridge.test.js`: Node test cases for mode-state continuity, missing-clip fallback, unverified-rig rejection, and bounded targets.\n- `site/brain/original/joint-constraint-system.js`: normalized semantic joint-group planner with per-channel limits, rate limiting, and neutral reset.\n- `site/brain/original/joint-constraint-system.test.js`: tests for bounds, rate limits, invalid inputs, and neutral reset (execution pending).
 - The tests have been authored but have NOT yet been executed in this environment.
 
 ## Purpose
@@ -51,7 +51,7 @@ The prototype emits:
 - `posture`: semantic posture hint.
 - `arousal`, `urgency`, and `confidence`: bounded 0..1 values.
 - `locomotion`: gait, bounded speed, turn, and normalized direction.
-- `balance` and `reflex`.
+- `balance` and `reflex`.\n- `jointIntent`: normalized semantic controls for spine, forelimb group, hindlimb group, head, and tail coordination; each channel is constrained and rate-limited.
 - Gait timing (`cadence`, `stride`, `gaitPhase`, `stancePhase`, `footfall`), support state, recovery blend, and bounded acceleration.
 - `sequence`: monotonically increasing command sequence.
 - `mode`: `basic` or `advanced`.
@@ -66,7 +66,7 @@ The adapter delegates clip lookup to a model-specific resolver. If a clip is una
 
 The adapter refuses to initialize without a model-specific rig profile explicitly marked verified. It sends bounded semantic targets to an injected rig driver; it does not guess bone names, axes, or joint limits and does not write raw transforms itself.
 
-A real rig driver still needs to implement calibrated joint mapping, IK, physics constraints, collision handling, and neutral-pose fallback. The new gait timing fields are semantic phase cues, not measured paw contacts or a physically validated gait.
+A new `JointConstraintSystem` now creates bounded normalized intent for five broad joint groups and rate-limits changes. These values are abstract control signals, not anatomical angles, verified muscle forces, or universal bone mappings. A real rig driver still needs to implement model-specific calibrated joint mapping, IK, physics constraints, collision handling, and neutral-pose fallback. The new gait timing fields are semantic phase cues, not measured paw contacts or a physically validated gait.
 
 ## Feedback contract — next integration task
 
