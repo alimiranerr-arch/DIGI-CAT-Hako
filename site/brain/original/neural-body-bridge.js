@@ -1,4 +1,5 @@
 import { CognitiveCatBrain } from "./cognitive-brain.js";
+import { JointConstraintSystem } from "./joint-constraint-system.js";
 
 const clamp = (value, min = 0, max = 1) => {
   const number = Number(value);
@@ -24,7 +25,7 @@ const POSTURE_BY_INTENT = Object.freeze({
  * It deliberately emits semantic, bounded targets rather than writing raw bones.
  */
 export class NeuralBodyBridge {
-  constructor({ brain = new CognitiveCatBrain(), mode = "basic", feedbackEngine = null } = {}) {
+  constructor({ brain = new CognitiveCatBrain(), mode = "basic", feedbackEngine = null, jointSystem = new JointConstraintSystem() } = {}) {
     if (mode !== "basic" && mode !== "advanced") {
       throw new TypeError('mode must be "basic" or "advanced"');
     }
@@ -35,6 +36,8 @@ export class NeuralBodyBridge {
     }
     this.brain = brain;
     this.feedbackEngine = feedbackEngine;
+    if (!jointSystem || typeof jointSystem.update !== "function") throw new TypeError("jointSystem must implement update(command, dt)");
+    this.jointSystem = jointSystem;
     this.mode = mode;
     this.sequence = 0;
     this.lastCommand = null;
@@ -53,6 +56,7 @@ export class NeuralBodyBridge {
     const result = this.brain.stepDetailed(dt, state, perception, stimuli);
     const intent = INTENT_BY_ACTION[result.action] || "explore";
     const movement = result.movement || {};
+    const jointIntent = this.jointSystem.update({posture:POSTURE_BY_INTENT[intent] || "neutral",locomotion:movement,balance:movement.balance,urgency:Math.max(this.brain.emotionState?.fear ?? 0,this.brain.emotionState?.stress ?? 0)},dt);
     const command = Object.freeze({
       sequence: ++this.sequence,
       mode: this.mode,
@@ -81,6 +85,7 @@ export class NeuralBodyBridge {
           z: clamp(movement.target?.z, -1, 1)
         })
       }),
+      jointIntent,
       balance: clamp(movement.balance, 0, 1),
       reflex: typeof movement.reflex === "string" ? movement.reflex : "none",
       reasonCodes: Object.freeze([String(result.action)]),
@@ -154,6 +159,7 @@ export class AdvancedBodyAdapter {
   apply(command) {
     const targets = Object.freeze({
       posture: command.posture,
+      jointIntent: Object.freeze({...command.jointIntent}),
       gait: command.locomotion.gait,
       speed: clamp(command.locomotion.speed),
       cadence: clamp(command.locomotion.cadence),
