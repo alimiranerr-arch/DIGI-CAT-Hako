@@ -286,7 +286,19 @@ export class CognitiveCatBrain {
     this.lastAction=best;this.featuresByAction[best]={...f};this.memorySystem.record(best,f,this.t);this.memories=this.memorySystem.episodes;this.regions.basal_ganglia=clamp(scores[best]/2);
     const sleepUpdate=this.sleepSystem.update(best,this.emotionState.energy,delta);this.sleepState=this.sleepSystem.snapshot();
     if(sleepUpdate.consolidate){this.memorySystem.consolidate();this.scentMemoryState=this.scentMemorySystem.consolidate();this.memories=this.memorySystem.episodes;this.persistState();}
-    this.motorState=this.motorSystem.update(best,{energy:this.emotionState.energy,fear:this.emotionState.fear,stress:this.emotionState.stress,balance:near.balance??1,bodyTilt:near.bodyTilt??0,angularMotion:near.angularMotion??0,obstacle:Math.max(near.obstacle??0,instincts.whiskers.proximity*.8,instincts.threatPain.avoidance*.7),targetX:near.targetX??0,targetZ:near.targetZ??0},delta);
+    const selectedPrediction=this.predictiveLearningSystem.predict(best,predictiveContext);
+    const trackedTarget=this.objectTrackingState.trackCount>0&&this.objectTrackingState.confidence>.12;
+    const visualTargetX=trackedTarget?clamp((this.objectTrackingState.predictedX-.5)*2,-1,1):0;
+    const visualTargetZ=trackedTarget?clamp((.5-this.objectTrackingState.predictedY)*2,-1,1):0;
+    this.predictiveLearningState=selectedPrediction;
+    this.motorState=this.motorSystem.update(best,{
+      energy:this.emotionState.energy,fear:this.emotionState.fear,stress:this.emotionState.stress,
+      balance:near.balance??1,bodyTilt:near.bodyTilt??0,angularMotion:near.angularMotion??0,
+      obstacle:Math.max(near.obstacle??0,instincts.whiskers.proximity*.8,instincts.threatPain.avoidance*.7),
+      targetX:near.targetX??visualTargetX,targetZ:near.targetZ??visualTargetZ,
+      targetConfidence:near.targetConfidence??(trackedTarget?this.objectTrackingState.confidence:0),
+      outcomePrediction:selectedPrediction.prediction,predictionConfidence:selectedPrediction.confidence
+    },delta);
     this.networkIntegrationState=this.networkIntegration.step({dt:delta,neuronal:neuronalState,sensory:this.sensoryActivity,action:best,actionDrive:this.activity,sleep:this.sleepState,motor:this.motorState,stress:f.stress,reward:this.lastReward,novelty:f.curiosity});
     this.regions.motor_cortex=this.motorState.speed;this.regions.brainstem=Math.max(f.stress,f.lowEnergy*.2);
     this.regions.sleep_system=this.sleepState.pressure;
