@@ -18,6 +18,8 @@ Date: 2026-12-12
 - `site/brain/original/gravity-balance-system.test.js`: five tests authored for bounds, instability response, opposing correction, invalid input/time, and reset; execution pending.
 - `site/brain/original/circulation-system.js`: normalized pulse phase, pump-strength, flow, vascular-resistance, oxygen-delivery, and perfusion cue generator. It consumes respiratory, energy, hydration, activity, and stability signals.
 - `site/brain/original/circulation-system.test.js`: six tests passed in an isolated Node 22 harness; full repository integration remains untested.
+- `site/brain/original/cat-immune-system.js`: bounded abstract defense-readiness, inflammation-like, recovery, immune-load, barrier-support, energy-cost, and resolution cues; not an immune-cell or disease model.
+- `site/brain/original/cat-immune-system.test.js`: five tests passed in an isolated Node 22 harness; full repository integration remains untested.
 - `site/brain/original/cat-sensory-system.js`: expands the sensory layer with whisker/proximity, temperature, taste, and proprioception channels while retaining the original five channels.
 - `site/brain/original/cat-sensory-system.test.js`: five tests authored; earlier isolated execution was reported, but the test source and repository integration still need a clean re-run.
 - `site/brain/original/cat-visual-perception-system.js`: metadata-driven visual perception adapter for bounded object detections, confidence, normalized boxes, distance, motion, attention, obstacle cues, and target cues. It does not process image pixels.
