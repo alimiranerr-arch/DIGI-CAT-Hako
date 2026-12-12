@@ -22,6 +22,25 @@ export class CatScentMemorySystem{
   if(!CATEGORIES.has(category))return false;const entry=this.entries.find(e=>e.category===category);if(!entry)return false;
   entry.lastReward=clamp(reward,-1,1);entry.familiarity=clamp(entry.familiarity+(entry.lastReward>=0?.025:-.035));if(this.lastRecall?.category===category)this.lastRecall={...this.lastRecall,familiarity:entry.familiarity,lastReward:entry.lastReward};return true;
  }
+ decisionCues(samples=[]){
+  let foodInterest=0,socialInterest=0,investigateCue=0,avoidanceCue=0,noveltyCue=0;
+  const list=Array.isArray(samples)?samples.slice(0,24):[];
+  for(const sample of list){
+   if(!sample||typeof sample!=="object"||!CATEGORIES.has(sample.category))continue;
+   const confidence=clamp(sample.confidence),intensity=clamp(sample.intensity),weight=confidence*intensity;
+   if(weight<=.05)continue;
+   const learned=this.entries.find(e=>e.category===sample.category);
+   const familiarity=learned?.familiarity??0,reward=learned?.lastReward??0;
+   if(sample.category==="food")foodInterest=Math.max(foodInterest,weight*(.7+.3*familiarity)*(1+Math.max(0,reward)*.2));
+   if(sample.category==="cat_scent"||sample.category==="human_scent")socialInterest=Math.max(socialInterest,weight*(.75+.25*familiarity));
+   if(sample.category==="plant"||sample.category==="outdoor"){
+    investigateCue=Math.max(investigateCue,weight*(1-familiarity*.55));
+    noveltyCue=Math.max(noveltyCue,clamp(sample.novelty)*confidence*(1-familiarity*.5));
+   }
+   if(sample.category==="cleaning_product"||sample.category==="smoke_like")avoidanceCue=Math.max(avoidanceCue,weight);
+  }
+  return Object.freeze({foodInterest:clamp(foodInterest),socialInterest:clamp(socialInterest),investigateCue:clamp(investigateCue),avoidanceCue:clamp(avoidanceCue),noveltyCue:clamp(noveltyCue)});
+ }
  consolidate(){
   // Sleep-triggered software consolidation: preserve every valid trace and gently
   // stabilize repeatedly encountered or positively reinforced categories.
