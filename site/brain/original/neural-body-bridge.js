@@ -9,6 +9,7 @@ import { CatIntestinalSystem } from "./cat-intestinal-system.js";
 import { CatLiverMetabolismSystem } from "./cat-liver-metabolism-system.js";
 import { CatPancreaticRegulationSystem } from "./cat-pancreatic-regulation-system.js";
 import { CatLymphaticSystem } from "./cat-lymphatic-system.js";
+import { CatSplenicCoordinationSystem } from "./cat-splenic-coordination-system.js";
 
 const clamp = (value, min = 0, max = 1) => {
   const number = Number(value);
@@ -34,7 +35,7 @@ const POSTURE_BY_INTENT = Object.freeze({
  * It deliberately emits semantic, bounded targets rather than writing raw bones.
  */
 export class NeuralBodyBridge {
-  constructor({ brain = new CognitiveCatBrain(), mode = "basic", feedbackEngine = null, jointSystem = new JointConstraintSystem(), muscleSystem = new MuscleActivationSystem(), respiratorySystem = new RespiratoryMotionSystem(), digestionSystem = new DigestionEnergySystem(), gravitySystem = new GravityBalanceSystem(), circulationSystem = new CirculationSystem(), intestinalSystem = new CatIntestinalSystem(), liverSystem = new CatLiverMetabolismSystem(), pancreaticSystem = new CatPancreaticRegulationSystem(), lymphaticSystem = new CatLymphaticSystem(), autonomicSystem = null } = {}) {
+  constructor({ brain = new CognitiveCatBrain(), mode = "basic", feedbackEngine = null, jointSystem = new JointConstraintSystem(), muscleSystem = new MuscleActivationSystem(), respiratorySystem = new RespiratoryMotionSystem(), digestionSystem = new DigestionEnergySystem(), gravitySystem = new GravityBalanceSystem(), circulationSystem = new CirculationSystem(), intestinalSystem = new CatIntestinalSystem(), liverSystem = new CatLiverMetabolismSystem(), pancreaticSystem = new CatPancreaticRegulationSystem(), lymphaticSystem = new CatLymphaticSystem(), splenicSystem = new CatSplenicCoordinationSystem(), autonomicSystem = null } = {}) {
     if (mode !== "basic" && mode !== "advanced") {
       throw new TypeError('mode must be "basic" or "advanced"');
     }
@@ -61,6 +62,7 @@ export class NeuralBodyBridge {
     this.liverSystem = liverSystem;
     this.pancreaticSystem = pancreaticSystem;
     this.lymphaticSystem = lymphaticSystem;
+    this.splenicSystem = splenicSystem;
     if (autonomicSystem) this.brain.autonomicSystem = autonomicSystem;
     this.autonomicSystem = this.brain.autonomicSystem;
     if (!this.autonomicSystem || typeof this.autonomicSystem.update !== "function") throw new TypeError("autonomicSystem must implement update(input, dt)");
@@ -93,6 +95,8 @@ export class NeuralBodyBridge {
     const pancreaticIntent = this.pancreaticSystem.update({glucoseAvailability:liverIntent.glucoseAvailability,energyReserve:nutritionIntent.energyReserve,absorbedNutrients:intestinalIntent.absorptionCue,activity:movement.speed,stress:this.brain.emotionState?.stress??0,fasting:intent==="eat"?0:clamp(1-nutritionIntent.stomachFill)},dt);
     const circulationIntent = this.circulationSystem.update({activity:movement.speed,arousal:Math.max(this.brain.emotionState?.arousal ?? 0,autonomicIntent.alertness),stress:Math.max(this.brain.emotionState?.stress ?? 0,autonomicIntent.stressLoad),autonomicDrive:autonomicIntent.heartRateModifier,respiratoryCue:respiratoryIntent.chestExpansion,energyReserve:nutritionIntent.energyReserve,hydration:nutritionIntent.hydration,stability:gravityIntent.stability},dt);
     const lymphaticIntent = this.lymphaticSystem.update({tissueFluid:perception.tissueFluid??.25,circulationFlow:circulationIntent.flow??circulationIntent.oxygenDelivery??.5,movement:movement.speed,hydration:nutritionIntent.hydration,immuneActivity:this.brain.immuneSystem?.snapshot?.().defenseReadiness??.2,inflammationCue:this.brain.immuneSystem?.snapshot?.().inflammationCue??0,stress:this.brain.emotionState?.stress??0},dt);
+    const immuneSnapshot = this.brain.immuneSystem?.snapshot?.() ?? {};
+    const splenicIntent = this.splenicSystem.update({immuneLoad:immuneSnapshot.immuneLoad,defenseReadiness:immuneSnapshot.defenseReadiness,inflammationSignal:immuneSnapshot.inflammationSignal,circulationFlow:circulationIntent.flow??circulationIntent.oxygenDelivery??.5,lymphTraffic:lymphaticIntent.immuneTrafficCue,energyReserve:nutritionIntent.energyReserve,stress:this.brain.emotionState?.stress??0,challengeCue:perception.immuneChallenge??0},dt);
     const command = Object.freeze({
       sequence: ++this.sequence,
       mode: this.mode,
@@ -129,6 +133,7 @@ export class NeuralBodyBridge {
       liverIntent,
       pancreaticIntent,
       lymphaticIntent,
+      splenicIntent,
       gravityIntent,
       circulationIntent,
       autonomicIntent,
@@ -224,6 +229,7 @@ export class AdvancedBodyAdapter {
       liverIntent: Object.freeze({...command.liverIntent}),
       pancreaticIntent: Object.freeze({...command.pancreaticIntent}),
       lymphaticIntent: Object.freeze({...command.lymphaticIntent}),
+      splenicIntent: Object.freeze({...command.splenicIntent}),
       gravityIntent: Object.freeze({...command.gravityIntent}),
       circulationIntent: Object.freeze({...command.circulationIntent}),
       autonomicIntent: Object.freeze({...command.autonomicIntent}),
