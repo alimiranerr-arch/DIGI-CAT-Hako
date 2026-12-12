@@ -13,10 +13,10 @@ Date: 2026-12-12
 - `site/brain/original/muscle-activation-system.js`: abstract antagonist-pair activation planner with stability co-activation and rate limits.
 - `site/brain/original/respiratory-motion-system.js`: normalized breathing-phase and chest-expansion visual cue generator.
 - `site/brain/original/digestion-energy-system.js`: bounded abstract food intake, stomach-fill, digestion-progress, energy-reserve, hydration, and appetite cue generator.
-- `site/brain/original/digestion-energy-system.test.js`: six tests for bounded outputs, food/water response, activity energy use, safe time/input handling, and reset; execution status must be verified before claiming a pass.
+- `site/brain/original/digestion-energy-system.test.js`: six tests for bounded outputs, food/water response, activity energy use, safe time/input handling, and reset; all six passed in an isolated Node harness (not the full repository suite).
 - `site/brain/original/respiratory-motion-system.test.js`: four tests for bounded output, activity response, phase continuity, and reset; passed in an isolated Node 22 harness.
 - `site/brain/original/muscle-activation-system.test.js`: five tests for normalized output, rate limiting, stability response, missing-input fallback, and neutral reset; all five passed in an isolated Node 22 harness. This is not a full repository or browser/Unity test run.
-- The muscle (5), respiratory (4), and existing motor (4) tests passed together in an isolated Node 22 harness (13/13). Bridge, joint planner, feedback-engine, full repository, browser, and Unity validation remain outstanding.
+- The muscle (5), respiratory (4), and existing motor (4) tests passed together in an isolated Node 22 harness (13/13). The digestion/energy tests separately passed 6/6 in an isolated Node harness; they have not yet been run as part of the combined repository suite. Bridge, joint planner, feedback-engine, full repository, browser, and Unity validation remain outstanding.
 
 ## Purpose
 
