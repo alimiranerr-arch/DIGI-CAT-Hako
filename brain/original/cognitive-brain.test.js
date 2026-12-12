@@ -879,3 +879,26 @@ test("invalid predictive actions do not create records",()=>{
   const system=new CatPredictiveLearningSystem();system.observe("invalid",1,{});
   assert.equal(system.snapshot().recordCount,0);
 });
+
+
+test("learned outcome gently adjusts locomotion speed within a narrow bound",()=>{
+  const baseline=new CatMotorSystem().update("play",{energy:1,balance:1},.1);
+  const learned=new CatMotorSystem().update("play",{energy:1,balance:1,outcomePrediction:1,predictionConfidence:1},.1);
+  assert.ok(learned.speed>baseline.speed);
+  assert.ok(learned.speed<=baseline.speed*1.13);
+  assert.equal(learned.learnedOutcome.prediction,1);
+  assert.equal(learned.learnedOutcome.confidence,1);
+});
+
+test("safety reflexes take priority over positive learned outcomes",()=>{
+  const state=new CatMotorSystem().update("play",{energy:1,balance:1,obstacle:1,outcomePrediction:1,predictionConfidence:1},.1);
+  assert.equal(state.reflex,"avoid-obstacle");
+  assert.ok(state.speed<=.12);
+});
+
+test("motor output preserves bounded target confidence",()=>{
+  const state=new CatMotorSystem().update("explore",{energy:1,balance:1,targetX:.8,targetZ:-.4,targetConfidence:1},.1);
+  assert.equal(state.target.x,.8);
+  assert.equal(state.target.z,-.4);
+  assert.equal(state.targetConfidence,1);
+});
