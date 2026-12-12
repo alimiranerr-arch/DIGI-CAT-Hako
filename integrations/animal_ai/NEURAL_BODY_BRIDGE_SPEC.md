@@ -192,3 +192,8 @@ The bridge is complete only when both adapters pass executed tests against the s
 ## Multisensory attention fusion
 
 `site/brain/original/cat-multisensory-attention-system.js` combines normalized outputs from visual, auditory, olfactory, somatosensory, and vestibular adapters. It reports weighted salience, dominant channel, confidence, fused attention coordinates, active channel count, cross-channel agreement, novelty, and urgency. `CognitiveCatBrain` feeds this into cognition attention, an abstract thalamus-region signal, prefrontal preparation, and small bounded exploration/rest score biases. It consumes structured metadata only; it does not process raw camera/microphone streams or simulate biological thalamic circuitry.
+
+
+## Object tracking and short-term object permanence
+
+`site/brain/original/cat-object-tracking-system.js` maintains bounded tracks from structured visual detections. It retains briefly missing tracks with confidence decay, estimates a short-horizon position from normalized velocity metadata, and selects the strongest nearby target. `CognitiveCatBrain` feeds the selected target identity, visibility, distance, and motion magnitude into `CatWorldLearningSystems` and exposes a snapshot. It does not process camera frames, perform identity recognition, or validate real-world kinematics.
