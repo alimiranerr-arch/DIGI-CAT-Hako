@@ -167,7 +167,7 @@ loader.load(catUrl,(gltf)=>{
   catBodyController=new DigicatBodyControlAPI({root:imported,actions:catActions,mode:"basic"});
   catExpressionEngine=new DigicatExpressionEngine({root:imported});
   catBodyController.activeBasicAction=activeAction;
-  window.DIGICATBodyControl=Object.freeze({setMode:mode=>catBodyController.setMode(mode),setJointTarget:(name,target)=>catBodyController.setJointTarget(name,target),setGroupTarget:(group,target)=>catBodyController.setGroupTarget(group,target),getState:()=>catBodyController.getState(),getRigReport:()=>catBodyController.getRigReport(),getExpressionReport:()=>catExpressionEngine.getReport()});
+  window.DIGICATBodyControl=Object.freeze({setMode:mode=>catBodyController.setMode(mode),setJointTarget:(name,target)=>catBodyController.setJointTarget(name,target),setGroupTarget:(group,target)=>catBodyController.setGroupTarget(group,target),getState:()=>catBodyController.getState(),getRigReport:()=>catBodyController.getRigReport(),getExpressionReport:()=>catExpressionEngine.getReport(),setExpression:(channel,intensity)=>catExpressionEngine.setExpression(channel,intensity),clearExpressions:()=>catExpressionEngine.clearExpressions()});
   catBody.visible=false;catRoot.add(imported);catModelKind="cat.glb";
   if(gltf.animations&&gltf.animations.length){catMixer=new THREE.AnimationMixer(imported);gltf.animations.forEach(a=>catActions[a.name.toLowerCase()]=catMixer.clipAction(a));const idle=Object.keys(catActions).find(k=>k.includes("idle")||k.includes("stand"));if(idle){activeAction=catActions[idle];activeAction.play();}}
   if(catBodyController)catBodyController.activeBasicAction=activeAction;
