@@ -4,7 +4,7 @@ const clamp=(value,min=0,max=1)=>{
   const n=Number(value);
   return Number.isFinite(n)?Math.max(min,Math.min(max,n)):min;
 };
-const CHANNELS=Object.freeze([
+const signed=(value)=>{\n  const n=Number(value);\n  return Number.isFinite(n)?Math.max(-1,Math.min(1,n)):0;\n};\nconst CHANNELS=Object.freeze([
   "axialFlexor","axialExtensor",
   "forelimbFlexor","forelimbExtensor",
   "hindlimbFlexor","hindlimbExtensor",
@@ -27,7 +27,7 @@ export class MuscleActivationSystem {
     const gaitActive=input.gait!=="idle";
     const stabilize=clamp(this.baseCoactivation+(1-balance)*0.28+urgency*0.12+recovery*0.18,0,0.65);
     const pair=(value)=> {
-      const v=clamp(value,-1,1);
+      const v=signed(value);
       return [Math.max(0,v),Math.max(0,-v)];
     };
     const [axialFlex,axialExtend]=pair(joints.spineFlex);
@@ -40,8 +40,8 @@ export class MuscleActivationSystem {
       forelimbExtensor:clamp(frontExtend*(gaitActive?1:0)+stabilize),
       hindlimbFlexor:clamp(hindFlex*(gaitActive?1:0)+stabilize),
       hindlimbExtensor:clamp(hindExtend*(gaitActive?1:0)+stabilize),
-      headStabilizer:clamp(Math.abs(clamp(joints.headPitch,-1,1))*0.45+stabilize),
-      tailStabilizer:clamp(Math.abs(clamp(joints.tailCounterbalance,-1,1))*0.65+stabilize)
+      headStabilizer:clamp(Math.abs(signed(joints.headPitch))*0.45+stabilize),
+      tailStabilizer:clamp(Math.abs(signed(joints.tailCounterbalance))*0.65+stabilize)
     };
     const maxDelta=this.activationRate*t;
     for(const name of CHANNELS){
