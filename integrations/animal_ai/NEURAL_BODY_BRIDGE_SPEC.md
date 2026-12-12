@@ -18,6 +18,8 @@ Date: 2026-12-12
 - `site/brain/original/gravity-balance-system.test.js`: five tests authored for bounds, instability response, opposing correction, invalid input/time, and reset; execution pending.
 - `site/brain/original/circulation-system.js`: normalized pulse phase, pump-strength, flow, vascular-resistance, oxygen-delivery, and perfusion cue generator. It consumes respiratory, energy, hydration, activity, and stability signals.
 - `site/brain/original/circulation-system.test.js`: six tests passed in an isolated Node 22 harness; full repository integration remains untested.
+- `site/brain/original/cat-bone-marrow-system.js`: bounded abstract blood-cell support and marrow workload cues; educational only, not blood counts or hematology.
+- `site/brain/original/cat-bone-marrow-system.test.js`: five isolated Node tests for bounds, challenge response, recovery support, workload, and reset.
 - `site/brain/original/cat-splenic-coordination-system.js`: bounded abstract immune-surveillance, cell-coordination, response-mobilization, filtering-load, immune-reserve, recovery-support, and coordination-stability cues. Not spleen anatomy, blood-cell counts, pathogen identification, or clinical immune function.
 - `site/brain/original/cat-splenic-coordination-system.test.js`: five tests passed in an isolated Node 22 harness; full repository integration remains untested.
 - `site/brain/original/cat-lymphatic-system.js`: bounded abstract tissue-fluid load, lymph-return, drainage-efficiency, immune-traffic, lymphatic-load, and fluid-balance-support cues. Not lymphatic anatomy, lymph flow measurements, or clinical physiology.
