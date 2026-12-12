@@ -10,6 +10,7 @@ import { CatSensorySystem } from "./cat-sensory-system.js";
 import { CatVisualPerceptionSystem } from "./cat-visual-perception-system.js";
 import { CatAuditoryPerceptionSystem } from "./cat-auditory-perception-system.js";
 import { CatOlfactoryPerceptionSystem } from "./cat-olfactory-perception-system.js";
+import { CatScentMemorySystem } from "./cat-scent-memory-system.js";
 import { CatSomatosensorySystem } from "./cat-somatosensory-system.js";
 import { CatProprioceptionSystem } from "./cat-proprioception-system.js";
 import { CatVestibularSystem } from "./cat-vestibular-system.js";
@@ -64,6 +65,8 @@ export class CognitiveCatBrain {
     this.auditoryPerceptionState=this.auditoryPerceptionSystem.snapshot();
     this.olfactoryPerceptionSystem=new CatOlfactoryPerceptionSystem();
     this.olfactoryPerceptionState=this.olfactoryPerceptionSystem.snapshot();
+    this.scentMemorySystem=new CatScentMemorySystem();
+    this.scentMemoryState=this.scentMemorySystem.snapshot();
     this.somatosensorySystem=new CatSomatosensorySystem();
     this.somatosensoryState=this.somatosensorySystem.snapshot();
     this.proprioceptionSystem=new CatProprioceptionSystem();
@@ -99,7 +102,7 @@ export class CognitiveCatBrain {
     this.lastFeatures={};this.featuresByAction={};this.memorySystem=new CatMemorySystem();this.memories=this.memorySystem.episodes;this.emotionNeeds=new CatEmotionNeedsSystem();this.emotionState=this.emotionNeeds.snapshot();this.motorSystem=new CatMotorSystem();this.motorState=this.motorSystem.snapshot();this.sleepSystem=new CatSleepSystem();this.sleepState=this.sleepSystem.snapshot();this.homeostasisSystem=new CatHomeostasisSystem();this.homeostasisState=this.homeostasisSystem.snapshot();this.instinctSystem=new CatInstinctSystems();this.instinctState=this.instinctSystem.snapshot();this.cognitionSystem=new CatCognitionSystems();this.cognitionState=this.cognitionSystem.snapshot();this.worldLearningSystem=new CatWorldLearningSystems();this.worldLearningState=this.worldLearningSystem.snapshot();this.lifeExperienceSystem=new CatLifeExperienceSystems();this.lifeExperienceState=this.lifeExperienceSystem.snapshot();this.stimuli={visual:0,sound:0,touch:0,smell:0,balance:0};
     this.homeostasis={thirst:0,sleepPressure:0};this.t=0;
     try{const saved=JSON.parse(localStorage.getItem("digicat-original-brain")||"null");
-      if(saved?.version===1){this.lifeExperienceSystem=new CatLifeExperienceSystems(saved.lifeExperience||{});this.lifeExperienceState=this.lifeExperienceSystem.snapshot();for(const a of ACTIONS){this.values[a]=clamp(saved.values?.[a],-1,1);
+      if(saved?.version===1){this.lifeExperienceSystem=new CatLifeExperienceSystems(saved.lifeExperience||{});this.scentMemorySystem=new CatScentMemorySystem(saved.scentMemory||{});this.scentMemoryState=this.scentMemorySystem.snapshot();this.lifeExperienceState=this.lifeExperienceSystem.snapshot();for(const a of ACTIONS){this.values[a]=clamp(saved.values?.[a],-1,1);
         for(const k of Object.keys(this.weights[a]))if(Number.isFinite(saved.weights?.[a]?.[k]))this.weights[a][k]=clamp(saved.weights[a][k],-1,2);}
         this.memories=Array.isArray(saved.memories)?saved.memories.slice(-80):[];this.memorySystem.episodes=this.memories;
         if(saved.habits&&typeof saved.habits==="object")for(const a of ACTIONS)this.memorySystem.habits[a]=clamp(saved.habits[a]);}
@@ -154,6 +157,7 @@ export class CognitiveCatBrain {
     this.visualPerceptionState=this.visualPerceptionSystem.update(near.visualDetections??stimuli.visualDetections??[],delta);
     this.auditoryPerceptionState=this.auditoryPerceptionSystem.update(near.audioEvents??stimuli.audioEvents??[],delta);
     this.olfactoryPerceptionState=this.olfactoryPerceptionSystem.update(near.odorSamples??stimuli.odorSamples??[],delta);
+    this.scentMemoryState=this.scentMemorySystem.update(near.odorSamples??stimuli.odorSamples??[],delta);
     this.somatosensoryState=this.somatosensorySystem.update(near.touchEvents??stimuli.touchEvents??[],delta);
     this.proprioceptionState=this.proprioceptionSystem.update(near.jointPose??near.bodyPose??stimuli.jointPose??stimuli.bodyPose??[],delta);
     this.vestibularState=this.vestibularSystem.update(near.vestibular??near.inertialData??stimuli.vestibular??stimuli.inertialData??{},delta);
@@ -285,7 +289,8 @@ export class CognitiveCatBrain {
         this.weights[action][key]=clamp(this.weights[action][key]+.02*error*value,-1,2);
     this.values[action]=clamp(this.values[action]+.08*error,-1,1);
     this.memorySystem.reinforce(action,r,features);
-    try{localStorage.setItem("digicat-original-brain",JSON.stringify({version:1,weights:this.weights,values:this.values,memories:this.memories.slice(-80),habits:this.memorySystem.habits,lifeExperience:this.lifeExperienceSystem.exportState()}));}catch(_){}
+    this.scentMemorySystem?.reinforce(this.scentMemoryState?.lastCategory,r);
+    try{localStorage.setItem("digicat-original-brain",JSON.stringify({version:1,weights:this.weights,values:this.values,memories:this.memories.slice(-80),habits:this.memorySystem.habits,lifeExperience:this.lifeExperienceSystem.exportState(),scentMemory:this.scentMemorySystem?.exportState?.()}));}catch(_){}
   }
   stimulate(kind,intensity=.6){
     if(Object.prototype.hasOwnProperty.call(this.stimuli,kind))this.stimuli[kind]=clamp(this.stimuli[kind]+intensity);
@@ -295,7 +300,7 @@ export class CognitiveCatBrain {
   getMotorCommand(){return this.motorSystem.snapshot();}
   getCatlasLabel(voxelValue){return getCatlasLabelByVoxelValue(voxelValue);}
   findCatlasRegions(query){return findCatlasLabels(query);}
-  snapshot(){return {version:"DIGI-CAT-Brain-1.0",systems:{fluidBalance:true,thermoregulation:true,immune:true,endocrine:true,autonomic:true,cells:true,neurons:true,neuronDynamics:true,networkIntegration:true,regions:true,synapses:true,sensory:true,memory:true,emotions:true,movement:true,sleep:true,homeostasis:true,instincts:true,hunting:true,whiskers:true,soundDirection:true,grooming:true,socialRecognition:true,communication:true,scentMemory:true,spatialNavigation:true,territory:true,threatPain:true,cognition:true,worldLearning:true,lifeExperience:true,dreamSimulation:true,timeAwareness:true,routineLearning:true,objectManipulation:true,communicationLoop:true,explorationStrategy:true,stressRecovery:true,personContext:true,behaviorChaining:true,developmentHistory:true,objectPermanence:true,causeEffectLearning:true,generalization:true,worldModel:true,motionPrediction:true,socialFeedback:true,multisensoryFusion:true,uncertaintyManagement:true,habitDecay:true,personalityDevelopment:true,bodyAwareness:true,problemSolving:true,attention:true,longTermMemory:true,humanGesture:true,preference:true,expectation:true,socialLearning:true,impulseControl:true},regions:{...this.regions},neuronAtlas:this.neuronAtlas,cellAtlas:this.cellAtlas,regionAtlas:this.regionAtlas,anatomyReference:this.anatomyReference,catlasLabels:this.catlasLabels,synapses:this.synapseNetwork.snapshot(),neuronalDynamics:this.neuronDynamics.snapshot(),networkIntegration:this.networkIntegration.snapshot(),sensory:this.sensorySystem.snapshot(),virtualNeuronCounts:{...this.virtualNeuronCounts},anatomicalPopulationUnits:Object.fromEntries(Object.entries(this.anatomicalPopulations).map(([k,v])=>[k,v.length])),activity:{...this.activity},
+  snapshot(){return {version:"DIGI-CAT-Brain-1.0",systems:{fluidBalance:true,thermoregulation:true,immune:true,endocrine:true,autonomic:true,cells:true,neurons:true,neuronDynamics:true,networkIntegration:true,regions:true,synapses:true,sensory:true,memory:true,emotions:true,movement:true,sleep:true,homeostasis:true,instincts:true,hunting:true,whiskers:true,soundDirection:true,grooming:true,socialRecognition:true,communication:true,scentMemory:true,spatialNavigation:true,territory:true,threatPain:true,cognition:true,worldLearning:true,lifeExperience:true,dreamSimulation:true,timeAwareness:true,routineLearning:true,objectManipulation:true,communicationLoop:true,explorationStrategy:true,stressRecovery:true,personContext:true,behaviorChaining:true,developmentHistory:true,objectPermanence:true,causeEffectLearning:true,generalization:true,worldModel:true,motionPrediction:true,socialFeedback:true,multisensoryFusion:true,uncertaintyManagement:true,habitDecay:true,personalityDevelopment:true,bodyAwareness:true,problemSolving:true,attention:true,longTermMemory:true,humanGesture:true,preference:true,expectation:true,socialLearning:true,impulseControl:true},regions:{...this.regions},neuronAtlas:this.neuronAtlas,cellAtlas:this.cellAtlas,regionAtlas:this.regionAtlas,anatomyReference:this.anatomyReference,catlasLabels:this.catlasLabels,synapses:this.synapseNetwork.snapshot(),neuronalDynamics:this.neuronDynamics.snapshot(),networkIntegration:this.networkIntegration.snapshot(),sensory:this.sensorySystem.snapshot(),scentMemory:this.scentMemorySystem.snapshot(),virtualNeuronCounts:{...this.virtualNeuronCounts},anatomicalPopulationUnits:Object.fromEntries(Object.entries(this.anatomicalPopulations).map(([k,v])=>[k,v.length])),activity:{...this.activity},
     rates:{...this.rates},spikes:{...this.spikes},
     memories:this.memories.length,traces:this.memories.length,replayed:0,memory:this.memorySystem.snapshot(),action:this.lastAction,
     reward:this.lastReward,predictionError:this.lastPredictionError,scores:{...this.lastScores},confidence:this.lastConfidence,emotions:this.emotionNeeds.snapshot(),autonomic:this.autonomicSystem.snapshot(),endocrine:this.endocrineSystem.snapshot(),immune:this.immuneSystem.snapshot(),thermoregulation:this.thermoregulationSystem.snapshot(),fluidBalance:this.fluidBalanceSystem.snapshot(),movement:this.motorSystem.snapshot(),sleep:this.sleepSystem.snapshot(),homeostasis:this.homeostasisSystem.snapshot(),instincts:this.instinctSystem.snapshot(),cognition:this.cognitionSystem.snapshot(),worldLearning:this.worldLearningSystem.snapshot(),lifeExperience:this.lifeExperienceSystem.snapshot(),personality:{...this.worldLearningSystem.snapshot().personality},habits:{...this.memorySystem.habits},
