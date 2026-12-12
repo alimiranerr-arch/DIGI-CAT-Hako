@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {CatTendonLigamentSystem} from './cat-tendon-ligament-system.js';
+const names=['forelimbTendonLoad','hindlimbTendonLoad','axialTendonLoad','elasticRecoil','ligamentSupport','stabilitySupport','loadTransfer','tissueRecovery'];
+test('outputs stay normalized with hostile inputs',()=>{const s=new CatTendonLigamentSystem();const x=s.update({muscleIntent:{forelimbFlexor:9,hindlimbExtensor:-3},balance:Infinity,mechanicalStrain:NaN},.1);for(const k of names)assert.ok(x[k]>=0&&x[k]<=1);});
+test('muscle activation transfers into tendon load',()=>{const s=new CatTendonLigamentSystem();const low=s.update({muscleIntent:{forelimbFlexor:0,forelimbExtensor:0},muscleFiberIntent:{availableCapacity:1}},.1);const high=s.update({muscleIntent:{forelimbFlexor:1,forelimbExtensor:1},muscleFiberIntent:{availableCapacity:1}},.1);assert.ok(high.forelimbTendonLoad>low.forelimbTendonLoad);});
+test('fatigue reduces effective load transfer',()=>{const s=new CatTendonLigamentSystem();const fresh=s.update({muscleIntent:{hindlimbFlexor:1,hindlimbExtensor:1},muscleFiberIntent:{availableCapacity:1}},.1);s.reset();const tired=s.update({muscleIntent:{hindlimbFlexor:1,hindlimbExtensor:1},muscleFiberIntent:{availableCapacity:.2}},.1);assert.ok(fresh.hindlimbTendonLoad>tired.hindlimbTendonLoad);});
+test('strain and asymmetry reduce ligament support',()=>{const s=new CatTendonLigamentSystem();const good=s.update({balance:.8,mechanicalStrain:0,jointAsymmetry:0},.1);const poor=s.update({balance:.8,mechanicalStrain:1,jointAsymmetry:1},.1);assert.ok(poor.ligamentSupport<good.ligamentSupport);});
+test('reset restores a stable neutral baseline',()=>{const s=new CatTendonLigamentSystem();s.update({muscleIntent:{axialFlexor:1},mechanicalStrain:1},.1);const x=s.reset();assert.equal(x.axialTendonLoad,0);assert.equal(x.ligamentSupport,1);});
