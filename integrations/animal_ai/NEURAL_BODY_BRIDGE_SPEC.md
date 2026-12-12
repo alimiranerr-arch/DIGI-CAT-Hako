@@ -1,7 +1,7 @@
 # DIGI-CAT Neural-to-Body Bridge
 ## Technical implementation specification
 
-Status: SEMANTIC JOINT-INTENT PROTOTYPE ADDED — automated execution and real-model validation pending.
+Status: SEMANTIC JOINT AND MUSCLE-INTENT PROTOTYPES ADDED — automated execution and real-model validation pending.
 Date: 2026-12-12
 
 ## Implemented source files
