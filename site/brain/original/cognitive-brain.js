@@ -7,6 +7,7 @@ import { CatSynapseNetwork } from "./cat-synapse-network.js";
 import { CatBiophysicalNeuronNetwork } from "./cat-biophysical-neurons.js";
 import { CatNetworkIntegration } from "./cat-network-integration.js";
 import { CatSensorySystem } from "./cat-sensory-system.js";
+import { CatVisualPerceptionSystem } from "./cat-visual-perception-system.js";
 import { CatMemorySystem } from "./cat-memory-system.js";
 import { CatEmotionNeedsSystem } from "./cat-emotion-needs-system.js";
 import { CatMotorSystem } from "./cat-motor-system.js";
@@ -47,6 +48,8 @@ export class CognitiveCatBrain {
     this.anatomyReference=CAT_ANATOMY_REFERENCE;
     this.catlasLabels=CATLAS_LABEL_ATLAS;
     this.sensorySystem=new CatSensorySystem();
+    this.visualPerceptionSystem=new CatVisualPerceptionSystem();
+    this.visualPerceptionState=this.visualPerceptionSystem.snapshot();
     this.sensoryActivity=this.sensorySystem.snapshot().channels;
     this.synapseNetwork=new CatSynapseNetwork();
     this.neuronDynamics=new CatBiophysicalNeuronNetwork();
@@ -118,8 +121,9 @@ export class CognitiveCatBrain {
       socialLearning:near.socialObservation??0,
       impulseControl:near.impulseControl??(1-Math.max(f.stress,f.fear)*.55)
     },delta);
+    this.visualPerceptionState=this.visualPerceptionSystem.update(near.visualDetections??stimuli.visualDetections??[],delta);
     this.sensoryActivity=this.sensorySystem.step({
-      visual:Math.max(f.food,f.toy,f.rest,f.novelty,stimuli.visual||0,this.stimuli.visual),
+      visual:Math.max(f.food,f.toy,f.rest,f.novelty,stimuli.visual||0,this.stimuli.visual,this.visualPerceptionState.visualActivity),
       auditory:Math.max(stimuli.sound||0,this.stimuli.sound),
       touch:Math.max(stimuli.touch||0,this.stimuli.touch),
       smell:Math.max(f.food*.7,stimuli.smell||0,this.stimuli.smell),
@@ -129,9 +133,10 @@ export class CognitiveCatBrain {
       taste:Math.max(near.tasteSignal??0,stimuli.taste??0),
       proprioception:Math.max(near.proprioception??0,near.bodyAwareness??0)
     },delta);
-    this.regions.visual_cortex=this.sensoryActivity.visual;
+    this.regions.visual_cortex=Math.max(this.sensoryActivity.visual,this.visualPerceptionState.visualActivity);
     this.regions.auditory_cortex=this.sensoryActivity.auditory;
-    this.regions.somatosensory_cortex=Math.max(this.sensoryActivity.touch,this.sensoryActivity.whiskers,this.sensoryActivity.temperature);\n    this.regions.gustatory_cortex=this.sensoryActivity.taste;
+    this.regions.somatosensory_cortex=Math.max(this.sensoryActivity.touch,this.sensoryActivity.whiskers,this.sensoryActivity.temperature);
+    this.regions.gustatory_cortex=this.sensoryActivity.taste;
     this.regions.olfactory_bulb=this.sensoryActivity.smell;
     this.regions.cerebellum=Math.max(this.sensoryActivity.balance,this.sensoryActivity.proprioception);
     this.regions.hypothalamus=Math.max(f.hunger,f.lowEnergy,f.thirst,f.sleepPressure);
