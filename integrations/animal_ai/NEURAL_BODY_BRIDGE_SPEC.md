@@ -7,7 +7,7 @@ Date: 2026-12-12
 ## Implemented source files
 
 - `site/brain/original/neural-body-bridge.js`: shared `NeuralBodyBridge`, `BasicBodyAdapter`, and `AdvancedBodyAdapter`; the bridge can now register emitted commands with an injected feedback engine and forward measured feedback.
-- `site/brain/original/neural-body-bridge.test.js`: Node test cases for mode-state continuity, missing-clip fallback, unverified-rig rejection, and bounded targets.\n- `site/brain/original/joint-constraint-system.js`: normalized semantic joint-group planner with per-channel limits, rate limiting, and neutral reset.\n- `site/brain/original/joint-constraint-system.test.js`: tests for bounds, rate limits, invalid inputs, and neutral reset.\n- `site/brain/original/muscle-activation-system.js`: abstract antagonist-pair activation planner with stability co-activation and rate limits.\n- `site/brain/original/muscle-activation-system.test.js`: tests for normalized output, rate limiting, stability response, and neutral reset (execution pending).
+- `site/brain/original/neural-body-bridge.test.js`: Node test cases for mode-state continuity, missing-clip fallback, unverified-rig rejection, and bounded targets.\n- `site/brain/original/joint-constraint-system.js`: normalized semantic joint-group planner with per-channel limits, rate limiting, and neutral reset.\n- `site/brain/original/joint-constraint-system.test.js`: tests for bounds, rate limits, invalid inputs, and neutral reset.\n- `site/brain/original/muscle-activation-system.js`: abstract antagonist-pair activation planner with stability co-activation and rate limits.\n- `site/brain/original/muscle-activation-system.test.js`: five tests for normalized output, rate limiting, stability response, missing-input fallback, and neutral reset; all five passed in an isolated Node 22 harness. This is not a full repository or browser/Unity test run.
 - The tests have been authored but have NOT yet been executed in this environment.
 
 ## Purpose
@@ -90,7 +90,7 @@ The new `FeedbackLearningEngine` accepts a command through `registerCommand(comm
 
 ## Required validation gates
 
-1. Execute the new Node tests using an ES-module-compatible Node setup.
+1. Re-run all Node tests together in the repository's actual ES-module setup; the muscle planner's five tests have passed separately in an isolated Node 22 harness.
 2. Execute the complete motor, bridge, and feedback-engine test suites in the repository's actual module environment.
 3. Test Basic Mode with real licensed clips and verify missing-clip fallback.
 3. Inspect a candidate GLB/FBX and verify skin, joints, hierarchy, axes, and limits.
