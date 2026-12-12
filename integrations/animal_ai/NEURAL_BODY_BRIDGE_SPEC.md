@@ -18,6 +18,8 @@ Date: 2026-12-12
 - `site/brain/original/gravity-balance-system.test.js`: five tests authored for bounds, instability response, opposing correction, invalid input/time, and reset; execution pending.
 - `site/brain/original/circulation-system.js`: normalized pulse phase, pump-strength, flow, vascular-resistance, oxygen-delivery, and perfusion cue generator. It consumes respiratory, energy, hydration, activity, and stability signals.
 - `site/brain/original/circulation-system.test.js`: six tests passed in an isolated Node 22 harness; full repository integration remains untested.
+- `site/brain/original/cat-skin-fur-system.js`: bounded skin-contact, surface-sensitivity, coat-coverage, follicle-activity, fur-lift/motion, hydration, and insulation-proxy cues; consumes external regional contact metadata and is not anatomical skin or hair-growth physiology.
+- `site/brain/original/cat-skin-fur-system.test.js`: five isolated Node tests for bounds, contact response, fur-lift cues, coat-coverage proxy, and reset.
 - `site/brain/original/cat-tendon-ligament-system.js`: bounded abstract tendon load-transfer, elastic recoil, ligament support, stability, and tissue-recovery cues; not anatomical force or injury prediction.
 - `site/brain/original/cat-tendon-ligament-system.test.js`: five isolated Node tests for bounds, muscle-to-tendon transfer, fatigue scaling, strain response, and reset.
 - `site/brain/original/cat-muscle-fiber-system.js`: bounded abstract slow/fast fiber recruitment, activation load, fatigue, recovery, available-capacity, and coordination cues; not measured muscle force or validated feline physiology.
