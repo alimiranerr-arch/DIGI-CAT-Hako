@@ -123,7 +123,11 @@ export class CognitiveCatBrain {
       auditory:Math.max(stimuli.sound||0,this.stimuli.sound),
       touch:Math.max(stimuli.touch||0,this.stimuli.touch),
       smell:Math.max(f.food*.7,stimuli.smell||0,this.stimuli.smell),
-      balance:Math.max(stimuli.balance||0,this.stimuli.balance)
+      balance:Math.max(stimuli.balance||0,this.stimuli.balance),
+      whiskers:Math.max(near.whiskerSignal??0,near.proximity??0),
+      temperature:Math.max(near.temperatureSignal??0,stimuli.temperature??0),
+      taste:Math.max(near.tasteSignal??0,stimuli.taste??0),
+      proprioception:Math.max(near.proprioception??0,near.bodyAwareness??0)
     },delta);
     this.regions.visual_cortex=this.sensoryActivity.visual;
     this.regions.auditory_cortex=this.sensoryActivity.auditory;
