@@ -206,3 +206,11 @@ The bridge is complete only when both adapters pass executed tests against the s
 - Öğrenme, `CognitiveCatBrain.learn(action, reward)` çağrısıyla gelen sonuçtan beslenir; sonraki karar puanına küçük, güvenle ağırlıklandırılmış bir etki uygular.
 - Kayıt sayısı 64 ile sınırlıdır ve yerel beyin durumu ile dışa/içe aktarılabilir.
 - Bu, basit çevrimiçi pekiştirmeli öğrenme prototipidir; derin öğrenme, gerçek kedi bilişi veya biyolojik öğrenme doğrulaması değildir.
+
+
+## Öngörülü hareket ve hedef yönelimi
+
+- `CognitiveCatBrain`, seçilen eylemin tahmin edilmiş sonucunu ve güvenini motor sisteme iletir.
+- `CatMotorSystem`, öğrenilmiş sonuçla yaklaşma hızını en fazla yaklaşık %12 oranında ayarlar; engel ve denge refleksleri bu ayardan önce gelir.
+- Nesne takip sisteminin tahmini normalize koordinatları, dışarıdan `near.targetX/targetZ` verilmediğinde sınırlı yön komutlarına dönüştürülür. Hedef güveni motor çıktısında korunur.
+- Bunlar yazılım prototipi düzeyindedir; kamera algısı, rig, fizik ve gerçek hayvan hareketi üzerinde uçtan uca doğrulanmış değildir.
