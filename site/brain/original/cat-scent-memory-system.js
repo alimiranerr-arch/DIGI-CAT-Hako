@@ -2,7 +2,10 @@ const clamp=(v,min=0,max=1)=>{const n=Number(v);return Number.isFinite(n)?Math.m
 const CATEGORIES=new Set(["food","cat_scent","human_scent","plant","outdoor","cleaning_product","smoke_like","unknown"]);
 /** Small bounded category-level experience store; not biological olfactory memory. */
 export class CatScentMemorySystem{
- constructor(saved={}){this.entries=Array.isArray(saved.entries)?saved.entries.filter(e=>e&&CATEGORIES.has(e.category)).slice(-80).map(e=>({category:e.category,exposures:Math.max(1,Math.floor(clamp(e.exposures,1,100000))),familiarity:clamp(e.familiarity),lastReward:clamp(e.lastReward,-1,1),lastSeen:Math.max(0,Number(e.lastSeen)||0)})):[];this.clock=Math.max(0,Number(saved.clock)||0);this.consolidationCount=Math.max(0,Math.floor(Number(saved.consolidationCount)||0));this.lastCategory="unknown";this.lastRecall=null;}
+ constructor(saved={}){this.entries=Array.isArray(saved.entries)?saved.entries.filter(e=>e&&CATEGORIES.has(e.category)).slice(-80).map(e=>({category:e.category,exposures:Math.max(1,Math.floor(clamp(e.exposures,1,100000))),familiarity:clamp(e.familiarity),lastReward:clamp(e.lastReward,-1,1),lastSeen:Math.max(0,Number(e.lastSeen)||0)})):[];this.clock=Math.max(0,Number(saved.clock)||0);this.consolidationCount=Math.max(0,Math.floor(Number(saved.consolidationCount)||0));this.lastCategory="unknown";this.lastRecall=null;
+  const recalled=this.entries.reduce((best,e)=>!best||e.lastSeen>best.lastSeen?e:best,null);
+  if(recalled){this.lastCategory=recalled.category;this.lastRecall={category:recalled.category,familiarity:recalled.familiarity,exposures:recalled.exposures,lastReward:recalled.lastReward,confidence:recalled.familiarity};}
+ }
  update(samples=[],dt=1/60){
   this.clock+=clamp(dt,0,.1);const list=Array.isArray(samples)?samples.slice(0,24):[];let best=null,bestWeight=0;
   for(const s of list){if(!s||typeof s!=="object")continue;if(!CATEGORIES.has(s.category))continue;const category=s.category;const weight=clamp(s.confidence)*clamp(s.intensity);if(weight<=.05)continue;
