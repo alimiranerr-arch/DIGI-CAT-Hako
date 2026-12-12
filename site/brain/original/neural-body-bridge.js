@@ -105,7 +105,8 @@ export class NeuralBodyBridge {
       muscleIntent,
       respiratoryIntent,
       nutritionIntent,
-      balance: clamp(movement.balance, 0, 1),
+      gravityIntent,
+      balance: gravityIntent.stability,
       reflex: typeof movement.reflex === "string" ? movement.reflex : "none",
       reasonCodes: Object.freeze([String(result.action)]),
       timestamp: this.sequence
