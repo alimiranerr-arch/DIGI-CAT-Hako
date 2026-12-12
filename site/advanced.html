@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<title>DIGI-CAT — Advanced Gelişim Kaydı</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#101d2d;--line:#26384d;--text:#edf4ff;--muted:#a5b5c9;--cyan:#67d5e8;--green:#72d6a0;--amber:#f3c46b;--red:#f18b8b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#17304a 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.65 system-ui,Segoe UI,sans-serif}.wrap{width:min(1100px,92%);margin:auto}.top{padding:24px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{font-weight:800;letter-spacing:.08em}.top a{color:var(--cyan);text-decoration:none}.hero{padding:58px 0 32px}.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:.18em;font-weight:800}.hero h1{font-size:clamp(36px,6vw,64px);line-height:1.04;margin:12px 0}.hero p{color:var(--muted);max-width:780px;font-size:17px}.notice{border:1px solid #765d36;background:#2a2419;border-radius:14px;padding:16px;margin:22px 0}.notice strong{color:var(--amber)}h2{font-size:25px;margin:38px 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}.card{background:linear-gradient(145deg,#122338,#0c1726);border:1px solid var(--line);border-radius:16px;padding:18px}.card h3{margin:8px 0}.card p,.card li{color:var(--muted)}.status{display:inline-block;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:800;letter-spacing:.06em}.done{background:#153629;color:var(--green)}.partial{background:#382d18;color:var(--amber)}.planned{background:#1d2e45;color:#a9c8f4}.blocked{background:#3a2026;color:var(--red)}ul{padding-left:19px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.foot{margin:42px 0 26px;border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:13px}a{color:var(--cyan)}
+</style>
+</head>
+<body>
+<header class="top wrap"><div class="brand">DIGI-CAT / ADVANCED</div><nav><a href="../index.html">3D Laboratuvar</a> · <a href="./index.html">Platform</a> · <a href="https://github.com/alimiranerr-arch/DIGI-CAT-Hako">Kaynak kod</a></nav></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">GELİŞİM VE ÖZELLİK TAKİP KAYDI</div><h1>Advanced<br>Gelişim Defteri</h1><p>Bu sayfa DIGI-CAT için konuşulan, planlanan, kodlanan ve doğrulanan özellikleri tek yerde takip eder. Bir özellik yalnızca fikir olarak konuşuldu diye tamamlandı sayılmaz; gerçek model ve çalışma ortamında doğrulama ayrıca belirtilir.</p></section>
+<div class="notice"><strong>Önemli 3D varlık engeli:</strong> Hedeflenen 1.000 animasyonlu gerçekçi kedi modeli/animasyon paketi şu an elde değil. Önceki üretim denemesi sonuç vermedi ve teslim edilmiş, doğrulanmış bir 1.000 animasyon paketi bulunmuyor. Bu nedenle 1.000 animasyon varmış gibi gösterilmeyecek. Yeni model veya lisansı doğrulanmış animasyon kaynağı bulunana kadar bu kalem engelli durumda.</div>
+
+<h2>Mevcut yazılım prototipleri</h2>
+<div class="grid">
+<article class="card"><div class="row"><h3>Bilişsel beyin</h3><span class="status partial">PROTOTİP</span></div><p>JavaScript ve Python tarafında davranış/karar modelleri mevcut. Bunlar gerçek kedi beyninin kopyası veya bilinç modeli değildir; biyolojik ölçekte doğrulanmış değiller.</p></article>
+<article class="card"><div class="row"><h3>Basic / Advanced Body Control</h3><span class="status partial">KODLANDI · MODELDE DOĞRULANMADI</span></div><p>Basic Mode animasyon kliplerini seçer; Advanced Body Mode iskelet kemik gruplarına hedefler gönderir. Gerçek modelin kemik adları, eksenleri, limitleri, IK ve denge sistemi kalibre edilmedi.</p></article>
+<article class="card"><div class="row"><h3>Yüz ve refleks motoru</h3><span class="status partial">KODLANDI · MORPH GEREKLİ</span></div><p>Morph target keşfi, ifade kanalları, yumuşatma ve irkilme darbesi prototipi var. Gerçek yüz kası modeli değildir; uygun morph target içeren GLB üzerinde doğrulama bekliyor.</p></article>
+<article class="card"><div class="row"><h3>Animal-AI bağlantısı</h3><span class="status partial">KISMİ ENTEGRASYON</span></div><p>Python köprüsü ve Unity/WebGL kaynak uyarlamaları mevcut. Tam Unity derlemesi, gerçek WebGL çalışma testi ve modelin Animal-AI ajanına tam bağlanması doğrulanmış değil.</p></article>
+</div>
+
+<h2>İlk modelin biyolojik kapsamı</h2>
+<div class="grid">
+<article class="card"><div class="row"><h3>Kan ve dolaşım</h3><span class="status planned">PLANLANDI</span></div><ul><li>Kan/plazma ve hücresel bileşenlerin görselleştirilmesi</li><li>Kalp pompalaması, damar akışı, basınç ve direnç</li><li>Oksijenin taşınması ve dokulara bırakılması</li></ul></article>
+<article class="card"><div class="row"><h3>Solunum ve gaz değişimi</h3><span class="status planned">PLANLANDI</span></div><ul><li>Akciğer mekaniği ve solunum ritmi</li><li>Oksijen-karbondioksit dengesi</li><li>Solunum ile dolaşımın ortak çalışması</li></ul></article>
+<article class="card"><div class="row"><h3>Yerçekimi ve sıvı fiziği</h3><span class="status planned">PLANLANDI</span></div><ul><li>Yerçekimi, ağırlık merkezi ve denge</li><li>Hesaplamalı sıvı akışı ve basınç</li><li>Organ/doku hareketleriyle fizik etkileşimi</li></ul></article>
+<article class="card"><div class="row"><h3>Bağışıklık ve hastalık</h3><span class="status planned">PLANLANDI</span></div><ul><li>Doğuştan ve kazanılmış bağışıklık</li><li>Bağışıklık hücreleri, antikor ve hafıza</li><li>Enfeksiyon, ateş, iltihap ve iyileşme</li><li>Yorgunluk, stres, beslenme ve dinlenmeyle ilişkiler</li></ul></article>
+<article class="card"><div class="row"><h3>Isı düzenleme ve çevre</h3><span class="status planned">PLANLANDI</span></div><ul><li>Sıcak/soğuk algısı ve vücut ısısı</li><li>Güneşli alan, sıcak yatak, gölge ve serin yer tercihleri</li><li>Aşırı sıcakta güvenli serinleme davranışı</li><li>Nem, hava akımı ve suya temas</li></ul></article>
+<article class="card"><div class="row"><h3>Büyüme ve yaşam döngüsü</h3><span class="status planned">PLANLANDI</span></div><ul><li>Yenidoğan, yavru, genç, yetişkin ve yaşlı evreleri</li><li>Kas, kemik, organ, diş ve tüy gelişimi</li><li>Yaşa göre hareket, öğrenme ve sağlık değişimleri</li></ul></article>
+<article class="card"><div class="row"><h3>Sindirim ve enerji</h3><span class="status planned">PLANLANDI</span></div><ul><li>Besin tüketimi, sindirim ve emilim</li><li>Enerji dengesi, susuzluk ve metabolizma</li><li>Bağırsak mikrobiyotası için kaynaklı bilgi modeli</li></ul></article>
+<article class="card"><div class="row"><h3>Böbrek ve boşaltım</h3><span class="status planned">PLANLANDI</span></div><ul><li>Su ve elektrolit dengesi</li><li>Böbrek işlevleri ve idrar üretimi</li></ul></article>
+<article class="card"><div class="row"><h3>Hormon sistemi</h3><span class="status planned">PLANLANDI</span></div><ul><li>Tiroid, adrenal bezler ve insülin</li><li>Büyüme, stres ve metabolik düzenleme</li></ul></article>
+<article class="card"><div class="row"><h3>Kas, iskelet ve eklemler</h3><span class="status planned">PLANLANDI</span></div><ul><li>Kas yorgunluğu ve toparlanma</li><li>Eklem hareketleri, denge ve yaşa bağlı değişim</li><li>Gerçek rig üzerinde kalibrasyon ihtiyacı</li></ul></article>
+<article class="card"><div class="row"><h3>Uyku ve biyolojik saat</h3><span class="status planned">PLANLANDI</span></div><ul><li>Uyku evreleri ve dinlenme</li><li>Gün-gece ritmi ve hafıza pekiştirme</li></ul></article>
+<article class="card"><div class="row"><h3>Duyu ve sinir sistemi</h3><span class="status planned">PLANLANDI</span></div><ul><li>Görme, işitme, koku, tat ve dokunma</li><li>Bıyık, basınç, sıcaklık ve refleksler</li><li>Ağrı ve stres tepkilerinin grafik olmayan eğitsel modeli</li></ul></article>
+<article class="card"><div class="row"><h3>Üreme anatomisi ve gelişim</h3><span class="status planned">PLANLANDI</span></div><ul><li>Erkek/dişi anatomisinin ayrı, veterinerlik odaklı modeli</li><li>Erkek kedilerde testislerin sıcaklık düzenlemesi</li><li>Yaş ve sağlıkla ilişkili gelişim</li></ul></article>
+<article class="card"><div class="row"><h3>Biyolojik hafıza ve kişilik</h3><span class="status planned">PLANLANDI</span></div><ul><li>Deneyim, öğrenme ve tercih geçmişi</li><li>Bireysel davranış farklılıkları</li><li>Sağlık ve büyüme geçmişinin kaydı</li></ul></article>
+</div>
+
+<h2>Kurumsal ürün ve güvenlik</h2>
+<div class="grid">
+<article class="card"><div class="row"><h3>Cihaz lisansı</h3><span class="status planned">PLANLANDI</span></div><p>İlk kurulumda kurum onaylı cihaz kaydı; her açılışta sunucu doğrulaması; cihaz adı ve uygulamaya özel cihaz kimliği karşılaştırması. Uyuşmazlıkta hassas özellikler askıya alınır ve yönetici incelemesi istenir.</p></article>
+<article class="card"><div class="row"><h3>Konum / ağ doğrulaması</h3><span class="status planned">PLANLANDI</span></div><p>Yalnızca kurumun açıkça onayladığı asgari doğrulama verileri kullanılacak. Sürekli gizli konum takibi yapılmayacak. Cihaz adı tek başına güvenilir kimlik sayılmayacak.</p></article>
+<article class="card"><div class="row"><h3>Sunucu güvenliği</h3><span class="status planned">PLANLANDI</span></div><p>Sunucu tarafı lisans ve yetki kontrolü, şifreli bağlantı, imzalı güncellemeler, rol tabanlı erişim ve denetim kayıtları. Kilitleme veri silme veya kendini imha etme anlamına gelmeyecek.</p></article>
+<article class="card"><div class="row"><h3>Halka açık / kurumsal ayrımı</h3><span class="status planned">PLANLANDI</span></div><p>Halka açık sürüm güvenli, grafik olmayan eğitim deneyimi sunacak. Kurumsal sürüm doğrulanmış akademik/veterinerlik araçları ve yetkili erişim sunacak.</p></article>
+</div>
+
+<h2>Varlık ve doğrulama engelleri</h2>
+<div class="grid">
+<article class="card"><div class="row"><h3>1.000 animasyonlu model paketi</h3><span class="status blocked">ENGELLİ</span></div><p>Önceki üretim girişimi çalışmadı. Şu an 1.000 animasyonlu doğrulanmış model yok. Yeni varlık seçimi; gerçek rig, animasyon kalitesi, kullanım lisansı ve dosya bütünlüğü incelenerek yapılacak.</p></article>
+<article class="card"><div class="row"><h3>Gerçek biyolojik doğrulama</h3><span class="status planned">GEREKLİ</span></div><p>Fizyolojik parametreler veterinerlik ve bilimsel kaynaklarla doğrulanmadan klinik doğruluk veya gerçek hayvan davranışının birebir kopyası iddia edilmeyecek.</p></article>
+</div>
+<footer class="foot">Kayıt ilkesi: fikir ≠ kodlandı ≠ entegre edildi ≠ test edildi ≠ bilimsel olarak doğrulandı. Her yeni özellik bu ayrımla güncellenecek. Son düzenleme: 12 Aralık 2026.</footer>
+</main>
+</body>
+</html>
