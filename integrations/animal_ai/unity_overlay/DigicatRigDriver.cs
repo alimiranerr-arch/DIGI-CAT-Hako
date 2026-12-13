@@ -27,6 +27,13 @@ public sealed class DigicatRigDriver : MonoBehaviour
     [SerializeField] private JointBinding rightFront = new JointBinding();
     [SerializeField] private JointBinding leftHind = new JointBinding();
     [SerializeField] private JointBinding rightHind = new JointBinding();
+
+    [Header("Optional multi-joint limb chains — proximal to distal")]
+    [Tooltip("If assigned, this chain replaces the matching single-bone binding above.")]
+    [SerializeField] private JointBinding[] leftFrontChain = Array.Empty<JointBinding>();
+    [SerializeField] private JointBinding[] rightFrontChain = Array.Empty<JointBinding>();
+    [SerializeField] private JointBinding[] leftHindChain = Array.Empty<JointBinding>();
+    [SerializeField] private JointBinding[] rightHindChain = Array.Empty<JointBinding>();
     [SerializeField] private JointBinding[] tailSegments = Array.Empty<JointBinding>();
 
     [Header("Safety")]
@@ -46,6 +53,10 @@ public sealed class DigicatRigDriver : MonoBehaviour
         Capture(rightFront);
         Capture(leftHind);
         Capture(rightHind);
+        CaptureAll(leftFrontChain);
+        CaptureAll(rightFrontChain);
+        CaptureAll(leftHindChain);
+        CaptureAll(rightHindChain);
         if (tailSegments != null)
             foreach (var segment in tailSegments) Capture(segment);
         initialized = true;
@@ -76,10 +87,10 @@ public sealed class DigicatRigDriver : MonoBehaviour
 
         // JointConstraintSystem already encodes the gait phase in these channels.
         // Do not multiply by another gait wave here; that would distort the cycle.
-        Apply(leftFront, forelimbDrive * drive, dt);
-        Apply(rightFront, -forelimbDrive * drive, dt);
-        Apply(leftHind, hindlimbDrive * drive, dt);
-        Apply(rightHind, -hindlimbDrive * drive, dt);
+        ApplyLimb(leftFront, leftFrontChain, forelimbDrive * drive, dt);
+        ApplyLimb(rightFront, rightFrontChain, -forelimbDrive * drive, dt);
+        ApplyLimb(leftHind, leftHindChain, hindlimbDrive * drive, dt);
+        ApplyLimb(rightHind, rightHindChain, -hindlimbDrive * drive, dt);
 
         if (tailSegments == null || tailSegments.Length == 0) return;
         for (int i = 0; i < tailSegments.Length; i++)
@@ -96,12 +107,30 @@ public sealed class DigicatRigDriver : MonoBehaviour
         float dt = Mathf.Clamp(deltaTime, 0f, 0.05f);
         Apply(spine, 0f, dt);
         Apply(head, 0f, dt);
-        Apply(leftFront, 0f, dt);
-        Apply(rightFront, 0f, dt);
-        Apply(leftHind, 0f, dt);
-        Apply(rightHind, 0f, dt);
+        ApplyLimb(leftFront, leftFrontChain, 0f, dt);
+        ApplyLimb(rightFront, rightFrontChain, 0f, dt);
+        ApplyLimb(leftHind, leftHindChain, 0f, dt);
+        ApplyLimb(rightHind, rightHindChain, 0f, dt);
         if (tailSegments != null)
             foreach (var segment in tailSegments) Apply(segment, 0f, dt);
+    }
+
+    private void ApplyLimb(JointBinding fallback, JointBinding[] chain, float value, float deltaTime)
+    {
+        if (chain != null && chain.Length > 0)
+        {
+            foreach (var joint in chain) Apply(joint, value, deltaTime);
+        }
+        else
+        {
+            Apply(fallback, value, deltaTime);
+        }
+    }
+
+    private void CaptureAll(JointBinding[] bindings)
+    {
+        if (bindings == null) return;
+        foreach (var binding in bindings) Capture(binding);
     }
 
     private void Capture(JointBinding binding)
