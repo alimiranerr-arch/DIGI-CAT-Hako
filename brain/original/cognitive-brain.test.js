@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { CognitiveCatBrain, REGION_LABELS } from "./cognitive-brain.js";
+import { CognitiveCatBrain as BrowserCognitiveCatBrain } from "../../site/brain/original/cognitive-brain.js";
 import { CatSynapseNetwork } from "./cat-synapse-network.js";
 import { CatBiophysicalNeuronNetwork, nmdaVoltageBlock, applySynapticPlasticity, CAT_NEURAL_PATHWAYS } from "./cat-biophysical-neurons.js";
 import { CatSensorySystem } from "./cat-sensory-system.js";
@@ -905,7 +906,8 @@ test("motor output preserves bounded target confidence",()=>{
 
 
 test("brain reward feedback updates the matching predictive action context",()=>{
-  const b=brain();
+  globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
+  const b=new BrowserCognitiveCatBrain();
   b.step(.016,{hunger:5,energy:90,curiosity:85,stress:0},{toy:1,novelty:.8,visualDetections:[{id:"toy-1",type:"toy",confidence:.95,x:.7,y:.45,width:.1,height:.1,distance:.25}]});
   const action=b.lastAction;
   const context=b.lastPredictiveContexts[action];
@@ -919,12 +921,12 @@ test("brain reward feedback updates the matching predictive action context",()=>
 test("brain persists predictive outcome records and restores them on startup",()=>{
   let stored=null;
   globalThis.localStorage={getItem:()=>stored,setItem:(key,value)=>{if(key==="digicat-original-brain")stored=value;}};
-  const first=new CognitiveCatBrain();
+  const first=new BrowserCognitiveCatBrain();
   first.step(.016,{hunger:5,energy:90,curiosity:85,stress:0},{toy:1,novelty:.8});
   const action=first.lastAction,context=first.lastPredictiveContexts[action];
   first.learn(action,.9);
   const before=first.predictiveLearningSystem.predict(action,context).prediction;
-  const restored=new CognitiveCatBrain();
+  const restored=new BrowserCognitiveCatBrain();
   const after=restored.predictiveLearningSystem.predict(action,context).prediction;
   assert.ok(before>0);
   assert.equal(after,before);
