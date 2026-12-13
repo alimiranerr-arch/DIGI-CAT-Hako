@@ -13,7 +13,9 @@ Required transform assignments in Unity:
 - Left/right hind: hip or upper hindlimb control bones.
 - Tail segments: ordered from base to tip.
 
-Recommended later additions (not yet driven by this first adapter): jaw, ears, eyelids, paws/toes, individual spine sections, lower limb joints, and facial blend shapes.
+Optional articulated limb chains can now be assigned instead of the four single-bone limb bindings. For each limb, populate its chain array in proximal-to-distal order (for example, shoulder → elbow → wrist on a front limb, or hip → knee → hock on a hind limb). Each entry has its own local axis, sign, and angular limit. When a chain array is non-empty, it replaces that limb's single-bone fallback. This is a configurable rigging interface, not a claim that one generic signal reproduces every joint's real feline biomechanics.
+
+Recommended later additions (not yet driven): jaw, ears, eyelids, paws/toes, additional spine sections, and facial blend shapes. Multi-joint limb chains are now supported as configurable bindings, but their gait coordination still needs model-specific calibration.
 
 ## Unity setup
 1. Import the rigged GLB into the Unity project.
