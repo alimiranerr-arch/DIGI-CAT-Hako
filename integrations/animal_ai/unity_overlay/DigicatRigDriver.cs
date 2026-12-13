@@ -69,17 +69,17 @@ public sealed class DigicatRigDriver : MonoBehaviour
 
         float dt = Mathf.Clamp(deltaTime, 0f, 0.05f);
         float phase = Mathf.Clamp01(gaitPhase) * Mathf.PI * 2f;
-        float gaitWave = Mathf.Sin(phase);
         float drive = Mathf.Clamp01(speed);
 
         Apply(spine, spineFlex, dt);
         Apply(head, headPitch, dt);
 
-        // Opposing limb phases create a simple alternating gait placeholder.
-        Apply(leftFront, forelimbDrive * gaitWave * drive, dt);
-        Apply(rightFront, -forelimbDrive * gaitWave * drive, dt);
-        Apply(leftHind, hindlimbDrive * gaitWave * drive, dt);
-        Apply(rightHind, -hindlimbDrive * gaitWave * drive, dt);
+        // JointConstraintSystem already encodes the gait phase in these channels.
+        // Do not multiply by another gait wave here; that would distort the cycle.
+        Apply(leftFront, forelimbDrive * drive, dt);
+        Apply(rightFront, -forelimbDrive * drive, dt);
+        Apply(leftHind, hindlimbDrive * drive, dt);
+        Apply(rightHind, -hindlimbDrive * drive, dt);
 
         if (tailSegments == null || tailSegments.Length == 0) return;
         for (int i = 0; i < tailSegments.Length; i++)
