@@ -1,0 +1,126 @@
+using System;
+using UnityEngine;
+
+/// <summary>
+/// Model-specific rig adapter for a skinned cat model.
+/// Assign the transforms from a Blender-exported armature in the Inspector.
+/// Inputs are normalized semantic intents; all angular limits are configurable.
+/// This component does not assume universal feline bone names.
+/// </summary>
+[DisallowMultipleComponent]
+public sealed class DigicatRigDriver : MonoBehaviour
+{
+    [Serializable]
+    public sealed class JointBinding
+    {
+        public Transform bone;
+        public Vector3 localAxis = Vector3.right;
+        [Range(0f, 90f)] public float maxDegrees = 20f;
+        [Range(-1f, 1f)] public float sign = 1f;
+        [NonSerialized] public Quaternion restLocalRotation;
+    }
+
+    [Header("Rig bindings — assign bones from the imported armature")]
+    [SerializeField] private JointBinding spine = new JointBinding();
+    [SerializeField] private JointBinding head = new JointBinding();
+    [SerializeField] private JointBinding leftFront = new JointBinding();
+    [SerializeField] private JointBinding rightFront = new JointBinding();
+    [SerializeField] private JointBinding leftHind = new JointBinding();
+    [SerializeField] private JointBinding rightHind = new JointBinding();
+    [SerializeField] private JointBinding[] tailSegments = Array.Empty<JointBinding>();
+
+    [Header("Safety")]
+    [SerializeField, Range(0f, 1f)] private float outputScale = 0.65f;
+    [SerializeField, Range(0f, 20f)] private float maxDegreesPerSecond = 120f;
+
+    private bool initialized;
+
+    private void Awake() => CaptureRestPose();
+
+    /// <summary>Capture the imported model's neutral pose before applying brain output.</summary>
+    public void CaptureRestPose()
+    {
+        Capture(spine);
+        Capture(head);
+        Capture(leftFront);
+        Capture(rightFront);
+        Capture(leftHind);
+        Capture(rightHind);
+        if (tailSegments != null)
+            foreach (var segment in tailSegments) Capture(segment);
+        initialized = true;
+    }
+
+    /// <summary>
+    /// Apply bounded normalized outputs from NeuralBodyBridge.
+    /// Values are expected in [-1,1], gaitPhase in [0,1], speed in [0,1].
+    /// </summary>
+    public void ApplySemanticPose(
+        float spineFlex,
+        float forelimbDrive,
+        float hindlimbDrive,
+        float headPitch,
+        float tailCounterbalance,
+        float gaitPhase,
+        float speed,
+        float deltaTime)
+    {
+        if (!initialized) CaptureRestPose();
+
+        float dt = Mathf.Clamp(deltaTime, 0f, 0.05f);
+        float phase = Mathf.Clamp01(gaitPhase) * Mathf.PI * 2f;
+        float gaitWave = Mathf.Sin(phase);
+        float drive = Mathf.Clamp01(speed);
+
+        Apply(spine, spineFlex, dt);
+        Apply(head, headPitch, dt);
+
+        // Opposing limb phases create a simple alternating gait placeholder.
+        Apply(leftFront, forelimbDrive * gaitWave * drive, dt);
+        Apply(rightFront, -forelimbDrive * gaitWave * drive, dt);
+        Apply(leftHind, hindlimbDrive * gaitWave * drive, dt);
+        Apply(rightHind, -hindlimbDrive * gaitWave * drive, dt);
+
+        if (tailSegments == null || tailSegments.Length == 0) return;
+        for (int i = 0; i < tailSegments.Length; i++)
+        {
+            float segmentWeight = (i + 1f) / tailSegments.Length;
+            float wave = Mathf.Sin(phase - i * 0.35f);
+            Apply(tailSegments[i], tailCounterbalance * segmentWeight + wave * drive * 0.12f, dt);
+        }
+    }
+
+    public void ReturnToRest(float deltaTime)
+    {
+        if (!initialized) return;
+        float dt = Mathf.Clamp(deltaTime, 0f, 0.05f);
+        Apply(spine, 0f, dt);
+        Apply(head, 0f, dt);
+        Apply(leftFront, 0f, dt);
+        Apply(rightFront, 0f, dt);
+        Apply(leftHind, 0f, dt);
+        Apply(rightHind, 0f, dt);
+        if (tailSegments != null)
+            foreach (var segment in tailSegments) Apply(segment, 0f, dt);
+    }
+
+    private void Capture(JointBinding binding)
+    {
+        if (binding != null && binding.bone != null)
+            binding.restLocalRotation = binding.bone.localRotation;
+    }
+
+    private void Apply(JointBinding binding, float normalized, float deltaTime)
+    {
+        if (binding == null || binding.bone == null) return;
+        float value = Mathf.Clamp(normalized, -1f, 1f) * outputScale;
+        float degrees = value * Mathf.Clamp(binding.maxDegrees, 0f, 90f) *
+                        Mathf.Clamp(binding.sign, -1f, 1f);
+        Vector3 axis = binding.localAxis.sqrMagnitude > 0.0001f
+            ? binding.localAxis.normalized : Vector3.right;
+        Quaternion target = binding.restLocalRotation * Quaternion.AngleAxis(degrees, axis);
+        float maxStep = maxDegreesPerSecond * Mathf.Clamp(deltaTime, 0f, 0.05f);
+        binding.bone.localRotation = Quaternion.RotateTowards(
+            binding.bone.localRotation, target, maxStep);
+    }
+}
