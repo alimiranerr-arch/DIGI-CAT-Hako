@@ -123,6 +123,9 @@ public sealed class DigicatRigCommandReceiver : MonoBehaviour
                 LimbSignalValue(limbs.rightFront),
                 LimbSignalValue(limbs.leftHind),
                 LimbSignalValue(limbs.rightHind),
+                ClampSigned(command.jointIntent.forelimbDrive),
+                ClampSigned(command.jointIntent.hindlimbDrive),
+                Mathf.Clamp01(command.locomotion.speed),
                 Time.deltaTime);
         }
 
