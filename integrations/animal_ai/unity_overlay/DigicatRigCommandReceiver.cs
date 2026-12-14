@@ -16,6 +16,7 @@ public sealed class DigicatRigCommandReceiver : MonoBehaviour
         public string intent;
         public JointIntent jointIntent;
         public Locomotion locomotion;
+        public LimbGaitIntent limbGaitIntent;
     }
 
     [Serializable]
@@ -34,6 +35,32 @@ public sealed class DigicatRigCommandReceiver : MonoBehaviour
         public string gait;
         public float speed;
         public float gaitPhase;
+    }
+
+    [Serializable]
+    private sealed class LimbSignal
+    {
+        public float phase;
+        public float stance;
+        public float swing;
+    }
+
+    [Serializable]
+    private sealed class LimbSet
+    {
+        public LimbSignal leftFront;
+        public LimbSignal rightFront;
+        public LimbSignal leftHind;
+        public LimbSignal rightHind;
+    }
+
+    [Serializable]
+    private sealed class LimbGaitIntent
+    {
+        public string gait;
+        public bool active;
+        public float speed;
+        public LimbSet limbs;
     }
 
     [SerializeField] private DigicatRigDriver rigDriver;
@@ -86,6 +113,19 @@ public sealed class DigicatRigCommandReceiver : MonoBehaviour
             Mathf.Clamp01(command.locomotion.speed),
             Time.deltaTime);
 
+        // Older command producers may omit limbGaitIntent; retain their existing behavior.
+        if (command.limbGaitIntent != null && command.limbGaitIntent.active &&
+            command.limbGaitIntent.limbs != null)
+        {
+            var limbs = command.limbGaitIntent.limbs;
+            rigDriver.ApplyQuadrupedGaitOffsets(
+                LimbSignalValue(limbs.leftFront),
+                LimbSignalValue(limbs.rightFront),
+                LimbSignalValue(limbs.leftHind),
+                LimbSignalValue(limbs.rightHind),
+                Time.deltaTime);
+        }
+
         lastSequence = command.sequence;
         lastCommandTime = Time.unscaledTime;
         hasCommand = true;
@@ -100,6 +140,12 @@ public sealed class DigicatRigCommandReceiver : MonoBehaviour
             rigDriver.ReturnToRest(Time.deltaTime);
             hasCommand = false;
         }
+    }
+
+    private static float LimbSignalValue(LimbSignal signal)
+    {
+        if (signal == null) return 0f;
+        return Mathf.Clamp01(signal.stance) - Mathf.Clamp01(signal.swing);
     }
 
     private static float ClampSigned(float value)
