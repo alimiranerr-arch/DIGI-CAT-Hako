@@ -71,3 +71,29 @@ test("neutral resets all semantic channels immediately", () => {
     tailCounterbalance: 0
   });
 });
+
+test("balance corrections add bounded posture biases to semantic joints", () => {
+  const system = new JointConstraintSystem({ maxRate: 10 });
+  const result = system.update({
+    locomotion: { gait: "idle", speed: 0, stride: 0, gaitPhase: 0 },
+    balance: 1,
+    balanceCorrectionX: 1,
+    balanceCorrectionZ: -1
+  }, 0.05);
+  assert.ok(result.spineFlex < 0);
+  assert.ok(result.forelimbDrive < 0);
+  assert.ok(result.hindlimbDrive > 0);
+  assert.ok(result.headPitch < 0);
+  assert.ok(result.tailCounterbalance > 0);
+});
+
+test("invalid balance corrections are safely neutralized", () => {
+  const system = new JointConstraintSystem({ maxRate: 10 });
+  const result = system.update({
+    locomotion: { gait: "idle", speed: 0 },
+    balanceCorrectionX: Number.NaN,
+    balanceCorrectionZ: Number.POSITIVE_INFINITY
+  }, 0.05);
+  assert.equal(result.spineFlex, 0);
+  assert.equal(result.tailCounterbalance, 0);
+});
