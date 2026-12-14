@@ -14,7 +14,7 @@ test("uses coarse paw-count support only when sensor data exists", () => {
   const system = new GravityBalanceSystem({ responseRate: 20 });
   const result = system.update({ pawContactIntent: { sensorDataPresent: true, averageConfidence: 0.5, contactCount: 2, paws: {} } }, 0.05);
   assert.equal(result.contactCount, 2);
-  assert.equal(result.supportMargin, 0.45);
+  assert.ok(Math.abs(result.supportMargin - (0.45 + 0.55 * Math.exp(-1))) < 1e-9);
   assert.ok(result.stability < 1);
 });
 
@@ -32,9 +32,9 @@ test("slipping contacts increase the reported slip risk", () => {
 });
 
 test("explicit support margin overrides the coarse paw-count proxy", () => {
-  const system = new GravityBalanceSystem({ responseRate: 0 });
+  const system = new GravityBalanceSystem({ responseRate: 20 });
   const result = system.update({ supportMargin: 0.9, pawContactIntent: { sensorDataPresent: true, averageConfidence: 1, contactCount: 1, paws: {} } }, 0.05);
-  assert.equal(result.supportMargin, 1); // state is smoothed from its initial value with zero response
+  assert.ok(result.supportMargin < 1 && result.supportMargin > 0.9);
 });
 
 test("reset restores neutral diagnostics", () => {
