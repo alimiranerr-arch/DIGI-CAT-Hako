@@ -101,6 +101,26 @@ public sealed class DigicatRigDriver : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Apply per-limb stance/swing signals from QuadrupedGaitCoordinator.
+    /// This is a bounded prototype offset, not a calibrated feline gait solution.
+    /// </summary>
+    public void ApplyQuadrupedGaitOffsets(
+        float leftFrontSignal,
+        float rightFrontSignal,
+        float leftHindSignal,
+        float rightHindSignal,
+        float deltaTime)
+    {
+        if (!initialized) CaptureRestPose();
+        float dt = Mathf.Clamp(deltaTime, 0f, 0.05f);
+        const float gaitOffsetScale = 0.2f;
+        ApplyLimb(leftFront, leftFrontChain, Mathf.Clamp(leftFrontSignal, -1f, 1f) * gaitOffsetScale, dt);
+        ApplyLimb(rightFront, rightFrontChain, Mathf.Clamp(rightFrontSignal, -1f, 1f) * gaitOffsetScale, dt);
+        ApplyLimb(leftHind, leftHindChain, Mathf.Clamp(leftHindSignal, -1f, 1f) * gaitOffsetScale, dt);
+        ApplyLimb(rightHind, rightHindChain, Mathf.Clamp(rightHindSignal, -1f, 1f) * gaitOffsetScale, dt);
+    }
+
     public void ReturnToRest(float deltaTime)
     {
         if (!initialized) return;
