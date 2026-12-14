@@ -103,28 +103,35 @@ public sealed class DigicatRigCommandReceiver : MonoBehaviour
             return false;
         if (command.sequence <= lastSequence) return false;
 
-        rigDriver.ApplySemanticPose(
-            ClampSigned(command.jointIntent.spineFlex),
-            ClampSigned(command.jointIntent.forelimbDrive),
-            ClampSigned(command.jointIntent.hindlimbDrive),
-            ClampSigned(command.jointIntent.headPitch),
-            ClampSigned(command.jointIntent.tailCounterbalance),
-            Mathf.Clamp01(command.locomotion.gaitPhase),
-            Mathf.Clamp01(command.locomotion.speed),
-            Time.deltaTime);
-
-        // Older command producers may omit limbGaitIntent; retain their existing behavior.
+        // Apply limb targets once per frame so rate limits are not consumed twice.
         if (command.limbGaitIntent != null && command.limbGaitIntent.active &&
             command.limbGaitIntent.limbs != null)
         {
             var limbs = command.limbGaitIntent.limbs;
-            rigDriver.ApplyQuadrupedGaitOffsets(
+            rigDriver.ApplySemanticPoseWithGait(
+                ClampSigned(command.jointIntent.spineFlex),
+                ClampSigned(command.jointIntent.forelimbDrive),
+                ClampSigned(command.jointIntent.hindlimbDrive),
+                ClampSigned(command.jointIntent.headPitch),
+                ClampSigned(command.jointIntent.tailCounterbalance),
+                Mathf.Clamp01(command.locomotion.gaitPhase),
+                Mathf.Clamp01(command.locomotion.speed),
                 LimbSignalValue(limbs.leftFront),
                 LimbSignalValue(limbs.rightFront),
                 LimbSignalValue(limbs.leftHind),
                 LimbSignalValue(limbs.rightHind),
+                Time.deltaTime);
+        }
+        else
+        {
+            // Backward-compatible path for older command producers.
+            rigDriver.ApplySemanticPose(
+                ClampSigned(command.jointIntent.spineFlex),
                 ClampSigned(command.jointIntent.forelimbDrive),
                 ClampSigned(command.jointIntent.hindlimbDrive),
+                ClampSigned(command.jointIntent.headPitch),
+                ClampSigned(command.jointIntent.tailCounterbalance),
+                Mathf.Clamp01(command.locomotion.gaitPhase),
                 Mathf.Clamp01(command.locomotion.speed),
                 Time.deltaTime);
         }
