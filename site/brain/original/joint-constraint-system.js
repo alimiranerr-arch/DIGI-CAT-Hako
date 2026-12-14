@@ -29,17 +29,20 @@ export class JointConstraintSystem {
     const speed=clamp(locomotion.speed,0,1);
     const balance=clamp(command.balance,0,1);
     const turn=clamp(locomotion.turn,-Math.PI,Math.PI)/Math.PI;
+    const balanceCorrectionX=clamp(command.balanceCorrectionX,-1,1);
+    const balanceCorrectionZ=clamp(command.balanceCorrectionZ,-1,1);
     const urgency=clamp(command.urgency,0,1);
     const active=locomotion.gait!=="idle" && speed>0.01;
     const wave=Math.sin(phase*Math.PI*2);
     const posture=command.posture;
 
     const desired={
-      spineFlex:active?clamp(wave*stride*0.55):0,
-      forelimbDrive:active?clamp(wave*stride):0,
-      hindlimbDrive:active?clamp(-wave*stride):0,
-      headPitch:posture==="lower-head"?0.35:posture==="resting"?0.12:0,
-      tailCounterbalance:clamp(-turn*0.55+(1-balance)*0.35-urgency*0.1)
+      // Small semantic posture biases; axis/sign calibration remains rig-specific.
+      spineFlex:clamp((active?wave*stride*0.55:0)+balanceCorrectionZ*0.12),
+      forelimbDrive:clamp((active?wave*stride:0)+balanceCorrectionZ*0.08),
+      hindlimbDrive:clamp((active?-wave*stride:0)-balanceCorrectionZ*0.08),
+      headPitch:clamp((posture==="lower-head"?0.35:posture==="resting"?0.12:0)+balanceCorrectionZ*0.06),
+      tailCounterbalance:clamp(-turn*0.55+(1-balance)*0.35-urgency*0.1+balanceCorrectionX*0.16)
     };
     const next={};
     for(const name of CHANNELS){
