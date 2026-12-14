@@ -122,7 +122,9 @@ export class NeuralBodyBridge {
     const suppliedContactConfidence = Number(perception.contactConfidence);
     const contactConfidence = Number.isFinite(suppliedContactConfidence)
       ? clamp(suppliedContactConfidence)
-      : pawContactIntent.averageConfidence;
+      : pawContactIntent.sensorDataPresent
+        ? pawContactIntent.averageConfidence
+        : 1;
     const gravityIntent = this.gravitySystem.update({tiltX:perception.tiltX,tiltZ:perception.tiltZ,bodyTilt:perception.bodyTilt,angularMotion:perception.angularMotion,centerOfMassX:perception.centerOfMassX,centerOfMassZ:perception.centerOfMassZ,supportMargin:perception.supportMargin,contactConfidence,pawContactIntent},dt);
     const jointIntent = this.jointSystem.update({posture:POSTURE_BY_INTENT[intent] || "neutral",locomotion:movement,balance:gravityIntent.stability,urgency:Math.max(this.brain.emotionState?.fear ?? 0,this.brain.emotionState?.stress ?? 0)},dt);
     const limbGaitIntent = this.gaitCoordinator.update({gait:typeof movement.gait === "string" ? movement.gait : "idle",gaitPhase:movement.gaitPhase,speed:movement.speed});
