@@ -6,6 +6,7 @@ import { MuscleActivationSystem } from "./muscle-activation-system.js";
 import { RespiratoryMotionSystem } from "./respiratory-motion-system.js";
 import { DigestionEnergySystem } from "./digestion-energy-system.js";
 import { GravityBalanceSystem } from "./gravity-balance-system.js";
+import { CenterOfMassEstimator } from "./center-of-mass-estimator.js";
 import { CirculationSystem } from "./circulation-system.js";
 import { CatIntestinalSystem } from "./cat-intestinal-system.js";
 import { CatLiverMetabolismSystem } from "./cat-liver-metabolism-system.js";
@@ -48,7 +49,7 @@ const POSTURE_BY_INTENT = Object.freeze({
  * It deliberately emits semantic, bounded targets rather than writing raw bones.
  */
 export class NeuralBodyBridge {
-  constructor({ brain = new CognitiveCatBrain(), mode = "basic", feedbackEngine = null, jointSystem = new JointConstraintSystem(), gaitCoordinator = new QuadrupedGaitCoordinator(), pawContactEstimator = new PawContactEstimator(), muscleSystem = new MuscleActivationSystem(), respiratorySystem = new RespiratoryMotionSystem(), digestionSystem = new DigestionEnergySystem(), gravitySystem = new GravityBalanceSystem(), circulationSystem = new CirculationSystem(), intestinalSystem = new CatIntestinalSystem(), liverSystem = new CatLiverMetabolismSystem(), pancreaticSystem = new CatPancreaticRegulationSystem(), lymphaticSystem = new CatLymphaticSystem(), splenicSystem = new CatSplenicCoordinationSystem(), boneMarrowSystem = new CatBoneMarrowSystem(), boneRemodelingSystem = new CatBoneRemodelingSystem(), muscleFiberSystem = new CatMuscleFiberSystem(), tendonLigamentSystem = new CatTendonLigamentSystem(), skinFurSystem = new CatSkinFurSystem(), eyeSystem = new CatEyeOculomotorSystem(), earSystem = new CatEarOculomotorSystem(), tailSystem = new CatTailControlSystem(), facialSystem = new CatFacialExpressionSystem(), vocalizationSystem = new CatVocalizationSystem(), scentSystem = new CatScentCommunicationSystem(), autonomicSystem = null } = {}) {
+  constructor({ brain = new CognitiveCatBrain(), mode = "basic", feedbackEngine = null, jointSystem = new JointConstraintSystem(), gaitCoordinator = new QuadrupedGaitCoordinator(), pawContactEstimator = new PawContactEstimator(), centerOfMassEstimator = new CenterOfMassEstimator(), muscleSystem = new MuscleActivationSystem(), respiratorySystem = new RespiratoryMotionSystem(), digestionSystem = new DigestionEnergySystem(), gravitySystem = new GravityBalanceSystem(), circulationSystem = new CirculationSystem(), intestinalSystem = new CatIntestinalSystem(), liverSystem = new CatLiverMetabolismSystem(), pancreaticSystem = new CatPancreaticRegulationSystem(), lymphaticSystem = new CatLymphaticSystem(), splenicSystem = new CatSplenicCoordinationSystem(), boneMarrowSystem = new CatBoneMarrowSystem(), boneRemodelingSystem = new CatBoneRemodelingSystem(), muscleFiberSystem = new CatMuscleFiberSystem(), tendonLigamentSystem = new CatTendonLigamentSystem(), skinFurSystem = new CatSkinFurSystem(), eyeSystem = new CatEyeOculomotorSystem(), earSystem = new CatEarOculomotorSystem(), tailSystem = new CatTailControlSystem(), facialSystem = new CatFacialExpressionSystem(), vocalizationSystem = new CatVocalizationSystem(), scentSystem = new CatScentCommunicationSystem(), autonomicSystem = null } = {}) {
     if (mode !== "basic" && mode !== "advanced") {
       throw new TypeError('mode must be "basic" or "advanced"');
     }
@@ -65,6 +66,8 @@ export class NeuralBodyBridge {
     this.gaitCoordinator = gaitCoordinator;
     if (!pawContactEstimator || typeof pawContactEstimator.update !== "function") throw new TypeError("pawContactEstimator must implement update(contacts, dt)");
     this.pawContactEstimator = pawContactEstimator;
+    if (!centerOfMassEstimator || typeof centerOfMassEstimator.update !== "function") throw new TypeError("centerOfMassEstimator must implement update(segments)");
+    this.centerOfMassEstimator = centerOfMassEstimator;
     if (!muscleSystem || typeof muscleSystem.update !== "function") throw new TypeError("muscleSystem must implement update(input, dt)");
     this.muscleSystem = muscleSystem;
     if (!respiratorySystem || typeof respiratorySystem.update !== "function") throw new TypeError("respiratorySystem must implement update(input, dt)");
@@ -119,13 +122,18 @@ export class NeuralBodyBridge {
     const intent = INTENT_BY_ACTION[result.action] || "explore";
     const movement = result.movement || {};
     const pawContactIntent = this.pawContactEstimator.update(perception.pawContacts ?? stimuli.pawContacts ?? {}, dt);
+    const centerOfMassIntent = this.centerOfMassEstimator.update(perception.bodySegments ?? stimuli.bodySegments ?? {});
+    const suppliedComX = Number(perception.centerOfMassX);
+    const suppliedComZ = Number(perception.centerOfMassZ);
+    const centerOfMassX = Number.isFinite(suppliedComX) ? suppliedComX : centerOfMassIntent.available ? centerOfMassIntent.x : undefined;
+    const centerOfMassZ = Number.isFinite(suppliedComZ) ? suppliedComZ : centerOfMassIntent.available ? centerOfMassIntent.z : undefined;
     const suppliedContactConfidence = Number(perception.contactConfidence);
     const contactConfidence = Number.isFinite(suppliedContactConfidence)
       ? clamp(suppliedContactConfidence)
       : pawContactIntent.sensorDataPresent
         ? pawContactIntent.averageConfidence
         : 1;
-    const gravityIntent = this.gravitySystem.update({tiltX:perception.tiltX,tiltZ:perception.tiltZ,bodyTilt:perception.bodyTilt,angularMotion:perception.angularMotion,centerOfMassX:perception.centerOfMassX,centerOfMassZ:perception.centerOfMassZ,supportMargin:perception.supportMargin,contactConfidence,pawContactIntent},dt);
+    const gravityIntent = this.gravitySystem.update({tiltX:perception.tiltX,tiltZ:perception.tiltZ,bodyTilt:perception.bodyTilt,angularMotion:perception.angularMotion,centerOfMassX,centerOfMassZ,supportMargin:perception.supportMargin,contactConfidence,pawContactIntent},dt);
     const jointIntent = this.jointSystem.update({posture:POSTURE_BY_INTENT[intent] || "neutral",locomotion:movement,balance:gravityIntent.stability,balanceCorrectionX:gravityIntent.correctionX,balanceCorrectionZ:gravityIntent.correctionZ,urgency:Math.max(this.brain.emotionState?.fear ?? 0,this.brain.emotionState?.stress ?? 0)},dt);
     const limbGaitIntent = this.gaitCoordinator.update({gait:typeof movement.gait === "string" ? movement.gait : "idle",gaitPhase:movement.gaitPhase,speed:movement.speed});
     const muscleIntent = this.muscleSystem.update({jointIntent,balance:gravityIntent.stability,urgency:Math.max(this.brain.emotionState?.fear ?? 0,this.brain.emotionState?.stress ?? 0),recovery:movement.recovery,gait:movement.gait},dt);
@@ -185,6 +193,7 @@ export class NeuralBodyBridge {
       jointIntent,
       limbGaitIntent,
       pawContactIntent,
+      centerOfMassIntent,
       muscleIntent,
       respiratoryIntent,
       nutritionIntent,
