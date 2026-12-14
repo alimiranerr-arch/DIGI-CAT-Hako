@@ -102,6 +102,49 @@ public sealed class DigicatRigDriver : MonoBehaviour
     }
 
     /// <summary>
+    /// Apply semantic body pose and per-limb gait signals in one pass.
+    /// This avoids applying the same limb transforms twice in one frame.
+    /// </summary>
+    public void ApplySemanticPoseWithGait(
+        float spineFlex,
+        float forelimbDrive,
+        float hindlimbDrive,
+        float headPitch,
+        float tailCounterbalance,
+        float gaitPhase,
+        float speed,
+        float leftFrontSignal,
+        float rightFrontSignal,
+        float leftHindSignal,
+        float rightHindSignal,
+        float deltaTime)
+    {
+        if (!initialized) CaptureRestPose();
+
+        float dt = Mathf.Clamp(deltaTime, 0f, 0.05f);
+        float phase = Mathf.Clamp01(gaitPhase) * Mathf.PI * 2f;
+        float drive = Mathf.Clamp01(speed);
+        const float gaitOffsetScale = 0.2f;
+
+        Apply(spine, spineFlex, dt);
+        Apply(head, headPitch, dt);
+        float frontBase = Mathf.Clamp(forelimbDrive, -1f, 1f) * drive;
+        float hindBase = Mathf.Clamp(hindlimbDrive, -1f, 1f) * drive;
+        ApplyLimb(leftFront, leftFrontChain, Mathf.Clamp(frontBase + leftFrontSignal * gaitOffsetScale, -1f, 1f), dt);
+        ApplyLimb(rightFront, rightFrontChain, Mathf.Clamp(-frontBase + rightFrontSignal * gaitOffsetScale, -1f, 1f), dt);
+        ApplyLimb(leftHind, leftHindChain, Mathf.Clamp(hindBase + leftHindSignal * gaitOffsetScale, -1f, 1f), dt);
+        ApplyLimb(rightHind, rightHindChain, Mathf.Clamp(-hindBase + rightHindSignal * gaitOffsetScale, -1f, 1f), dt);
+
+        if (tailSegments == null || tailSegments.Length == 0) return;
+        for (int i = 0; i < tailSegments.Length; i++)
+        {
+            float segmentWeight = (i + 1f) / tailSegments.Length;
+            float wave = Mathf.Sin(phase - i * 0.35f);
+            Apply(tailSegments[i], tailCounterbalance * segmentWeight + wave * drive * 0.12f, dt);
+        }
+    }
+
+    /// <summary>
     /// Apply per-limb stance/swing signals from QuadrupedGaitCoordinator.
     /// This is a bounded prototype offset, not a calibrated feline gait solution.
     /// </summary>
