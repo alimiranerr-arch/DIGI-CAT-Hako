@@ -110,15 +110,21 @@ public sealed class DigicatRigDriver : MonoBehaviour
         float rightFrontSignal,
         float leftHindSignal,
         float rightHindSignal,
+        float forelimbDrive,
+        float hindlimbDrive,
+        float speed,
         float deltaTime)
     {
         if (!initialized) CaptureRestPose();
         float dt = Mathf.Clamp(deltaTime, 0f, 0.05f);
         const float gaitOffsetScale = 0.2f;
-        ApplyLimb(leftFront, leftFrontChain, Mathf.Clamp(leftFrontSignal, -1f, 1f) * gaitOffsetScale, dt);
-        ApplyLimb(rightFront, rightFrontChain, Mathf.Clamp(rightFrontSignal, -1f, 1f) * gaitOffsetScale, dt);
-        ApplyLimb(leftHind, leftHindChain, Mathf.Clamp(leftHindSignal, -1f, 1f) * gaitOffsetScale, dt);
-        ApplyLimb(rightHind, rightHindChain, Mathf.Clamp(rightHindSignal, -1f, 1f) * gaitOffsetScale, dt);
+        float drive = Mathf.Clamp01(speed);
+        float frontBase = Mathf.Clamp(forelimbDrive, -1f, 1f) * drive;
+        float hindBase = Mathf.Clamp(hindlimbDrive, -1f, 1f) * drive;
+        ApplyLimb(leftFront, leftFrontChain, Mathf.Clamp(frontBase + leftFrontSignal * gaitOffsetScale, -1f, 1f), dt);
+        ApplyLimb(rightFront, rightFrontChain, Mathf.Clamp(-frontBase + rightFrontSignal * gaitOffsetScale, -1f, 1f), dt);
+        ApplyLimb(leftHind, leftHindChain, Mathf.Clamp(hindBase + leftHindSignal * gaitOffsetScale, -1f, 1f), dt);
+        ApplyLimb(rightHind, rightHindChain, Mathf.Clamp(-hindBase + rightHindSignal * gaitOffsetScale, -1f, 1f), dt);
     }
 
     public void ReturnToRest(float deltaTime)
